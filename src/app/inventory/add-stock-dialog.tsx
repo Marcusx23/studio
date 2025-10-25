@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 
 export function AddStockDialog({ open, onOpenChange, medicine }) {
     const firestore = useFirestore();
@@ -39,7 +39,7 @@ export function AddStockDialog({ open, onOpenChange, medicine }) {
         updateDocumentNonBlocking(medicineDocRef, { stock: newStock });
 
         // 2. Add to stock history
-        addDocumentNonBlocking(doc(firestore, 'stock_history'), {
+        addDocumentNonBlocking(collection(firestore, 'stock_history'), {
             medicineId: medicine.id,
             medicineName: medicine.medicineName,
             quantityChange: `+${quantityToAdd}`,
