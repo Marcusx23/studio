@@ -30,12 +30,24 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { useAuth, useUser as useAuthUser } from '@/firebase';
+import { useAuth, useUser as useAuthUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { startOfMonth, format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -81,35 +93,66 @@ function DashboardHeader() {
   );
 }
 
-const StatCard = ({ title, value, change, icon: Icon }) => (
+const StatCard = ({ title, value, isLoading, icon: Icon, description }) => (
   <Card>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
       <CardTitle className="text-sm font-medium">{title}</CardTitle>
       <Icon className="h-4 w-4 text-muted-foreground" />
     </CardHeader>
     <CardContent>
-      <div className="text-2xl font-bold">{value}</div>
-      <p className="text-xs text-muted-foreground">{change}</p>
+      {isLoading ? (
+        <>
+            <Skeleton className="h-8 w-20 mb-2" />
+            <Skeleton className="h-4 w-32" />
+        </>
+      ) : (
+        <>
+            <div className="text-2xl font-bold">{value}</div>
+            <p className="text-xs text-muted-foreground">{description}</p>
+        </>
+      )}
     </CardContent>
   </Card>
 );
 
-const GroupCard = ({ title, count, icon: Icon }) => (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-         <Icon className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold">{count}</div>
-      </CardContent>
-    </Card>
-);
-
-
 export default function DashboardPage() {
   const { user, isUserLoading } = useAuthUser();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const clientsQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'clients') : null
+  , [firestore]);
+  const { data: clientsData, isLoading: clientsLoading } = useCollection(clientsQuery);
+
+  const consultationsQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, 'consultations'), where('dateTime', '>=', startOfMonth(new Date()))) : null
+  , [firestore]);
+  const { data: monthlyConsultations, isLoading: consultationsLoading } = useCollection(consultationsQuery);
+
+  const inventoryQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'inventory') : null
+  , [firestore]);
+  const { data: inventoryData, isLoading: inventoryLoading } = useCollection(inventoryQuery);
+
+  const recentConsultationsQuery = useMemoFirebase(() =>
+    firestore ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
+  , [firestore]);
+  const { data: recentConsultations, isLoading: recentConsultationsLoading } = useCollection(recentConsultationsQuery);
+
+  const studentStats = useMemo(() => {
+    if (!clientsData) return { STEM: 0, HUMSS: 0, ABM: 0, ICT: 0 };
+    return clientsData.reduce((acc, client) => {
+        const strand = client.academics?.strand;
+        if(strand) {
+            if (strand.includes('STEM')) acc.STEM++;
+            else if (strand.includes('HUMSS')) acc.HUMSS++;
+            else if (strand.includes('ABM')) acc.ABM++;
+            else if (strand.includes('ICT') || strand.includes('TVL') || strand.includes('TechPro')) acc.ICT++;
+        }
+        return acc;
+    }, { STEM: 0, HUMSS: 0, ABM: 0, ICT: 0 });
+  }, [clientsData]);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -220,33 +263,56 @@ export default function DashboardPage() {
         <DashboardHeader />
         <main className="flex-1 p-4 sm:p-6 bg-muted/40">
            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <StatCard title="Total Clients" value="1,234" change="+23 than last week" icon={Users} />
-            <StatCard title="Active Clients" value="892" change="+10% from last month" icon={Users} />
-            <StatCard title="Consultations" value="345" change="This month" icon={Stethoscope} />
-            <StatCard title="Medicines" value="89" change="Items in stock" icon={Pill} />
+            <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
+            <StatCard title="Consultations" value={monthlyConsultations?.length ?? 0} isLoading={consultationsLoading} description="This month" icon={Stethoscope} />
+            <StatCard title="Medicines" value={inventoryData?.length ?? 0} isLoading={inventoryLoading} description="Items in stock" icon={Pill} />
+             <StatCard title="Active Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="Number of active clients" icon={Users} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-              <GroupCard title="Total STEM Students" count="350" icon={Users} />
-              <GroupCard title="Total HUMMS Students" count="280" icon={Users} />
-              <GroupCard title="Total ABM Students" count="220" icon={Users} />
-              <GroupCard title="Total ICT Students" count="180" icon={Users} />
+              <StatCard title="Total STEM Students" value={studentStats.STEM} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total HUMSS Students" value={studentStats.HUMSS} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total ABM Students" value={studentStats.ABM} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total TVL/TechPro" value={studentStats.ICT} isLoading={clientsLoading} description="Senior High" icon={Users} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
             <Card className="lg:col-span-2">
                  <CardHeader>
                     <CardTitle>Recent Consultations</CardTitle>
+                    <CardDescription>A list of the 5 most recent consultations.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>A table or list of recent consultations will go here.</p>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Client Name</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Diagnosis</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {recentConsultationsLoading && Array.from({length: 5}).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell colSpan={3}><Skeleton className="h-6" /></TableCell>
+                                </TableRow>
+                            ))}
+                            {recentConsultations?.map(c => (
+                                <TableRow key={c.id}>
+                                    <TableCell>{c.clientName}</TableCell>
+                                    <TableCell>{c.dateTime ? format(c.dateTime.toDate(), 'PP') : 'N/A'}</TableCell>
+                                    <TableCell>{c.diagnosis}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                      <Button asChild className="mt-4">
                         <Link href="/consultation">View All</Link>
                     </Button>
                 </CardContent>
             </Card>
              <Card className="relative overflow-hidden">
-                <Image src="https://picsum.photos/seed/promo/600/400" alt="Promotional image" fill className="object-cover" />
+                <Image src="https://picsum.photos/seed/promo/600/400" alt="Promotional image" fill className="object-cover" data-ai-hint="clinic health" />
                 <div className="absolute inset-0 bg-black/40" />
                  <div className="relative h-full flex flex-col justify-end p-6 text-white">
                     <h3 className="text-xl font-bold">Work with Us</h3>
