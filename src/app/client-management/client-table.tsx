@@ -43,12 +43,15 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
+import { ViewClientDialog } from './view-client-dialog';
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
+  const [isViewClientOpen, setViewClientOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState(null);
   const firestore = useFirestore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -60,6 +63,11 @@ export default function ClientTable() {
 
   const { data: clientsData, isLoading } = useCollection(clientsQuery);
   
+  const handleViewClient = (client) => {
+    setSelectedClient(client);
+    setViewClientOpen(true);
+  };
+
   const handleImportClick = () => {
     fileInputRef.current?.click();
   };
@@ -330,7 +338,7 @@ export default function ClientTable() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            <Button variant="ghost" className="w-full justify-start text-sm px-2">
+                            <Button variant="ghost" className="w-full justify-start text-sm px-2" onClick={() => handleViewClient(client)}>
                                 <Eye className="mr-2 h-4 w-4"/>
                                 View
                             </Button>
@@ -364,8 +372,7 @@ export default function ClientTable() {
         </TabsContent>
       </Tabs>
       <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} />
+      {selectedClient && <ViewClientDialog open={isViewClientOpen} onOpenChange={setViewClientOpen} client={selectedClient} />}
     </>
   );
 }
-
-    
