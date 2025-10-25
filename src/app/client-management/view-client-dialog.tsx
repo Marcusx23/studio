@@ -10,13 +10,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 
 function InfoField({ label, value }) {
   return (
-    <div className="grid grid-cols-3 gap-2 items-start">
-      <Label className="text-muted-foreground text-right col-span-1">{label}</Label>
-      <div className="col-span-2 font-medium break-words">{value || 'N/A'}</div>
+    <div className="grid grid-cols-3 gap-4 items-start">
+      <Label className="text-muted-foreground text-right col-span-1 pt-1">{label}</Label>
+      <div className="col-span-2 font-medium break-words pt-1">{value || 'N/A'}</div>
     </div>
   );
 }
@@ -29,7 +28,7 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Client Details</DialogTitle>
           <DialogDescription>
@@ -75,15 +74,15 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
           {!isStudent && client.emergencyContacts && (
             <div className="space-y-4">
               <h4 className="text-md font-semibold text-primary border-b pb-2">Emergency Contacts</h4>
-              <div className="space-y-4 text-sm">
-                <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                 <div className="space-y-4 text-sm">
                     <p className="font-medium mb-2">Contact Person 1</p>
                     <div className="space-y-3 pl-4 border-l">
                         <InfoField label="Name" value={client.emergencyContacts.contact1?.name} />
                         <InfoField label="Number" value={client.emergencyContacts.contact1?.number} />
                     </div>
                 </div>
-                <div>
+                <div className="space-y-4 text-sm">
                     <p className="font-medium mb-2">Contact Person 2</p>
                     <div className="space-y-3 pl-4 border-l">
                         <InfoField label="Name" value={client.emergencyContacts.contact2?.name} />
