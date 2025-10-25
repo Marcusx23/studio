@@ -12,11 +12,51 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { doc, serverTimestamp } from 'firebase/firestore';
 
 export function AddStockDialog({ open, onOpenChange, medicine }) {
+    const firestore = useFirestore();
+    const { toast } = useToast();
     const [quantity, setQuantity] = useState('');
     
     if (!medicine) return null;
+
+    const handleAddStock = () => {
+        if (!firestore || !quantity || !medicine.id) return;
+        
+        const quantityToAdd = parseInt(quantity);
+        if (isNaN(quantityToAdd) || quantityToAdd <= 0) {
+            toast({ variant: 'destructive', title: 'Invalid Quantity', description: 'Please enter a valid positive number.' });
+            return;
+        }
+
+        const newStock = (medicine.stock || 0) + quantityToAdd;
+
+        // 1. Update medicine stock
+        const medicineDocRef = doc(firestore, 'inventory', medicine.id);
+        updateDocumentNonBlocking(medicineDocRef, { stock: newStock });
+
+        // 2. Add to stock history
+        addDocumentNonBlocking(doc(firestore, 'stock_history'), {
+            medicineId: medicine.id,
+            medicineName: medicine.medicineName,
+            quantityChange: `+${quantityToAdd}`,
+            newTotalStock: newStock,
+            user: "Admin User", // Placeholder for actual user
+            date: serverTimestamp(),
+            type: 'stock-in'
+        });
+
+        toast({
+            title: 'Stock Added',
+            description: `${quantityToAdd} units of ${medicine.medicineName} have been added.`,
+        });
+
+        setQuantity('');
+        onOpenChange(false);
+    };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,7 +88,7 @@ export function AddStockDialog({ open, onOpenChange, medicine }) {
               Cancel
             </Button>
           </DialogClose>
-          <Button type="submit">Add Stock</Button>
+          <Button type="button" onClick={handleAddStock}>Add Stock</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

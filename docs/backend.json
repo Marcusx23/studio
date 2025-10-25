@@ -100,10 +100,12 @@
         "description": "Represents an item in the medicine inventory.",
         "properties": {
             "medicineName": { "type": "string" },
-            "quantity": { "type": "number" },
+            "stock": { "type": "number" },
+            "type": { "type": "string" },
+            "batchNo": { "type": "string" },
             "expiryDate": { "type": "string", "format": "date" }
         },
-        "required": ["medicineName", "quantity", "expiryDate"]
+        "required": ["medicineName", "stock", "expiryDate"]
     },
     "Notification": {
         "title": "Notification",
@@ -115,6 +117,21 @@
             "read": { "type": "boolean" }
         },
         "required": ["message", "date", "read"]
+    },
+    "StockHistory": {
+        "title": "StockHistory",
+        "type": "object",
+        "description": "Represents a log entry for a change in medicine stock.",
+        "properties": {
+            "medicineId": { "type": "string" },
+            "medicineName": { "type": "string" },
+            "quantityChange": { "type": "string" },
+            "newTotalStock": { "type": "number" },
+            "user": { "type": "string" },
+            "date": { "type": "string", "format": "date-time" },
+            "type": { "type": "string", "enum": ["stock-in", "dispensed", "adjustment"] }
+        },
+        "required": ["medicineId", "medicineName", "quantityChange", "newTotalStock", "user", "date", "type"]
     }
   },
   "auth": {
@@ -144,6 +161,10 @@
       "/notifications": {
             "schema": { "$ref": "#/entities/Notification" },
             "description": "Collection of all notifications."
+      },
+      "/stock_history": {
+          "schema": { "$ref": "#/entities/StockHistory" },
+          "description": "Logs all changes to medicine stock levels."
       }
   }
 }

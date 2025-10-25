@@ -33,46 +33,22 @@ import {
 } from '@/components/ui/card';
 import { AddMedicineDialog } from './add-medicine-dialog';
 import { AddStockDialog } from './add-stock-dialog';
-
-const inventoryData = [
-  {
-    id: '1',
-    medicineName: 'Paracetamol',
-    stock: 95,
-    type: 'Tablet',
-    batchNo: 'P001',
-    expiryDate: '2026-12-31',
-  },
-  {
-    id: '2',
-    medicineName: 'Ibuprofen',
-    stock: 8,
-    type: 'Tablet',
-    batchNo: 'I002',
-    expiryDate: '2025-11-30',
-  },
-  {
-    id: '3',
-    medicineName: 'Antacid',
-    stock: 120,
-    type: 'Liquid',
-    batchNo: 'A003',
-    expiryDate: '2026-06-30',
-  },
-  {
-    id: '4',
-    medicineName: 'Loratadine',
-    stock: 50,
-    type: 'Tablet',
-    batchNo: 'L004',
-    expiryDate: '2025-11-15',
-  },
-];
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function InventoryTable() {
   const [isAddMedicineOpen, setAddMedicineOpen] = useState(false);
   const [isAddStockOpen, setAddStockOpen] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState(null);
+
+  const firestore = useFirestore();
+  const inventoryQuery = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'inventory') : null),
+    [firestore]
+  );
+  const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
+
 
   const handleAddStock = (medicine) => {
     setSelectedMedicine(medicine);
@@ -121,64 +97,74 @@ export function InventoryTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inventoryData.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.medicineName}</TableCell>
-                  <TableCell>{item.stock}</TableCell>
-                  <TableCell>{item.type}</TableCell>
-                  <TableCell>{item.batchNo}</TableCell>
-                  <TableCell>
-                    {new Date(item.expiryDate).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm px-2"
-                           onClick={() => handleAddStock(item)}
-                        >
-                          <PlusCircle className="mr-2 h-4 w-4" />
-                          Add Stock
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm px-2"
-                        >
-                          <Pencil className="mr-2 h-4 w-4" />
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700"
-                        >
-                          <Trash className="mr-2 h-4 w-4" />
-                          Delete
-                        </Button>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {isLoading ? (
+                 Array.from({ length: 5 }).map((_, index) => (
+                    <TableRow key={index}>
+                        <TableCell colSpan={6}>
+                            <Skeleton className="h-8" />
+                        </TableCell>
+                    </TableRow>
+                 ))
+              ) : (
+                inventoryData?.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.medicineName}</TableCell>
+                    <TableCell>{item.stock}</TableCell>
+                    <TableCell>{item.type}</TableCell>
+                    <TableCell>{item.batchNo}</TableCell>
+                    <TableCell>
+                      {item.expiryDate ? new Date(item.expiryDate).toLocaleDateString() : 'N/A'}
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          <Button
+                            variant="ghost"
+                            className="w-full justify-start text-sm px-2"
+                             onClick={() => handleAddStock(item)}
+                          >
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Stock
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            className="w-full justify-start text-sm px-2"
+                          >
+                            <Pencil className="mr-2 h-4 w-4" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700"
+                          >
+                            <Trash className="mr-2 h-4 w-4" />
+                            Delete
+                          </Button>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
         <CardFooter>
           <div className="text-xs text-muted-foreground">
-            Showing <strong>1–{inventoryData.length}</strong> of{' '}
-            <strong>{inventoryData.length}</strong> items
+            Showing <strong>1–{inventoryData?.length || 0}</strong> of{' '}
+            <strong>{inventoryData?.length || 0}</strong> items
           </div>
            <div className="ml-auto">
                 <Button variant="outline" size="sm">Previous</Button>

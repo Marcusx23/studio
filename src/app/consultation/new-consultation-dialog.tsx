@@ -137,9 +137,21 @@ export function NewConsultationDialog({ open, onOpenChange }) {
 
     // 3. Update inventory if medicine was given
     if (selectedMedicine) {
-        const newStock = selectedMedicine.stock - parseInt(quantity);
+        const dispensedQuantity = parseInt(quantity);
+        const newStock = selectedMedicine.stock - dispensedQuantity;
         const medicineDocRef = doc(firestore, 'inventory', selectedMedicine.id);
         updateDocumentNonBlocking(medicineDocRef, { stock: newStock });
+
+        // 4. Add to stock history
+        addDocumentNonBlocking(collection(firestore, 'stock_history'), {
+            medicineId: selectedMedicine.id,
+            medicineName: selectedMedicine.medicineName,
+            quantityChange: `-${dispensedQuantity}`,
+            newTotalStock: newStock,
+            user: "Admin User", // Placeholder
+            date: serverTimestamp(),
+            type: 'dispensed'
+        });
     }
 
     toast({

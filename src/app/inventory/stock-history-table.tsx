@@ -8,19 +8,31 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-const stockHistoryData = [
-  {
-    id: '1',
-    date: '2025-10-01T17:00:00Z',
-    medicineName: 'Paracetamol',
-    quantityAdded: '+100',
-    newTotalStock: 100,
-    user: 'Admin User',
-  },
-];
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, orderBy, query } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 
 export function StockHistoryTable() {
+  const firestore = useFirestore();
+  const stockHistoryQuery = useMemoFirebase(
+    () => firestore ? query(collection(firestore, 'stock_history'), orderBy('date', 'desc')) : null,
+    [firestore]
+  );
+  const { data: stockHistoryData, isLoading } = useCollection(stockHistoryQuery);
+
+  const getBadgeVariant = (type) => {
+    switch (type) {
+      case 'stock-in':
+        return 'secondary';
+      case 'dispensed':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  };
+
+
   return (
     <Card>
       <CardHeader>
@@ -32,23 +44,37 @@ export function StockHistoryTable() {
             <TableRow>
               <TableHead>Date</TableHead>
               <TableHead>Medicine</TableHead>
-              <TableHead>Qty</TableHead>
+              <TableHead>Change</TableHead>
               <TableHead>New Total</TableHead>
               <TableHead>User</TableHead>
+              <TableHead>Type</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {stockHistoryData.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell className="text-xs">
-                  {new Date(entry.date).toLocaleString()}
-                </TableCell>
-                <TableCell>{entry.medicineName}</TableCell>
-                <TableCell>{entry.quantityAdded}</TableCell>
-                <TableCell>{entry.newTotalStock}</TableCell>
-                <TableCell>{entry.user}</TableCell>
-              </TableRow>
-            ))}
+             {isLoading ? (
+                 Array.from({ length: 5 }).map((_, index) => (
+                    <TableRow key={index}>
+                        <TableCell colSpan={6}>
+                            <Skeleton className="h-8" />
+                        </TableCell>
+                    </TableRow>
+                 ))
+              ) : (
+                stockHistoryData?.map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell className="text-xs">
+                      {entry.date ? new Date(entry.date.seconds * 1000).toLocaleString() : 'N/A'}
+                    </TableCell>
+                    <TableCell>{entry.medicineName}</TableCell>
+                    <TableCell>{entry.quantityChange}</TableCell>
+                    <TableCell>{entry.newTotalStock}</TableCell>
+                    <TableCell>{entry.user}</TableCell>
+                    <TableCell>
+                        <Badge variant={getBadgeVariant(entry.type)}>{entry.type}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
           </TableBody>
         </Table>
       </CardContent>
