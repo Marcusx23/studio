@@ -462,6 +462,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                     {step === 2 && renderOtherStep2()}
                 </div>
                 <DialogFooter>
+                    {step === 1 && <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>}
                     {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
                     {step < 2 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
                     {step === 2 && (
