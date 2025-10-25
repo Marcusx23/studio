@@ -61,6 +61,9 @@ export default function ClientTable() {
   const firestore = useFirestore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const clientsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -69,6 +72,36 @@ export default function ClientTable() {
 
   const { data: clientsData, isLoading } = useCollection(clientsQuery);
   
+  const filteredClients = useMemo(() => {
+    if (!clientsData) return [];
+    return clientsData.filter(client =>
+        (client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (client.lastName && client.lastName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (client.studentNo && client.studentNo.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  }, [clientsData, searchTerm]);
+
+  const paginatedClients = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return filteredClients.slice(startIndex, endIndex);
+  }, [filteredClients, currentPage, itemsPerPage]);
+
+  const totalPages = Math.ceil(filteredClients.length / itemsPerPage);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+        setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePreviousPage = () => {
+      if (currentPage > 1) {
+          setCurrentPage(currentPage - 1);
+      }
+  };
+
+
   const handleViewClient = (client) => {
     setSelectedClient(client);
     setViewClientOpen(true);
@@ -309,6 +342,11 @@ export default function ClientTable() {
                   type="search"
                   placeholder="Search by name or student number..."
                   className="w-full pl-8 sm:w-[300px]"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1); // Reset to first page on search
+                  }}
                 />
               </div>
             </CardHeader>
@@ -330,20 +368,15 @@ export default function ClientTable() {
                 </TableHeader>
                 <TableBody>
                   {isLoading && (
-                     <>
-                        <TableRow>
-                          <TableCell colSpan={8}>
-                            <Skeleton className="h-8" />
-                          </TableCell>
+                     Array.from({ length: itemsPerPage }).map((_, index) => (
+                        <TableRow key={index}>
+                            <TableCell colSpan={8}>
+                                <Skeleton className="h-8" />
+                            </TableCell>
                         </TableRow>
-                        <TableRow>
-                          <TableCell colSpan={8}>
-                            <Skeleton className="h-8" />
-                          </TableCell>
-                        </TableRow>
-                     </>
+                     ))
                   )}
-                  {clientsData?.map((client) => (
+                  {paginatedClients.map((client) => (
                     <TableRow key={client.id}>
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>
@@ -391,12 +424,16 @@ export default function ClientTable() {
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing <strong>1–{clientsData?.length ?? 0}</strong> of{' '}
-                <strong>{clientsData?.length ?? 0}</strong> items
+                Showing{' '}
+                <strong>
+                    {paginatedClients.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
+                    {Math.min(currentPage * itemsPerPage, filteredClients.length)}
+                </strong>{' '}
+                of <strong>{filteredClients.length}</strong> items
               </div>
               <div className="ml-auto">
-                <Button variant="outline" size="sm">Previous</Button>
-                <Button variant="outline" size="sm" className="ml-2">Next</Button>
+                <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+                <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
               </div>
             </CardFooter>
           </Card>
