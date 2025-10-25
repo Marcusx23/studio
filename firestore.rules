@@ -1,26 +1,15 @@
-/**
- * @file Firestore Security Rules
- * @description This ruleset enforces a role-based access control model for the MediPredict application.
- * All data is stored in top-level collections: /users, /clients, /consultations, /inventory, /notifications, and /stock_history.
- *
- * Key Security Decisions:
- * - Users can only read and write their own profile data under /users/{userId}.
- * - Listing users is disallowed.
- * - Consultations are generally accessible, but this should be reviewed for potential privacy concerns.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile data.
+     * @description Controls access to user profile documents.
      * @path /databases/{database}/documents/users/{userId}
-     * @allow (create) Authenticated user can create their own profile.
-     * @allow (get) Authenticated user can read their own profile.
-     * @allow (update) Authenticated user can update their own profile.
-     * @allow (delete) Authenticated user can delete their own profile.
-     * @deny (list) Listing all users is not allowed.
-     * @principle Enforces user-ownership for profile data.
+     * @allow (create) - Allows a user to create their own profile if the UID matches the document ID.
+     * @allow (get, update, delete) - Allows a user to read, update, or delete their own profile.
+     * @deny (create) - Denies creation if the UID does not match the document ID.
+     * @deny (get, update, delete) - Denies access if the user is not the owner.
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -32,111 +21,101 @@ service cloud.firestore {
       }
 
       function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+          return isOwner(userId);
       }
 
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && request.auth.uid == userId;
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to client data.
-     * @path /databases/{database}/documents/clients
-     * @allow (get, list) Any authenticated user can read client data.
-     * @allow (create) Any authenticated user can create client data.
-     * @allow (update) Any authenticated user can update client data.
-     * @allow (delete) Any authenticated user can delete client data.
-     * @principle Allows open read access but restricts modification to owners.
+     * @description Allows public read access to client data, but requires authentication for write operations.
+     * @path /databases/{database}/documents/clients/{document}
+     * @allow (get, list) - Allows anyone to read client data.
+     * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete client data.
+     * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting client data.
+     * @principle Provides open read access while restricting writes to authenticated users.
      */
-    match /clients/{clientId} {
+    match /clients/{document} {
       function isSignedIn() {
         return request.auth != null;
       }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
 
-      allow get, list: if isSignedIn();
+      /**
+       * @description Allows public read access to consultation data, but requires authentication for write operations.
+       * @path /databases/{database}/documents/consultations/{document}
+       * @allow (get, list) - Allows anyone to read consultation data.
+       * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete consultation data.
+       * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting consultation data.
+       * @principle Provides open read access while restricting writes to authenticated users.
+       */
+    match /consultations/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+      /**
+       * @description Allows public read access to inventory data, but requires authentication for write operations.
+       * @path /databases/{database}/documents/inventory/{document}
+       * @allow (get, list) - Allows anyone to read inventory data.
+       * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete inventory data.
+       * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting inventory data.
+       * @principle Provides open read access while restricting writes to authenticated users.
+       */
+    match /inventory/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
       allow create: if isSignedIn();
       allow update: if isSignedIn();
       allow delete: if isSignedIn();
     }
 
     /**
-     * @description Controls access to consultation data.
-     * @path /databases/{database}/documents/consultations
-     * @allow (get, list) Any authenticated user can read consultation data.
-     * @allow (create) Any authenticated user can create consultation data.
-     * @allow (update) Any authenticated user can update consultation data.
-     * @allow (delete) Any authenticated user can delete consultation data.
-     * @principle Allows open read access but restricts modification to owners.
+     * @description Allows public read access to notification data, but requires authentication for write operations.
+     * @path /databases/{database}/documents/notifications/{document}
+     * @allow (get, list) - Allows anyone to read notification data.
+     * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete notification data.
+     * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting notification data.
+     * @principle Provides open read access while restricting writes to authenticated users.
      */
-    match /consultations/{consultationId} {
+    match /notifications/{document} {
       function isSignedIn() {
         return request.auth != null;
       }
-
-      allow get, list: if isSignedIn();
+      allow get, list: if true;
       allow create: if isSignedIn();
       allow update: if isSignedIn();
       allow delete: if isSignedIn();
     }
 
-    /**
-     * @description Controls access to inventory data.
-     * @path /databases/{database}/documents/inventory
-     * @allow (get, list) Any authenticated user can read inventory data.
-     * @allow (create) Any authenticated user can create inventory data.
-     * @allow (update) Any authenticated user can update inventory data.
-     * @allow (delete) Any authenticated user can delete inventory data.
-     * @principle Allows open read access but restricts modification to owners.
-     */
-    match /inventory/{inventoryId} {
+      /**
+       * @description Allows public read access to stock history data, but requires authentication for write operations.
+       * @path /databases/{database}/documents/stock_history/{document}
+       * @allow (get, list) - Allows anyone to read stock history data.
+       * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete stock history data.
+       * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting stock history data.
+       * @principle Provides open read access while restricting writes to authenticated users.
+       */
+    match /stock_history/{document} {
       function isSignedIn() {
         return request.auth != null;
       }
-
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to notification data.
-     * @path /databases/{database}/documents/notifications
-     * @allow (get, list) Any authenticated user can read notification data.
-     * @allow (create) Any authenticated user can create notification data.
-     * @allow (update) Any authenticated user can update notification data.
-     * @allow (delete) Any authenticated user can delete notification data.
-     * @principle Allows open read access but restricts modification to owners.
-     */
-    match /notifications/{notificationId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls access to stock history data.
-     * @path /databases/{database}/documents/stock_history
-     * @allow (get, list) Any authenticated user can read stock history data.
-     * @allow (create) Any authenticated user can create stock history data.
-     * @allow (update) Any authenticated user can update stock history data.
-     * @allow (delete) Any authenticated user can delete notification data.
-     * @principle Allows open read access but restricts modification to owners.
-     */
-    match /stock_history/{stockHistoryId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get, list: if isSignedIn();
+      allow get, list: if true;
       allow create: if isSignedIn();
       allow update: if isSignedIn();
       allow delete: if isSignedIn();
