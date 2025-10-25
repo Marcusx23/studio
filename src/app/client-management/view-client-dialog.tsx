@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { User, Users, GraduationCap } from 'lucide-react';
 
 function InfoField({ label, value }) {
   return (
@@ -38,7 +39,10 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
         <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto pr-4">
           
           <div className="space-y-4">
-            <h4 className="text-md font-semibold text-primary border-b pb-2">Personal Information</h4>
+            <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                <User className="h-5 w-5" />
+                Personal Information
+            </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
               <InfoField label="First Name" value={client.firstName} />
               <InfoField label="Middle Name" value={client.middleName} />
@@ -59,7 +63,10 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
 
           {isStudent && client.parents && (
             <div className="space-y-4">
-              <h4 className="text-md font-semibold text-primary border-b pb-2">Parent/Guardian Information</h4>
+                <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                    <Users className="h-5 w-5" />
+                    Parent/Guardian Information
+                </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                 <InfoField label="Father's Name" value={client.parents.fatherName} />
                 <InfoField label="Father's Contact" value={client.parents.fatherContact} />
@@ -73,7 +80,10 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
 
           {!isStudent && client.emergencyContacts && (
             <div className="space-y-4">
-              <h4 className="text-md font-semibold text-primary border-b pb-2">Emergency Contacts</h4>
+              <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                <Users className="h-5 w-5" />
+                Emergency Contacts
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                  <div className="space-y-4 text-sm">
                     <p className="font-medium mb-2">Contact Person 1</p>
@@ -95,7 +105,10 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
 
           {isStudent && client.academics && (
             <div className="space-y-4">
-              <h4 className="text-md font-semibold text-primary border-b pb-2">Academic Information</h4>
+                <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                    <GraduationCap className="h-5 w-5" />
+                    Academic Information
+                </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                 <InfoField label="School Level" value={client.academics.schoolLevel} />
                 <InfoField label="Grade/Year Level" value={client.academics.gradeLevel} />
