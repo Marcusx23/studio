@@ -51,8 +51,14 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
         
         <Tabs defaultValue="details">
             <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="details">Current Consultation</TabsTrigger>
-                <TabsTrigger value="history">Consultation History</TabsTrigger>
+                <TabsTrigger value="details" className="flex items-center gap-2">
+                    <Stethoscope className="h-4 w-4" />
+                    Current Consultation
+                </TabsTrigger>
+                <TabsTrigger value="history" className="flex items-center gap-2">
+                    <History className="h-4 w-4" />
+                    Consultation History
+                </TabsTrigger>
             </TabsList>
             <TabsContent value="details">
                 <ScrollArea className="h-[60vh]">
