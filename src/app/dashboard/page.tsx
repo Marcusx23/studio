@@ -168,17 +168,17 @@ export default function DashboardPage() {
   const { data: recentConsultations, isLoading: recentConsultationsLoading } = useCollection(recentConsultationsQuery);
 
   const studentStats = useMemo(() => {
-    if (!clientsData) return { STEM: 0, HUMSS: 0, ABM: 0, ICT: 0 };
+    if (!clientsData) return { STEM: 0, HUMSS_ASSH: 0, ABM: 0, ICT: 0 };
     return clientsData.reduce((acc, client) => {
         const strand = client.academics?.strand;
         if(strand) {
             if (strand.includes('STEM')) acc.STEM++;
-            else if (strand.includes('HUMSS')) acc.HUMSS++;
+            else if (strand.includes('HUMSS') || strand.includes('ASSH')) acc.HUMSS_ASSH++;
             else if (strand.includes('ABM')) acc.ABM++;
             else if (strand.includes('ICT') || strand.includes('TVL') || strand.includes('TechPro')) acc.ICT++;
         }
         return acc;
-    }, { STEM: 0, HUMSS: 0, ABM: 0, ICT: 0 });
+    }, { STEM: 0, HUMSS_ASSH: 0, ABM: 0, ICT: 0 });
   }, [clientsData]);
 
   useEffect(() => {
@@ -298,7 +298,7 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
               <StatCard title="Total STEM Students" value={studentStats.STEM} isLoading={clientsLoading} description="Senior High" icon={Users} />
-              <StatCard title="Total HUMSS Students" value={studentStats.HUMSS} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total HUMSS/ASSH Students" value={studentStats.HUMSS_ASSH} isLoading={clientsLoading} description="Senior High" icon={Users} />
               <StatCard title="Total ABM Students" value={studentStats.ABM} isLoading={clientsLoading} description="Senior High" icon={Users} />
               <StatCard title="Total TVL/TechPro" value={studentStats.ICT} isLoading={clientsLoading} description="Senior High" icon={Users} />
           </div>
