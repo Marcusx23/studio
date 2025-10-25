@@ -177,9 +177,11 @@ export default function ReportsPage() {
         <SidebarFooter>
            <SidebarMenu>
              <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Account Management">
-                <User />
-                <span>Account Management</span>
+              <SidebarMenuButton tooltip="Account Management" asChild>
+                <Link href="/account-management">
+                  <User />
+                  <span>Account Management</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>

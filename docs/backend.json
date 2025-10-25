@@ -18,19 +18,25 @@
         "role": {
           "type": "string",
           "description": "Role of the user.",
-          "enum": ["admin", "user"]
+          "enum": ["Admin", "Doctor", "Nurse", "Staff"]
         },
         "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "The date and time the user was created."
+        },
+        "status": {
+            "type": "string",
+            "description": "The status of the user's account.",
+            "enum": ["Active", "Inactive"]
         }
       },
       "required": [
         "name",
         "email",
         "role",
-        "createdAt"
+        "createdAt",
+        "status"
       ]
     },
     "Client": {
