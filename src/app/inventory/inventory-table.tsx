@@ -32,6 +32,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AddMedicineDialog } from './add-medicine-dialog';
+import { AddStockDialog } from './add-stock-dialog';
 
 const inventoryData = [
   {
@@ -70,6 +71,13 @@ const inventoryData = [
 
 export function InventoryTable() {
   const [isAddMedicineOpen, setAddMedicineOpen] = useState(false);
+  const [isAddStockOpen, setAddStockOpen] = useState(false);
+  const [selectedMedicine, setSelectedMedicine] = useState(null);
+
+  const handleAddStock = (medicine) => {
+    setSelectedMedicine(medicine);
+    setAddStockOpen(true);
+  }
 
   return (
     <>
@@ -140,6 +148,14 @@ export function InventoryTable() {
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-sm px-2"
+                           onClick={() => handleAddStock(item)}
+                        >
+                          <PlusCircle className="mr-2 h-4 w-4" />
+                          Add Stock
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          className="w-full justify-start text-sm px-2"
                         >
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
@@ -171,6 +187,7 @@ export function InventoryTable() {
         </CardFooter>
       </Card>
       <AddMedicineDialog open={isAddMedicineOpen} onOpenChange={setAddMedicineOpen} />
+      <AddStockDialog open={isAddStockOpen} onOpenChange={setAddStockOpen} medicine={selectedMedicine} />
     </>
   );
 }
