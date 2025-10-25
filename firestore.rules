@@ -1,126 +1,136 @@
 /**
- * @fileOverview Firestore Security Rules for MediPredict Application
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user profiles and allows public read access to clients, consultations, inventory, notifications and stock history, but restricts modification of these collections to authenticated users.
  *
- * Core Philosophy:
- * This ruleset enforces a role-based access control system. Users can only access data based on their roles.
+ * @dataStructure
+ * - /users/{userId}: Stores user profile information, accessible only to the authenticated user with matching UID.
+ * - /clients: Stores client information, publicly readable, but write-protected.
+ * - /consultations: Stores consultation data, publicly readable, but write-protected.
+ * - /inventory: Stores inventory data, publicly readable, but write-protected.
+ * - /notifications: Stores notifications, publicly readable, but write-protected.
+ * - /stock_history: Stores stock history, publicly readable, but write-protected.
  *
- * Data Structure:
- * - /users/{userId}: Stores user profile information, accessible only by the user themselves (owner-only).
- * - /clients: Stores client data, accessible by authenticated users.
- * - /consultations: Stores consultation data, accessible by authenticated users.
- * - /inventory: Stores inventory data, accessible by authenticated users.
- * - /notifications: Stores notification data, accessible by authenticated users.
- * - /stock_history: Stores stock history data, accessible by authenticated users.
+ * @keySecurityDecisions
+ * - User listing is disallowed for privacy.
+ * - Clients, consultations, inventory, notifications, and stock history can be read by anyone, but are write-protected in this prototype.
  *
- * Key Security Decisions:
- * - Users can only read and write their own user documents under /users/{userId}.
- * - Listing of users is disallowed.
- * - All other collections are accessible to all authenticated users for reads and writes.
+ * @denormalizationForAuthorization
+ * - None needed in this version.
+ *
+ * @structuralSegregation
+ * - Uses separate collections for user profiles and public data (clients, consultations, inventory, notifications, and stock history).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure user profiles. Only the authenticated user can read/write their own profile.
+     * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (get, create, update, delete) if the user's auth UID matches the userId in the path.
-     * @deny (get, create, update, delete) if the user's auth UID does not match the userId in the path.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) Authenticated user can create their own profile.
+     * @allow (get) Authenticated user can read their own profile.
+     * @allow (update) Authenticated user can update their own profile.
+     * @allow (delete) Authenticated user can delete their own profile.
+     * @deny (create) An unauthenticated user cannot create a profile.
+     * @deny (get) An unauthenticated user cannot read any profile.
+     * @deny (update) An unauthenticated user cannot update any profile.
+     * @deny (delete) An unauthenticated user cannot delete any profile.
+     * @deny (create) Authenticated user cannot create other user profiles.
+     * @deny (get) Authenticated user cannot read other user profiles.
+     * @deny (update) Authenticated user cannot update other user profiles.
+     * @deny (delete) Authenticated user cannot delete other user profiles.
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      // Allow the user to read, update, and delete their own profile.
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // User listing is disallowed for privacy.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.email == resource.data.email;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for the /clients collection.
+     * @description Controls access to client documents.
      * @path /clients
-     * @allow (get, list, create, update, delete) Allow any authenticated user to perform any operation on the collection.
-     * @principle Authenticated users have access.
+     * @allow (get, list) Anyone can read client information.
+     * @deny (create, update, delete) Only authenticated users can manage client information.
+     * @principle Allows public read access but restricts write access to the authenticated users for prototyping.
      */
     match /clients/{clientId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
       allow get, list: if true;
       allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
     }
 
-     /**
-      * @description Rules for the /consultations collection.
-      * @path /consultations
-      * @allow (get, list, create, update, delete) Allow any authenticated user to perform any operation on the collection.
-      * @principle Authenticated users have access.
-      */
+      /**
+       * @description Controls access to consultation documents.
+       * @path /consultations
+       * @allow (get, list) Anyone can read consultation data.
+       * @deny (create, update, delete) Only authenticated users can manage consultation data.
+       * @principle Allows public read access but restricts write access to authenticated users for prototyping.
+       */
     match /consultations/{consultationId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
         allow get, list: if true;
         allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+        allow update: if isSignedIn() && resource != null;
+        allow delete: if isSignedIn() && resource != null;
     }
 
-    /**
-     * @description Rules for the /inventory collection.
-     * @path /inventory
-     * @allow (get, list, create, update, delete) Allow any authenticated user to perform any operation on the collection.
-     * @principle Authenticated users have access.
-     */
+      /**
+       * @description Controls access to inventory item documents.
+       * @path /inventory
+       * @allow (get, list) Anyone can read inventory data.
+       * @deny (create, update, delete) Only authenticated users can manage inventory data.
+       * @principle Allows public read access but restricts write access to authenticated users for prototyping.
+       */
     match /inventory/{inventoryId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
         allow get, list: if true;
         allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+        allow update: if isSignedIn() && resource != null;
+        allow delete: if isSignedIn() && resource != null;
     }
 
     /**
-     * @description Rules for the /notifications collection.
+     * @description Controls access to notification documents.
      * @path /notifications
-     * @allow (get, list, create, update, delete) Allow any authenticated user to perform any operation on the collection.
-     * @principle Authenticated users have access.
+     * @allow (get, list) Anyone can read notification data.
+     * @deny (create, update, delete) Only authenticated users can manage notification data.
+     * @principle Allows public read access but restricts write access to authenticated users for prototyping.
      */
     match /notifications/{notificationId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
         allow get, list: if true;
         allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+        allow update: if isSignedIn() && resource != null;
+        allow delete: if isSignedIn() && resource != null;
     }
 
-     /**
-      * @description Rules for the /stock_history collection.
-      * @path /stock_history
-      * @allow (get, list, create, update, delete) Allow any authenticated user to perform any operation on the collection.
-      * @principle Authenticated users have access.
-      */
+    /**
+     * @description Controls access to stock history documents.
+     * @path /stock_history
+     * @allow (get, list) Anyone can read stock history data.
+     * @deny (create, update, delete) Only authenticated users can manage stock history data.
+     * @principle Allows public read access but restricts write access to authenticated users for prototyping.
+     */
     match /stock_history/{stockHistoryId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
         allow get, list: if true;
         allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+        allow update: if isSignedIn() && resource != null;
+        allow delete: if isSignedIn() && resource != null;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
     }
   }
 }
