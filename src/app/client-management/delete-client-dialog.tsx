@@ -17,8 +17,11 @@ export function DeleteClientDialog({ open, onOpenChange, onConfirm, clientName }
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the record for{' '}
-            <span className="font-semibold">{clientName}</span> and remove their data from our servers.
+            This action cannot be undone. This will permanently delete the record for:
+            <br />
+            <span className="font-semibold text-lg bg-destructive/10 text-destructive px-2 py-1 rounded-md my-2 inline-block">{clientName}</span>
+            <br />
+            This will remove their data from our servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
