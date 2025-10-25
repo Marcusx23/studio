@@ -1,7 +1,8 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   collection,
+  serverTimestamp,
 } from 'firebase/firestore';
 import {
   Table,
@@ -41,12 +42,15 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const firestore = useFirestore();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const clientsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -54,6 +58,86 @@ export default function ClientTable() {
   }, [firestore]);
 
   const { data: clientsData, isLoading } = useCollection(clientsQuery);
+  
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const text = e.target?.result;
+      if (typeof text !== 'string') return;
+      
+      const lines = text.split(/\r\n|\n/);
+      const headers = lines[0].split(',').map(h => h.trim());
+      const clients = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i]) continue;
+        const data = lines[i].split(',');
+        const client: any = {};
+        headers.forEach((header, index) => {
+          // A simple way to handle nested objects based on dot notation in headers
+          if(header.includes('.')) {
+              const [parent, child] = header.split('.');
+              if(!client[parent]) client[parent] = {};
+              client[parent][child] = data[index]?.trim() || null;
+          } else {
+              client[header] = data[index]?.trim() || null;
+          }
+        });
+        clients.push(client);
+      }
+
+      if (!firestore) {
+        toast({
+            variant: "destructive",
+            title: "Import Failed",
+            description: "Firestore is not available.",
+        });
+        return;
+      }
+      
+      const clientsCollection = collection(firestore, 'clients');
+      const now = serverTimestamp();
+      let successCount = 0;
+      let errorCount = 0;
+
+      toast({
+          title: "Importing...",
+          description: `Processing ${clients.length} records.`,
+      });
+      
+      for(const client of clients) {
+        try {
+            const clientData = {
+                ...client,
+                createdAt: now,
+                updatedAt: now,
+            };
+            await addDocumentNonBlocking(clientsCollection, clientData);
+            successCount++;
+        } catch(e) {
+            console.error("Failed to import client:", e);
+            errorCount++;
+        }
+      }
+
+      toast({
+          title: "Import Complete",
+          description: `${successCount} records imported successfully. ${errorCount} failed.`,
+      });
+
+    };
+    reader.readAsText(file);
+    // Reset file input
+    if(event.target) event.target.value = '';
+  };
+
 
   return (
     <>
@@ -85,12 +169,19 @@ export default function ClientTable() {
                 <DropdownMenuCheckboxItem>School Level</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button size="sm" variant="outline" className="h-8 gap-1">
+            <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleImportClick}>
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Import CSV
               </span>
             </Button>
+            <input 
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept=".csv"
+            />
             <Button
               size="sm"
               className="h-8 gap-1"
@@ -156,7 +247,7 @@ export default function ClientTable() {
                       <TableCell>{client.firstName}</TableCell>
                       <TableCell>{client.category}</TableCell>
                       <TableCell>{client.studentNo}</TableCell>
-                      <TableCell>{`${client.academics?.gradeLevel} - ${client.academics?.section}`}</TableCell>
+                      <TableCell>{`${client.academics?.gradeLevel || ''}${client.academics?.strand ? ` - ${client.academics.strand}` : ''}${client.academics?.section ? ` - ${client.academics.section}` : ''}`}</TableCell>
                       <TableCell>{client.parents?.guardianName}</TableCell>
                       <TableCell>
                         {client.lastVisit ? new Date(client.lastVisit).toLocaleDateString() : 'N/A'}
