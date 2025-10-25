@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,14 @@ export function ProfileCard() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (user?.displayName) {
+      setDisplayName(user.displayName);
+    }
+  }, [user]);
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
@@ -53,6 +61,27 @@ export function ProfileCard() {
     }
   };
 
+  const handleSaveChanges = async () => {
+      if (!auth.currentUser) return;
+      setIsSaving(true);
+      try {
+          await updateProfile(auth.currentUser, { displayName });
+          toast({
+              title: 'Success',
+              description: 'Your profile has been updated.'
+          });
+      } catch (error) {
+          console.error("Error updating profile:", error);
+           toast({
+              variant: 'destructive',
+              title: 'Error',
+              description: 'Could not update your profile.',
+          });
+      } finally {
+          setIsSaving(false);
+      }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -65,7 +94,7 @@ export function ProfileCard() {
             <Avatar className="h-24 w-24 cursor-pointer" onClick={handleAvatarClick}>
               <AvatarImage src={user?.photoURL ?? undefined} />
               <AvatarFallback className="text-3xl">
-                {user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}
+                {displayName?.charAt(0) ?? user?.email?.charAt(0)}
               </AvatarFallback>
             </Avatar>
             <div 
@@ -84,7 +113,7 @@ export function ProfileCard() {
             />
           </div>
           <div className="space-y-1">
-            <h2 className="text-2xl font-semibold">{user?.displayName ?? 'No name'}</h2>
+            <h2 className="text-2xl font-semibold">{displayName ?? 'No name'}</h2>
             <p className="text-muted-foreground">{user?.email}</p>
           </div>
         </div>
@@ -92,14 +121,16 @@ export function ProfileCard() {
         <div className="space-y-4">
             <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" defaultValue={user?.displayName ?? ''} disabled />
+                <Input id="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
             </div>
              <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" defaultValue={user?.email ?? ''} disabled />
             </div>
         </div>
-        <Button disabled>Save Changes</Button>
+        <Button onClick={handleSaveChanges} disabled={isSaving || isUploading}>
+            {isSaving ? 'Saving...' : 'Save Changes'}
+        </Button>
       </CardContent>
     </Card>
   );
