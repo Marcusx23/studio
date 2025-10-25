@@ -39,7 +39,7 @@ export function HistoricalTrendsChart() {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-               <Legend iconSize={10} />
+               <Legend wrapperStyle={{overflow: 'visible'}} iconSize={10} />
             </PieChart>
           </ResponsiveContainer>
         </div>
