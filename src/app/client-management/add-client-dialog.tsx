@@ -14,8 +14,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type ClientType = 'student' | 'other' | null;
+type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
 
 const calculateAge = (birthday: string) => {
     if (!birthday) return '';
@@ -29,12 +31,22 @@ const calculateAge = (birthday: string) => {
     return age.toString();
 };
 
+const gradeLevels = {
+    'Elementary': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'],
+    'Junior High': ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'],
+    'Senior High': ['Grade 11', 'Grade 12'],
+    'College': ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year'],
+};
+
+const seniorHighStrands = ['TechPro', 'TVL', 'ABM', 'BE', 'ASSH', 'HUMSS', 'STEM'];
+
 
 export function AddClientDialog({ open, onOpenChange }) {
     const [clientType, setClientType] = useState<ClientType>(null);
     const [step, setStep] = useState(1);
     const [age, setAge] = useState('');
     const [birthday, setBirthday] = useState('');
+    const [schoolLevel, setSchoolLevel] = useState<SchoolLevel>('');
 
     useEffect(() => {
         if (birthday) {
@@ -51,6 +63,7 @@ export function AddClientDialog({ open, onOpenChange }) {
             setStep(1);
             setBirthday('');
             setAge('');
+            setSchoolLevel('');
         }
         onOpenChange(isOpen);
     };
@@ -61,6 +74,21 @@ export function AddClientDialog({ open, onOpenChange }) {
         } else {
             setClientType(null);
         }
+    }
+
+    const handleSaveAndClose = () => {
+        // Final save logic here
+        onOpenChange(false);
+    }
+    
+    const handleSaveAndAddAnother = () => {
+        // Final save logic here
+        // Reset form for new entry
+        setStep(1);
+        setBirthday('');
+        setAge('');
+        setSchoolLevel('');
+        // You would also clear other form inputs here
     }
 
     const renderInitialSelection = () => (
@@ -101,19 +129,24 @@ export function AddClientDialog({ open, onOpenChange }) {
                 <DialogDescription className="text-center">
                     {step === 1 && "Fill in the student's personal information."}
                     {step === 2 && "Fill in the parent or guardian's information."}
-                    {step === 3 && "Fill in the student's medical information."}
+                    {step === 3 && "Fill in the student's academic information."}
                 </DialogDescription>
                  <Progress value={progressValue} className="w-full mt-2" />
             </DialogHeader>
             <div className="py-4">
                 {step === 1 && renderStudentStep1()}
                 {step === 2 && renderStudentStep2()}
-                {step === 3 && renderStudentStep3()}
+                {step === 3 && renderAcademicStep()}
             </div>
             <DialogFooter>
                 {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step -1)}>Back</Button>}
                 {step < 3 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
-                {step === 3 && <Button type="submit">Save Student</Button>}
+                {step === 3 && (
+                    <>
+                        <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
+                        <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                    </>
+                )}
             </DialogFooter>
         </>
        )
@@ -189,19 +222,63 @@ export function AddClientDialog({ open, onOpenChange }) {
         </div>
     );
 
-     const renderStudentStep3 = () => (
-         <div className="grid gap-4">
+     const renderAcademicStep = () => (
+        <div className="grid gap-4">
             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="allergies" className="text-right">Allergies</Label>
-                <Input id="allergies" placeholder="e.g., Peanuts, Pollen" className="col-span-3" />
+                <Label htmlFor="schoolLevel" className="text-right">School Level</Label>
+                <Select onValueChange={(value: SchoolLevel) => setSchoolLevel(value)} value={schoolLevel}>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select school level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Elementary">Elementary</SelectItem>
+                        <SelectItem value="Junior High">Junior High</SelectItem>
+                        <SelectItem value="Senior High">Senior High</SelectItem>
+                        <SelectItem value="College">College</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="conditions" className="text-right">Existing Conditions</Label>
-                <Input id="conditions" placeholder="e.g., Asthma" className="col-span-3" />
-            </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="notes" className="text-right">Notes</Label>
-                <Input id="notes" placeholder="Additional medical notes" className="col-span-3" />
+            {schoolLevel && (
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="gradeLevel" className="text-right">
+                        {schoolLevel === 'Senior High' ? 'Grade Level' : (schoolLevel === 'College' ? 'Year Level' : 'Grade Level')}
+                    </Label>
+                    <Select>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder={`Select ${schoolLevel === 'College' ? 'year' : 'grade'}`} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {(gradeLevels[schoolLevel] || []).map(level => (
+                                <SelectItem key={level} value={level}>{level}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+             {schoolLevel === 'Senior High' && (
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="strand" className="text-right">Strand</Label>
+                    <Select>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select strand" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {seniorHighStrands.map(strand => (
+                                <SelectItem key={strand} value={strand}>{strand}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+            {schoolLevel === 'College' && (
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="course" className="text-right">Course</Label>
+                    <Input id="course" placeholder="e.g., BS in Computer Science" className="col-span-3" />
+                </div>
+            )}
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="section" className="text-right">Section</Label>
+                <Input id="section" placeholder="e.g., A, B, C" className="col-span-3" />
             </div>
         </div>
     );
@@ -258,3 +335,5 @@ export function AddClientDialog({ open, onOpenChange }) {
     </Dialog>
   );
 }
+
+    
