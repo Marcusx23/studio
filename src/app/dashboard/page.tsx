@@ -138,7 +138,7 @@ export default function DashboardPage() {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Dashboard">
+              <SidebarMenuButton asChild tooltip="Dashboard" isActive>
                 <Link href="/dashboard">
                   <Home />
                   <span>Dashboard</span>
@@ -154,9 +154,11 @@ export default function DashboardPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Consultation">
-                <Stethoscope />
-                <span>Consultation</span>
+              <SidebarMenuButton asChild tooltip="Consultation">
+                <Link href="/consultation">
+                    <Stethoscope />
+                    <span>Consultation</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
@@ -227,7 +229,7 @@ export default function DashboardPage() {
                 <CardContent>
                     <p>A table or list of recent consultations will go here.</p>
                      <Button asChild className="mt-4">
-                        <Link href="#">View All</Link>
+                        <Link href="/consultation">View All</Link>
                     </Button>
                 </CardContent>
             </Card>

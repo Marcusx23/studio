@@ -125,9 +125,11 @@ export default function ClientManagementPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Consultation">
-                <Stethoscope />
-                <span>Consultation</span>
+              <SidebarMenuButton asChild tooltip="Consultation">
+                <Link href="/consultation">
+                    <Stethoscope />
+                    <span>Consultation</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
