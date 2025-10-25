@@ -1,4 +1,5 @@
 'use client';
+import { useState, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -14,6 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import {
   FileDown,
@@ -30,36 +32,45 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-
-const consultationData = [
-  {
-    id: '1',
-    clientName: 'John Doe',
-    consultationDate: '2023-10-27',
-    diagnosis: 'Common Cold',
-    medicineGiven: 'Paracetamol',
-    quantity: 5,
-  },
-  {
-    id: '2',
-    clientName: 'Jane Smith',
-    consultationDate: '2023-10-26',
-    diagnosis: 'Tension Headache',
-    medicineGiven: 'Ibuprofen',
-    quantity: 2,
-  },
-  {
-    id: '3',
-    clientName: 'John Doe',
-    consultationDate: '2023-10-25',
-    diagnosis: 'Tension Headache',
-    medicineGiven: 'Ibuprofen',
-    quantity: 3,
-  },
-];
-
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ConsultationTable({ onNewConsultation }) {
+    const firestore = useFirestore();
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(10);
+
+    const consultationsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
+    }, [firestore]);
+
+    const { data: consultationData, isLoading } = useCollection(consultationsQuery);
+
+    const paginatedData = useMemo(() => {
+        if (!consultationData) return [];
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return consultationData.slice(startIndex, startIndex + itemsPerPage);
+    }, [consultationData, currentPage, itemsPerPage]);
+
+    const totalPages = useMemo(() => {
+        if (!consultationData) return 1;
+        return Math.ceil(consultationData.length / itemsPerPage);
+    }, [consultationData, itemsPerPage]);
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
+
   return (
     <Card>
       <CardHeader>
@@ -101,60 +112,64 @@ export default function ConsultationTable({ onNewConsultation }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {consultationData.map((consultation) => (
-              <TableRow key={consultation.id}>
-                <TableCell className="font-medium">{consultation.clientName}</TableCell>
-                <TableCell>
-                  {new Date(consultation.consultationDate).toLocaleDateString()}
-                </TableCell>
-                <TableCell>{consultation.diagnosis}</TableCell>
-                <TableCell>{consultation.medicineGiven}</TableCell>
-                <TableCell>{consultation.quantity}</TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        aria-haspopup="true"
-                        size="icon"
-                        variant="ghost"
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start text-sm px-2"
-                      >
-                        <Eye className="mr-2 h-4 w-4" />
-                        View
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start text-sm px-2"
-                      >
-                        <Pencil className="mr-2 h-4 w-4" />
-                        Edit
-                      </Button>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
+            {isLoading ? (
+                 Array.from({ length: itemsPerPage }).map((_, index) => (
+                    <TableRow key={index}>
+                        <TableCell colSpan={6}>
+                            <Skeleton className="h-8" />
+                        </TableCell>
+                    </TableRow>
+                 ))
+            ) : (
+                paginatedData.map((consultation) => (
+                <TableRow key={consultation.id}>
+                    <TableCell className="font-medium">{consultation.clientName}</TableCell>
+                    <TableCell>
+                    {consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleDateString() : 'N/A'}
+                    </TableCell>
+                    <TableCell>{consultation.diagnosis}</TableCell>
+                    <TableCell>{consultation.medicineGiven?.name || 'N/A'}</TableCell>
+                    <TableCell>{consultation.medicineGiven?.quantity || 'N/A'}</TableCell>
+                    <TableCell>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                        <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                        >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                        </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>
+                            <Eye className="mr-2 h-4 w-4" />
+                            View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                            <Pencil className="mr-2 h-4 w-4" />
+                            Edit
+                        </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                </TableRow>
+                ))
+            )}
           </TableBody>
         </Table>
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>1–{consultationData.length}</strong> of{' '}
-          <strong>{consultationData.length}</strong> items
+          Showing <strong>{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, consultationData?.length || 0)}</strong> of{' '}
+          <strong>{consultationData?.length || 0}</strong> items
         </div>
         <div className="ml-auto">
-          <Button variant="outline" size="sm">Previous</Button>
-          <Button variant="outline" size="sm" className="ml-2">Next</Button>
+          <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+          <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
         </div>
       </CardFooter>
     </Card>
