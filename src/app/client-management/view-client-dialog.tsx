@@ -14,8 +14,8 @@ import { Separator } from '@/components/ui/separator';
 
 function InfoField({ label, value }) {
   return (
-    <div className="grid grid-cols-3 gap-4 items-start">
-      <Label className="text-muted-foreground text-right pt-0.5">{label}</Label>
+    <div className="grid grid-cols-3 gap-2 items-start">
+      <Label className="text-muted-foreground text-right col-span-1">{label}</Label>
       <div className="col-span-2 font-medium break-words">{value || 'N/A'}</div>
     </div>
   );
