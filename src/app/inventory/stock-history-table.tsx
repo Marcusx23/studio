@@ -24,11 +24,13 @@ export function StockHistoryTable() {
   const getBadgeVariant = (type) => {
     switch (type) {
       case 'stock-in':
-        return 'secondary';
+        return 'default';
       case 'dispensed':
         return 'destructive';
-      default:
+      case 'adjustment':
         return 'outline';
+      default:
+        return 'secondary';
     }
   };
 
