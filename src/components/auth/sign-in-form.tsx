@@ -115,12 +115,6 @@ export function SignInForm() {
             <Button type="submit" className="w-full">
               Sign In
             </Button>
-            <div className="mt-4 text-center text-sm text-muted-foreground">
-              Don't have an account?{" "}
-              <Link href="#" className="font-medium text-primary hover:underline">
-                Sign up
-              </Link>
-            </div>
           </form>
         </Form>
       </CardContent>
