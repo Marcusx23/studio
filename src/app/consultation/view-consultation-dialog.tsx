@@ -12,10 +12,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Stethoscope, Pill, Hospital, History, Printer } from 'lucide-react';
+import { User, Stethoscope, Pill, Hospital, History, Printer, HeartPulse } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 function InfoField({ label, value }) {
   return (
@@ -27,19 +29,104 @@ function InfoField({ label, value }) {
 }
 
 export function ViewConsultationDialog({ consultation, open, onOpenChange, totalConsultations, allConsultations }) {
+  const firestore = useFirestore();
+
+  const clientDocRef = useMemoFirebase(() => {
+    if (!firestore || !consultation?.clientId) return null;
+    return doc(firestore, 'clients', consultation.clientId);
+  }, [firestore, consultation?.clientId]);
+
+  const { data: clientData } = useDoc(clientDocRef);
+
   if (!consultation) return null;
 
-  const handlePrint = (cardId: string) => {
-    const printContents = document.getElementById(cardId)?.innerHTML;
-    const originalContents = document.body.innerHTML;
-    if (printContents) {
-      document.body.innerHTML = printContents;
-      window.print();
-      document.body.innerHTML = originalContents;
-      // Re-trigger dialog open state if needed, as body is replaced
-      window.location.reload(); 
+  const handlePrint = (hist) => {
+    const consultationToPrint = hist || consultation;
+    
+    const printWindow = window.open('', '_blank', 'height=800,width=800');
+    if (printWindow) {
+      printWindow.document.write('<html><head><title>Print Consultation</title>');
+      printWindow.document.write(`
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; color: #333; }
+          .report-container { max-width: 700px; margin: 2rem auto; padding: 2rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; }
+          .header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+          .header h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
+          .header p { font-size: 0.875rem; color: #64748b; margin: 0; }
+          .section-title { font-size: 1.125rem; font-weight: 600; color: #00796B; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1rem; }
+          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
+          .info-field { display: flex; flex-direction: column; }
+          .info-field label { font-size: 0.875rem; color: #64748b; margin-bottom: 0.25rem; }
+          .info-field p { font-size: 1rem; font-weight: 500; margin: 0; }
+          .symptoms-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+          .symptom-badge { background-color: #f1f5f9; color: #334155; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; }
+          .footer { text-align: center; margin-top: 3rem; font-size: 0.75rem; color: #94a3b8; }
+        </style>
+      `);
+      printWindow.document.write('</head><body>');
+      
+      const consultationDateStr = consultationToPrint.dateTime?.seconds 
+        ? new Date(consultationToPrint.dateTime.seconds * 1000).toLocaleString() 
+        : 'N/A';
+
+      printWindow.document.write(`
+        <div class="report-container">
+          <div class="header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00796B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <div>
+              <h1>MediPredict</h1>
+              <p>Proactive School Health</p>
+            </div>
+          </div>
+
+          <h2 class="section-title">Client Information</h2>
+          <div class="info-grid">
+            <div class="info-field"><label>Full Name</label><p>${clientData?.firstName || ''} ${clientData?.lastName || ''}</p></div>
+            <div class="info-field"><label>Category</label><p>${clientData?.category || 'N/A'}</p></div>
+            ${clientData?.studentNo ? `<div class="info-field"><label>Student No.</label><p>${clientData.studentNo}</p></div>` : ''}
+            ${clientData?.academics?.gradeLevel ? `<div class="info-field"><label>Grade/Year</label><p>${clientData.academics.gradeLevel}</p></div>` : ''}
+            ${clientData?.academics?.section ? `<div class="info-field"><label>Section</label><p>${clientData.academics.section}</p></div>` : ''}
+            <div class="info-field"><label>Birthday</label><p>${clientData?.birthday || 'N/A'}</p></div>
+            <div class="info-field"><label>Age</label><p>${clientData?.age || 'N/A'}</p></div>
+          </div>
+
+          <h2 class="section-title">Consultation Details</h2>
+          <div class="info-grid">
+              <div class="info-field" style="grid-column: 1 / -1;"><label>Consultation Date</label><p>${consultationDateStr}</p></div>
+              <div class="info-field" style="grid-column: 1 / -1;"><label>Diagnosis</label><p>${consultationToPrint.diagnosis || 'N/A'}</p></div>
+              <div class="info-field" style="grid-column: 1 / -1;">
+                  <label>Symptoms</label>
+                  <div class="symptoms-list">
+                      ${consultationToPrint.symptoms?.length > 0 ? consultationToPrint.symptoms.map(s => `<span class="symptom-badge">${s}</span>`).join('') : '<p>N/A</p>'}
+                  </div>
+              </div>
+          </div>
+          
+          <h2 class="section-title">Treatment & Remarks</h2>
+          <div class="info-grid">
+              <div class="info-field"><label>Medicine Given</label><p>${consultationToPrint.medicineGiven?.name || 'None'}</p></div>
+              <div class="info-field"><label>Quantity</label><p>${consultationToPrint.medicineGiven?.quantity || 'N/A'}</p></div>
+              <div class="info-field" style="grid-column: 1 / -1;"><label>Doctor's Remarks</label><p>${consultationToPrint.remarks || 'None'}</p></div>
+              <div class="info-field"><label>Referred to Hospital</label><p>${consultationToPrint.referredToHospital ? 'Yes' : 'No'}</p></div>
+          </div>
+
+          <div class="footer">
+            Generated on ${new Date().toLocaleString()}
+          </div>
+        </div>
+      `);
+      
+      printWindow.document.write('</body></html>');
+      printWindow.document.close();
+      printWindow.focus();
+      // Use a timeout to ensure content is loaded before printing
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 250);
     }
   };
+
 
   const consultationDate = consultation.dateTime?.seconds 
     ? new Date(consultation.dateTime.seconds * 1000).toLocaleString() 
@@ -166,8 +253,8 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                                               <p>{hist.remarks || 'None'}</p>
                                          </div>
                                     </CardContent>
-                                    <CardFooter className="print-hidden">
-                                        <Button variant="outline" size="sm" onClick={() => handlePrint(`consultation-card-${hist.id}`)}>
+                                    <CardFooter>
+                                        <Button variant="outline" size="sm" onClick={() => handlePrint(hist)}>
                                             <Printer className="mr-2 h-4 w-4" />
                                             Print
                                         </Button>
@@ -191,3 +278,5 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
     </Dialog>
   );
 }
+
+    
