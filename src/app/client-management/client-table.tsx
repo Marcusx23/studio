@@ -31,6 +31,7 @@ import {
   Trash,
   Pencil,
   Eye,
+  FileDown,
 } from 'lucide-react';
 import {
   Card,
@@ -61,6 +62,59 @@ export default function ClientTable() {
   
   const handleImportClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleExportClick = () => {
+    if (!clientsData || clientsData.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "Export Failed",
+        description: "No client data to export.",
+      });
+      return;
+    }
+
+    const headers = [
+      "id", "lastName", "firstName", "middleName", "category", "studentNo", 
+      "academics.gradeLevel", "academics.strand", "academics.section", "academics.schoolLevel", "academics.course",
+      "parents.guardianName", "birthday", "age", "height", "weight", "contactNumber", 
+      "parents.fatherName", "parents.fatherContact", "parents.motherName", "parents.motherContact", "parents.guardianContact",
+      "lastVisit",
+    ];
+    
+    const csvRows = [headers.join(',')];
+
+    clientsData.forEach(client => {
+      const row = headers.map(header => {
+        let value;
+        if (header.includes('.')) {
+          const [parent, child] = header.split('.');
+          value = client[parent] ? client[parent][child] : '';
+        } else {
+          value = client[header];
+        }
+        // Handle null/undefined and wrap in quotes if it contains a comma
+        const stringValue = value === null || value === undefined ? '' : String(value);
+        return `"${stringValue.replace(/"/g, '""')}"`;
+      });
+      csvRows.push(row.join(','));
+    });
+
+    const csvString = csvRows.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'clients.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: "Export Successful",
+      description: `${clientsData.length} records have been exported.`,
+    });
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -173,6 +227,12 @@ export default function ClientTable() {
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Import CSV
+              </span>
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportClick}>
+              <FileDown className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Export to CSV
               </span>
             </Button>
             <input 
