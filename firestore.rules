@@ -1,157 +1,224 @@
 /**
- * @file Firebase Security Rules for MediPredict application.
+ * @fileoverview Firestore Security Rules for MediPredict application.
  *
- * @core_philosophy This ruleset enforces role-based access control for data.
- * Only authenticated users can access the database, and their access rights
- * are determined by their assigned role ("Admin", "Doctor", "Nurse", "Staff")
- * and the specific data they are trying to access.  Data validation is relaxed
- * in this prototype to allow for rapid schema iteration.
+ * Core Philosophy:
+ * This ruleset enforces a role-based access control model, with some data publicly readable.
+ * Access is granted based on the user's role (Admin, Doctor, Nurse, Staff), and in some cases, ownership.
  *
- * @data_structure
- * - /users/{userId}: Stores user profiles, only accessible to the user themselves and admins.
- * - /clients: Collection of all clients, accessible only to authenticated users.
- * - /consultations: Collection of consultations, accessible only to authenticated users.
- * - /inventory: Collection of all medicine inventory items, accessible only to authenticated users.
- * - /notifications: Collection of notifications, accessible only to authenticated users.
- * - /stock_history: Logs all changes to medicine stock levels, accessible only to authenticated users.
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles, accessible only to the owning user and admins.
+ * - /clients: Collection of client records, publicly readable, writable by specific roles.
+ * - /consultations: Collection of consultation records, publicly readable, writable by specific roles.
+ * - /inventory: Collection of inventory items, publicly readable, writable by specific roles.
+ * - /notifications: Collection of notifications, publicly readable, writable by specific roles.
+ * - /stock_history: Logs of stock changes, publicly readable, writable by specific roles.
  *
- * @key_security_decisions
- * - User listing is disallowed to prevent unauthorized access to user data.
- * - Default security posture for ambiguous relationships is strict: deny access.
+ * Key Security Decisions:
+ * - Public Read Access: The `clients`, `consultations`, `inventory`, `notifications`, and `stock_history` collections are publicly readable.
+ * - Role-Based Access Control:  Write access to the `clients`, `consultations`, `inventory`, `notifications`, and `stock_history` collections is restricted to users with specific roles.
+ * - No User Listing: Listing all users is not allowed to prevent information disclosure.
  *
- * @denormalization_for_authorization Not applicable in this iteration.
- * @structural_segregation Not applicable in this iteration.
+ * Denormalization for Authorization:
+ *   N/A (Role-based access control is used).
+ *
+ * Structural Segregation:
+ *   N/A (No separation of public and private data within collections).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the user is the owner of the resource.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-        return request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the user is an existing owner of the resource.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description User profile information.
-     * @path /users/{userId}
-     * @allow (create) User with UID 'user123' can create their own profile.
-     * @allow (get) User with UID 'user123' can get their own profile.
-     * @deny (create) User with UID 'user456' cannot create a profile with ID 'user123'.
-     * @deny (update) User with UID 'user456' cannot update user 'user123' profile.
-     * @principle Enforces user-ownership for profile data.
+     * @description Controls access to user profile information.
+     * @path /databases/{database}/documents/users/{userId}
+     * @allow (get, create, update, delete) User with matching UID.
+     * @deny (get, create, update, delete) User with non-matching UID.
+     * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
-        allow get: if isOwner(userId);
-        allow list: if false;
-        allow create: if isOwner(userId);
-        allow update: if isExistingOwner(userId);
-        allow delete: if isExistingOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(userId) && request.auth.token.email == request.resource.data.email;
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.email == resource.data.email;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Collection of all clients.
-     * @path /clients
-     * @allow (list) Any authenticated user can list all clients.
-     * @allow (create) Any authenticated user can create a client.
-     * @deny (create) Unauthenticated user cannot create a client.
-     * @deny (update) Unauthenticated user cannot update a client.
-     * @principle Allows any authenticated user to read and write client data.
+     * @description Grants public read access to client data and restricts writes to specific roles.
+     * @path /databases/{database}/documents/clients
+     * @allow (get, list) Anyone can read client data.
+     * @allow (create, update, delete) Only Admin, Doctor, or Nurse can modify client data.
+     * @deny (create, update, delete) Non-admin/doctor/nurse users cannot modify client data.
+     * @principle Implements public read access with role-based write restrictions.
      */
-    match /clients/{clientId} {
-        allow get: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /clients/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && request.auth.token.role == 'Admin';
+      }
+
+      function isDoctor() {
+        return isSignedIn() && request.auth.token.role == 'Doctor';
+      }
+
+      function isNurse() {
+        return isSignedIn() && request.auth.token.role == 'Nurse';
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow update: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow delete: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
     }
 
     /**
-     * @description Collection of all consultations.
-     * @path /consultations
-     * @allow (list) Any authenticated user can list all consultations.
-     * @allow (create) Any authenticated user can create a consultation.
-     * @deny (create) Unauthenticated user cannot create a consultation.
-     * @deny (update) Unauthenticated user cannot update a consultation.
-     * @principle Allows any authenticated user to read and write consultation data.
+     * @description Grants public read access to consultation data and restricts writes to specific roles.
+     * @path /databases/{database}/documents/consultations
+     * @allow (get, list) Anyone can read consultation data.
+     * @allow (create, update, delete) Only Admin, Doctor, or Nurse can modify consultation data.
+     * @deny (create, update, delete) Non-admin/doctor/nurse users cannot modify consultation data.
+     * @principle Implements public read access with role-based write restrictions.
      */
-    match /consultations/{consultationId} {
-        allow get: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /consultations/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && request.auth.token.role == 'Admin';
+      }
+
+      function isDoctor() {
+        return isSignedIn() && request.auth.token.role == 'Doctor';
+      }
+
+      function isNurse() {
+        return isSignedIn() && request.auth.token.role == 'Nurse';
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow update: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow delete: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
     }
 
     /**
-     * @description Collection of all medicine inventory items.
-     * @path /inventory
-     * @allow (list) Any authenticated user can list all inventory items.
-     * @allow (create) Any authenticated user can create a inventory item.
-     * @deny (create) Unauthenticated user cannot create a inventory item.
-     * @deny (update) Unauthenticated user cannot update a inventory item.
-     * @principle Allows any authenticated user to read and write inventory data.
+     * @description Grants public read access to inventory data and restricts writes to specific roles.
+     * @path /databases/{database}/documents/inventory
+     * @allow (get, list) Anyone can read inventory data.
+     * @allow (create, update, delete) Only Admin, Doctor, or Nurse can modify inventory data.
+     * @deny (create, update, delete) Non-admin/doctor/nurse users cannot modify inventory data.
+     * @principle Implements public read access with role-based write restrictions.
      */
-    match /inventory/{inventoryItemId} {
-        allow get: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /inventory/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && request.auth.token.role == 'Admin';
+      }
+
+      function isDoctor() {
+        return isSignedIn() && request.auth.token.role == 'Doctor';
+      }
+
+      function isNurse() {
+        return isSignedIn() && request.auth.token.role == 'Nurse';
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow update: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow delete: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
     }
 
     /**
-     * @description Collection of all notifications.
-     * @path /notifications
-     * @allow (list) Any authenticated user can list all notifications.
-     * @allow (create) Any authenticated user can create a notification.
-     * @deny (create) Unauthenticated user cannot create a notification.
-     * @deny (update) Unauthenticated user cannot update a notification.
-     * @principle Allows any authenticated user to read and write notification data.
+     * @description Grants public read access to notification data and restricts writes to specific roles.
+     * @path /databases/{database}/documents/notifications
+     * @allow (get, list) Anyone can read notification data.
+     * @allow (create, update, delete) Only Admin, Doctor, or Nurse can modify notification data.
+     * @deny (create, update, delete) Non-admin/doctor/nurse users cannot modify notification data.
+     * @principle Implements public read access with role-based write restrictions.
      */
-    match /notifications/{notificationId} {
-        allow get: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /notifications/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && request.auth.token.role == 'Admin';
+      }
+
+      function isDoctor() {
+        return isSignedIn() && request.auth.token.role == 'Doctor';
+      }
+
+      function isNurse() {
+        return isSignedIn() && request.auth.token.role == 'Nurse';
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow update: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow delete: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
     }
 
     /**
-     * @description Logs all changes to medicine stock levels.
-     * @path /stock_history
-     * @allow (list) Any authenticated user can list all stock history entries.
-     * @allow (create) Any authenticated user can create a stock history entry.
-     * @deny (create) Unauthenticated user cannot create a stock history entry.
-     * @deny (update) Unauthenticated user cannot update a stock history entry.
-     * @principle Allows any authenticated user to read and write stock history data.
+     * @description Grants public read access to stock history data and restricts writes to specific roles.
+     * @path /databases/{database}/documents/stock_history
+     * @allow (get, list) Anyone can read stock history data.
+     * @allow (create, update, delete) Only Admin, Doctor, or Nurse can modify stock history data.
+     * @deny (create, update, delete) Non-admin/doctor/nurse users cannot modify stock history data.
+     * @principle Implements public read access with role-based write restrictions.
      */
-    match /stock_history/{stockHistoryId} {
-        allow get: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /stock_history/{document} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAdmin() {
+        return isSignedIn() && request.auth.token.role == 'Admin';
+      }
+
+      function isDoctor() {
+        return isSignedIn() && request.auth.token.role == 'Doctor';
+      }
+
+      function isNurse() {
+        return isSignedIn() && request.auth.token.role == 'Nurse';
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow update: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
+      allow delete: if isSignedIn() && (isAdmin() || isDoctor() || isNurse());
     }
   }
 }
