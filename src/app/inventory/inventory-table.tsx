@@ -41,61 +41,6 @@ import { useToast } from '@/hooks/use-toast';
 import { DeleteMedicineDialog } from './delete-medicine-dialog';
 import { Input } from '@/components/ui/input';
 
-const mockInventoryData = [
-    { id: '1', medicineName: 'Paracetamol', stock: 150, type: 'Tablet', batchNo: 'P001', expiryDate: '2025-12-31' },
-    { id: '2', medicineName: 'Ibuprofen', stock: 8, type: 'Tablet', batchNo: 'I002', expiryDate: '2026-05-30' },
-    { id: '3', medicineName: 'Amoxicillin', stock: 75, type: 'Capsule', batchNo: 'A003', expiryDate: '2025-11-20' },
-    { id: '4', medicineName: 'Loratadine', stock: 50, type: 'Tablet', batchNo: 'L004', expiryDate: '2025-11-15' },
-    { id: '5', medicineName: 'Salbutamol', stock: 30, type: 'Inhaler', batchNo: 'S005', expiryDate: '2026-01-10' },
-    { id: '6', medicineName: 'Antacid', stock: 120, type: 'Liquid', batchNo: 'AN006', expiryDate: '2025-08-01' },
-    { id: '7', medicineName: 'Cetirizine', stock: 90, type: 'Tablet', batchNo: 'C007', expiryDate: '2026-03-22' },
-    { id: '8', medicineName: 'Mefenamic Acid', stock: 45, type: 'Capsule', batchNo: 'M008', expiryDate: '2025-10-05' },
-    { id: '9', medicineName: 'Guaifenesin', stock: 60, type: 'Syrup', batchNo: 'G009', expiryDate: '2026-04-12' },
-    { id: '10', medicineName: 'Dextromethorphan', stock: 40, type: 'Syrup', batchNo: 'D010', expiryDate: '2025-09-18' },
-    { id: '11', medicineName: 'Aspirin', stock: 200, type: 'Tablet', batchNo: 'AS011', expiryDate: '2027-01-01' },
-    { id: '12', medicineName: 'Naproxen', stock: 65, type: 'Tablet', batchNo: 'N012', expiryDate: '2026-07-19' },
-    { id: '13', medicineName: 'Omeprazole', stock: 35, type: 'Capsule', batchNo: 'O013', expiryDate: '2025-06-25' },
-    { id: '14', medicineName: 'Ranitidine', stock: 0, type: 'Tablet', batchNo: 'R014', expiryDate: '2024-12-01' },
-    { id: '15', medicineName: 'Loperamide', stock: 80, type: 'Tablet', batchNo: 'LP015', expiryDate: '2026-08-30' },
-    { id: '16', medicineName: 'Simethicone', stock: 110, type: 'Tablet', batchNo: 'SM016', expiryDate: '2025-07-22' },
-    { id: '17', medicineName: 'Hydrocortisone Cream', stock: 25, type: 'Ointment', batchNo: 'HC017', expiryDate: '2026-02-14' },
-    { id: '18', medicineName: 'Clotrimazole Cream', stock: 22, type: 'Ointment', batchNo: 'CC018', expiryDate: '2025-05-10' },
-    { id: '19', medicineName: 'Bacitracin Ointment', stock: 38, type: 'Ointment', batchNo: 'BO019', expiryDate: '2026-09-01' },
-    { id: '20', medicineName: 'Betadine', stock: 150, type: 'Liquid', batchNo: 'BT020', expiryDate: '2027-03-15' },
-    { id: '21', medicineName: 'Gaviscon', stock: 95, type: 'Liquid', batchNo: 'GV021', expiryDate: '2025-11-11' },
-    { id: '22', medicineName: 'Kremil-S', stock: 130, type: 'Tablet', batchNo: 'KS022', expiryDate: '2026-10-10' },
-    { id: '23', medicineName: 'Biogesic', stock: 300, type: 'Tablet', batchNo: 'BG023', expiryDate: '2027-02-28' },
-    { id: '24', medicineName: 'Neozep', stock: 180, type: 'Tablet', batchNo: 'NZ024', expiryDate: '2026-06-06' },
-    { id: '25', medicineName: 'Bioflu', stock: 170, type: 'Tablet', batchNo: 'BF025', expiryDate: '2026-07-07' },
-    { id: '26', medicineName: 'Solmux', stock: 85, type: 'Capsule', batchNo: 'SL026', expiryDate: '2025-04-04' },
-    { id: '27', medicineName: 'Robitussin', stock: 55, type: 'Syrup', batchNo: 'RB027', expiryDate: '2025-03-03' },
-    { id: '28', medicineName: 'Advil', stock: 95, type: 'Tablet', batchNo: 'AD028', expiryDate: '2026-08-08' },
-    { id: '29', medicineName: 'Medicol', stock: 115, type: 'Capsule', batchNo: 'MD029', expiryDate: '2026-09-09' },
-    { id: '30', medicineName: 'Alaxan', stock: 145, type: 'Tablet', batchNo: 'AL030', expiryDate: '2026-11-11' },
-    { id: '31', medicineName: 'Ascorbic Acid', stock: 500, type: 'Tablet', batchNo: 'AA031', expiryDate: '2027-04-01' },
-    { id: '32', medicineName: 'Vitamin B-Complex', stock: 350, type: 'Tablet', batchNo: 'VB032', expiryDate: '2027-05-02' },
-    { id: '33', medicineName: 'Ferrous Sulfate', stock: 250, type: 'Tablet', batchNo: 'FS033', expiryDate: '2026-12-12' },
-    { id: '34', medicineName: 'Calcium Carbonate', stock: 400, type: 'Tablet', batchNo: 'CC034', expiryDate: '2027-06-06' },
-    { id: '35', medicineName: 'Multivitamins', stock: 600, type: 'Tablet', batchNo: 'MV035', expiryDate: '2027-07-07' },
-    { id: '36', medicineName: 'Co-amoxiclav', stock: 60, type: 'Tablet', batchNo: 'CA036', expiryDate: '2025-02-02' },
-    { id: '37', medicineName: 'Ciprofloxacin', stock: 40, type: 'Tablet', batchNo: 'CP037', expiryDate: '2025-08-18' },
-    { id: '38', medicineName: 'Azithromycin', stock: 30, type: 'Tablet', batchNo: 'AZ038', expiryDate: '2025-09-20' },
-    { id: '39', medicineName: 'Metronidazole', stock: 50, type: 'Tablet', batchNo: 'MT039', expiryDate: '2026-01-15' },
-    { id: '40', medicineName: 'Doxycycline', stock: 20, type: 'Capsule', batchNo: 'DX040', expiryDate: '2025-07-30' },
-    { id: '41', medicineName: 'Clindamycin', stock: 25, type: 'Capsule', batchNo: 'CL041', expiryDate: '2025-10-25' },
-    { id: '42', medicineName: 'Erythromycin', stock: 55, type: 'Tablet', batchNo: 'ER042', expiryDate: '2026-04-22' },
-    { id: '43', medicineName: 'Metformin', stock: 150, type: 'Tablet', batchNo: 'MF043', expiryDate: '2026-11-30' },
-    { id: '44', medicineName: 'Gliclazide', stock: 80, type: 'Tablet', batchNo: 'GC044', expiryDate: '2026-05-15' },
-    { id: '45', medicineName: 'Losartan', stock: 180, type: 'Tablet', batchNo: 'LS045', expiryDate: '2027-02-10' },
-    { id: '46', medicineName: 'Amlodipine', stock: 220, type: 'Tablet', batchNo: 'AM046', expiryDate: '2027-03-20' },
-    { id: '47', medicineName: 'Metoprolol', stock: 120, type: 'Tablet', batchNo: 'MP047', expiryDate: '2026-10-18' },
-    { id: '48', medicineName: 'Simvastatin', stock: 100, type: 'Tablet', batchNo: 'SV048', expiryDate: '2026-08-25' },
-    { id: '49', medicineName: 'Atorvastatin', stock: 90, type: 'Tablet', batchNo: 'AT049', expiryDate: '2026-09-28' },
-    { id: '50', medicineName: 'Warfarin', stock: 15, type: 'Tablet', batchNo: 'WF050', expiryDate: '2025-01-20' },
-    { id: '51', medicineName: 'Clopidogrel', stock: 35, type: 'Tablet', batchNo: 'CG051', expiryDate: '2025-12-22' },
-];
-
-
 export function InventoryTable() {
   const [isAddMedicineOpen, setAddMedicineOpen] = useState(false);
   const [isEditMedicineOpen, setEditMedicineOpen] = useState(false);
@@ -110,14 +55,11 @@ export function InventoryTable() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const firestore = useFirestore();
-  // Temporarily disable firestore fetching to use mock data
-  // const inventoryQuery = useMemoFirebase(
-  //   () => (firestore ? collection(firestore, 'inventory') : null),
-  //   [firestore]
-  // );
-  // const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
-  const inventoryData = mockInventoryData;
-  const isLoading = false;
+  const inventoryQuery = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'inventory') : null),
+    [firestore]
+  );
+  const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
   
   const filteredData = useMemo(() => {
     if (!inventoryData) return [];
