@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -39,6 +39,7 @@ import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteMedicineDialog } from './delete-medicine-dialog';
+import { Input } from '@/components/ui/input';
 
 const medicineMockData = [
   { id: "1", medicineName: "Paracetamol", stock: 150, type: "Tablet", batchNo: "P001", expiryDate: "2025-12-31" },
@@ -153,6 +154,9 @@ export function InventoryTable() {
   const [editingMedicine, setEditingMedicine] = useState(null);
   const [medicineToDelete, setMedicineToDelete] = useState(null);
   const { toast } = useToast();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const firestore = useFirestore();
   const inventoryQuery = useMemoFirebase(
@@ -163,7 +167,33 @@ export function InventoryTable() {
   // const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
   const inventoryData = medicineMockData;
   const isLoading = false;
+  
+  const filteredData = useMemo(() => {
+    if (!inventoryData) return [];
+    return inventoryData.filter(item =>
+      item.medicineName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.batchNo.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [inventoryData, searchTerm]);
 
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage, itemsPerPage]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
 
   const handleAddStock = (medicine) => {
     setSelectedMedicine(medicine);
@@ -221,6 +251,17 @@ export function InventoryTable() {
               </Button>
             </div>
           </div>
+           <div className="mt-4">
+              <Input 
+                placeholder="Search by medicine name or batch no..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1); // Reset page on new search
+                }}
+                className="w-full sm:w-1/3"
+              />
+           </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -238,7 +279,7 @@ export function InventoryTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                 Array.from({ length: 10 }).map((_, index) => (
+                 Array.from({ length: itemsPerPage }).map((_, index) => (
                     <TableRow key={index}>
                         <TableCell colSpan={6}>
                             <Skeleton className="h-8" />
@@ -246,7 +287,7 @@ export function InventoryTable() {
                     </TableRow>
                  ))
               ) : (
-                inventoryData?.map((item) => (
+                paginatedData.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.medicineName}</TableCell>
                     <TableCell>{item.stock}</TableCell>
@@ -293,12 +334,12 @@ export function InventoryTable() {
         </CardContent>
         <CardFooter>
           <div className="text-xs text-muted-foreground">
-            Showing <strong>1–{inventoryData?.length || 0}</strong> of{' '}
-            <strong>{inventoryData?.length || 0}</strong> items
+            Showing <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(currentPage * itemsPerPage, filteredData.length)}</strong> of{' '}
+            <strong>{filteredData.length}</strong> items
           </div>
            <div className="ml-auto">
-                <Button variant="outline" size="sm">Previous</Button>
-                <Button variant="outline" size="sm" className="ml-2">Next</Button>
+                <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+                <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
             </div>
         </CardFooter>
       </Card>
