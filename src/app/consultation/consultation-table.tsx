@@ -74,7 +74,7 @@ const StatCard = ({ title, value }) => (
 export default function ConsultationTable() {
   return (
     <>
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex justify-end items-center gap-2 mb-4">
         <Button size="sm" className="h-8 gap-1 bg-green-600 hover:bg-green-700">
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
