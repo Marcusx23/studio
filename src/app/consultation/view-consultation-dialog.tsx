@@ -141,7 +141,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                                     <div>
                                         <p className="text-muted-foreground font-medium mb-1">Symptoms</p>
                                         <div className="flex flex-wrap gap-1">
-                                            {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
+                                            {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="secondary">{s}</Badge>) : 'None recorded'}
                                         </div>
                                     </div>
                                     <div>
