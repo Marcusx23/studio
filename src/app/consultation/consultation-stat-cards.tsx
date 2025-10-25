@@ -1,17 +1,17 @@
 'use client';
 import { useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Stethoscope } from 'lucide-react';
+import { Calendar, CalendarDays, CalendarCheck2 } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { collection } from 'firebase/firestore';
+import { startOfDay, startOfWeek, startOfMonth } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const StatCard = ({ title, value, isLoading }) => (
-    <Card>
+const StatCard = ({ title, value, isLoading, icon: Icon, colorClass }) => (
+    <Card className={`border-l-4 ${colorClass}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
-         <Stethoscope className="h-4 w-4 text-muted-foreground" />
+         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -67,9 +67,27 @@ export function ConsultationStatCards() {
 
   return (
     <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3">
-        <StatCard title="Total Consultations Today" value={stats.todayCount} isLoading={isLoading} />
-        <StatCard title="Total Consultations This Week" value={stats.weekCount} isLoading={isLoading} />
-        <StatCard title="Total Consultations This Month" value={stats.monthCount} isLoading={isLoading} />
+        <StatCard 
+            title="Total Consultations Today" 
+            value={stats.todayCount} 
+            isLoading={isLoading} 
+            icon={CalendarCheck2}
+            colorClass="border-primary"
+        />
+        <StatCard 
+            title="Total Consultations This Week" 
+            value={stats.weekCount} 
+            isLoading={isLoading} 
+            icon={CalendarDays}
+            colorClass="border-yellow-500"
+        />
+        <StatCard 
+            title="Total Consultations This Month" 
+            value={stats.monthCount} 
+            isLoading={isLoading} 
+            icon={Calendar}
+            colorClass="border-blue-500"
+        />
     </div>
   );
 }
