@@ -33,9 +33,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAuth, useUser as useAuthUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { GenerateReportDialog } from './generate-report-dialog';
+import { ViewReportDialog } from './view-report-dialog';
+
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -81,7 +84,7 @@ function DashboardHeader() {
   );
 }
 
-const ReportCard = ({ title, description }) => (
+const ReportCard = ({ title, description, onGenerate }) => (
     <Card>
         <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -91,7 +94,7 @@ const ReportCard = ({ title, description }) => (
             <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardFooter>
-            <Button>Generate Report</Button>
+            <Button onClick={onGenerate}>Generate Report</Button>
         </CardFooter>
     </Card>
 )
@@ -99,12 +102,28 @@ const ReportCard = ({ title, description }) => (
 export default function ReportsPage() {
   const { user, isUserLoading } = useAuthUser();
   const router = useRouter();
+  const [isGenerateOpen, setGenerateOpen] = useState(false);
+  const [isViewOpen, setViewOpen] = useState(false);
+  const [reportType, setReportType] = useState<string | null>(null);
+  const [reportData, setReportData] = useState<any>(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+
+  const handleGenerateClick = (type: string) => {
+    setReportType(type);
+    setGenerateOpen(true);
+  };
+  
+  const handleReportGenerated = (data: any) => {
+    setReportData(data);
+    setGenerateOpen(false);
+    setViewOpen(true);
+  };
+
 
   if (isUserLoading || !user) {
     return (
@@ -115,121 +134,144 @@ export default function ReportsPage() {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar side="left" variant="sidebar" collapsible="icon">
-        <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
-            <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-              <HeartPulse className="w-8 h-8 text-primary" />
-               <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
-                <span className="text-lg">MediPredict</span>
-                <span className="text-xs text-muted-foreground">Proactive School Health</span>
-              </div>
-            </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-               <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/dashboard">
-                  <Home />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-               <SidebarMenuButton asChild tooltip="Client Management">
-                 <Link href="/client-management">
-                    <Users />
-                    <span>Client Management</span>
-                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Consultation">
-                <Link href="/consultation">
-                    <Stethoscope />
-                    <span>Consultation</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Medicine Inventory">
-                <Link href="/inventory">
-                    <Pill />
-                    <span>Medicine Inventory</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Reports" isActive>
-                <Link href="/reports">
-                    <BarChart />
-                    <span>Reports</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Analytics">
-                <Link href="/analytics">
-                    <LineChart />
-                    <span>Analytics</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-           <SidebarMenu>
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Account Management" asChild>
-                <Link href="/account-management">
-                  <User />
-                  <span>Account Management</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Notifications">
-                <BellDot />
-                <span>Notifications</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Settings">
-                <Settings />
-                <span>Settings</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <DashboardHeader />
-        <main className="flex-1 p-4 sm:p-6 bg-muted/40">
-           <div className="mb-6">
-                <h1 className="text-2xl font-semibold">Reports</h1>
-                <p className="text-muted-foreground">Generate and export detailed reports from clinic and health data for monitoring and decision-making.</p>
-           </div>
-           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
-                <ReportCard 
-                    title="Daily/Weekly Clinic Activity Log"
-                    description="Displays detailed records of every clinic visit, including patient information, symptoms, diagnosis, treatment, and consultation date."
-                />
-                 <ReportCard 
-                    title="Academic Group Health Report"
-                    description="Compares health trends between different academic groups (e.g., STEM vs HUMSS students)."
-                />
-                 <ReportCard 
-                    title="Consultation Trends Report"
-                    description="Analyzes consultation frequency across various time periods to identify patterns or seasonal health trends."
-                />
-                 <ReportCard 
-                    title="Medicine Dispensation &amp; Usage Report"
-                    description="Tracks which medicines are dispensed most often to help in monitoring stock usage and planning inventory."
-                />
-           </div>
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <SidebarProvider>
+        <Sidebar side="left" variant="sidebar" collapsible="icon">
+          <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
+              <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+                <HeartPulse className="w-8 h-8 text-primary" />
+                 <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
+                  <span className="text-lg">MediPredict</span>
+                  <span className="text-xs text-muted-foreground">Proactive School Health</span>
+                </div>
+              </Link>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild tooltip="Dashboard">
+                  <Link href="/dashboard">
+                    <Home />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild tooltip="Client Management">
+                   <Link href="/client-management">
+                      <Users />
+                      <span>Client Management</span>
+                   </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Consultation">
+                  <Link href="/consultation">
+                      <Stethoscope />
+                      <span>Consultation</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Medicine Inventory">
+                  <Link href="/inventory">
+                      <Pill />
+                      <span>Medicine Inventory</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Reports" isActive>
+                  <Link href="/reports">
+                      <BarChart />
+                      <span>Reports</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Analytics">
+                  <Link href="/analytics">
+                      <LineChart />
+                      <span>Analytics</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+             <SidebarMenu>
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Account Management" asChild>
+                  <Link href="/account-management">
+                    <User />
+                    <span>Account Management</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Notifications">
+                  <BellDot />
+                  <span>Notifications</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Settings">
+                  <Settings />
+                  <span>Settings</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <DashboardHeader />
+          <main className="flex-1 p-4 sm:p-6 bg-muted/40">
+             <div className="mb-6">
+                  <h1 className="text-2xl font-semibold">Reports</h1>
+                  <p className="text-muted-foreground">Generate and export detailed reports from clinic and health data for monitoring and decision-making.</p>
+             </div>
+             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+                  <ReportCard 
+                      title="Daily/Weekly Clinic Activity Log"
+                      description="Displays detailed records of every clinic visit, including patient information, symptoms, diagnosis, treatment, and consultation date."
+                      onGenerate={() => handleGenerateClick('Clinic Activity Log')}
+                  />
+                   <ReportCard 
+                      title="Academic Group Health Report"
+                      description="Compares health trends between different academic groups (e.g., STEM vs HUMSS students)."
+                      onGenerate={() => handleGenerateClick('Academic Group Health')}
+                  />
+                   <ReportCard 
+                      title="Consultation Trends Report"
+                      description="Analyzes consultation frequency across various time periods to identify patterns or seasonal health trends."
+                      onGenerate={() => handleGenerateClick('Consultation Trends')}
+                  />
+                   <ReportCard 
+                      title="Medicine Dispensation & Usage Report"
+                      description="Tracks which medicines are dispensed most often to help in monitoring stock usage and planning inventory."
+                      onGenerate={() => handleGenerateClick('Medicine Dispensation & Usage')}
+                  />
+             </div>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+      
+      {reportType && (
+        <GenerateReportDialog
+            open={isGenerateOpen}
+            onOpenChange={setGenerateOpen}
+            reportType={reportType}
+            onReportGenerated={handleReportGenerated}
+        />
+      )}
+
+      {reportData && (
+        <ViewReportDialog
+            open={isViewOpen}
+            onOpenChange={setViewOpen}
+            reportData={reportData}
+        />
+      )}
+    </>
   );
 }

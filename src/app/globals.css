@@ -86,3 +86,26 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  body {
+    background: white;
+  }
+  .print-only {
+    display: block;
+  }
+  .print-hidden,
+  .print\:hidden {
+    display: none;
+  }
+  /* Ensure dialog content is visible and takes up the full page */
+  .print\:max-w-full {
+    max-width: 100% !important;
+  }
+  .print\:border-0 {
+    border-width: 0 !important;
+  }
+  .print\:shadow-none {
+    box-shadow: none !important;
+  }
+}

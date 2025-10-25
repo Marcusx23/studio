@@ -1,0 +1,117 @@
+'use client';
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { DatePickerWithRange } from './date-picker-with-range';
+import { useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { subDays } from 'date-fns';
+
+export function GenerateReportDialog({ open, onOpenChange, reportType, onReportGenerated }) {
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const [dateRange, setDateRange] = useState({ from: subDays(new Date(), 29), to: new Date() });
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleGenerate = async () => {
+        if (!firestore || !dateRange.from || !dateRange.to) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Please select a valid date range.' });
+            return;
+        }
+
+        setIsLoading(true);
+
+        try {
+            const q = query(
+                collection(firestore, 'consultations'),
+                where('dateTime', '>=', dateRange.from),
+                where('dateTime', '<=', dateRange.to)
+            );
+
+            const querySnapshot = await getDocs(q);
+            const consultations = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            const summary = {
+                totalConsultations: consultations.length,
+                mostCommonSymptom: 'N/A',
+                mostUsedMedicine: 'N/A',
+                referredToHospital: consultations.filter(c => c.referredToHospital).length
+            };
+
+            const symptomCounts = consultations.flatMap(c => c.symptoms).reduce((acc, symptom) => {
+                acc[symptom] = (acc[symptom] || 0) + 1;
+                return acc;
+            }, {});
+
+            if(Object.keys(symptomCounts).length > 0) {
+                 summary.mostCommonSymptom = Object.keys(symptomCounts).reduce((a, b) => symptomCounts[a] > symptomCounts[b] ? a : b);
+            }
+           
+
+            const medicineCounts = consultations.filter(c => c.medicineGiven).reduce((acc, c) => {
+                const name = c.medicineGiven.name;
+                acc[name] = (acc[name] || 0) + c.medicineGiven.quantity;
+                return acc;
+            }, {});
+            
+            if(Object.keys(medicineCounts).length > 0) {
+                 summary.mostUsedMedicine = Object.keys(medicineCounts).reduce((a, b) => medicineCounts[a] > medicineCounts[b] ? a : b);
+            }
+           
+
+            onReportGenerated({
+                type: reportType,
+                dateRange,
+                records: consultations,
+                summary,
+            });
+
+        } catch (error) {
+            console.error("Error generating report:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not generate the report.' });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Generate Report</DialogTitle>
+          <DialogDescription>
+            {`Generate a ${reportType} for a specific time period.`}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+            <div className="grid items-center gap-2">
+                <Label>Select Date Range</Label>
+                <DatePickerWithRange
+                    date={dateRange}
+                    onDateChange={setDateRange}
+                    className="w-full"
+                />
+            </div>
+        </div>
+        <DialogFooter>
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+                Cancel
+            </Button>
+            <Button type="button" onClick={handleGenerate} disabled={isLoading}>
+                {isLoading ? 'Generating...' : 'Generate'}
+            </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
