@@ -193,13 +193,9 @@ export default function InventoryPage() {
                 <p className="text-muted-foreground">Monitor and manage the availability, expiry, and status of medicines.</p>
            </div>
            <OverviewCards />
-           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-                <div className="lg:col-span-2">
-                    <InventoryTable />
-                </div>
-                <div>
-                    <StockHistoryTable />
-                </div>
+           <div className="grid grid-cols-1 gap-6 mt-6">
+                <InventoryTable />
+                <StockHistoryTable />
            </div>
         </main>
       </SidebarInset>
