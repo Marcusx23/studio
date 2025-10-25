@@ -50,8 +50,10 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
+  const [isEditClientOpen, setEditClientOpen] = useState(false);
   const [isViewClientOpen, setViewClientOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
+  const [editingClient, setEditingClient] = useState(null);
   const firestore = useFirestore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -66,6 +68,11 @@ export default function ClientTable() {
   const handleViewClient = (client) => {
     setSelectedClient(client);
     setViewClientOpen(true);
+  };
+  
+  const handleEditClient = (client) => {
+    setEditingClient(client);
+    setEditClientOpen(true);
   };
 
   const handleImportClick = () => {
@@ -256,7 +263,10 @@ export default function ClientTable() {
             <Button
               size="sm"
               className="h-8 gap-1"
-              onClick={() => setAddClientOpen(true)}
+              onClick={() => {
+                setEditingClient(null);
+                setAddClientOpen(true);
+              }}
             >
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -342,7 +352,7 @@ export default function ClientTable() {
                                 <Eye className="mr-2 h-4 w-4"/>
                                 View
                             </Button>
-                             <Button variant="ghost" className="w-full justify-start text-sm px-2">
+                             <Button variant="ghost" className="w-full justify-start text-sm px-2" onClick={() => handleEditClient(client)}>
                                 <Pencil className="mr-2 h-4 w-4"/>
                                 Edit
                             </Button>
@@ -371,7 +381,8 @@ export default function ClientTable() {
           </Card>
         </TabsContent>
       </Tabs>
-      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} />
+      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null}/>
+      {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} />}
       {selectedClient && <ViewClientDialog open={isViewClientOpen} onOpenChange={setViewClientOpen} client={selectedClient} />}
     </>
   );

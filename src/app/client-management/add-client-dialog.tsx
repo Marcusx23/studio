@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import {
   collection,
+  doc,
   serverTimestamp,
 } from 'firebase/firestore';
 import {
@@ -19,7 +20,8 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 type ClientType = 'student' | 'other' | null;
 type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
@@ -46,11 +48,32 @@ const gradeLevels = {
 const seniorHighStrands = ['TechPro', 'TVL', 'ABM', 'BE', 'ASSH', 'HUMSS', 'STEM'];
 
 
-export function AddClientDialog({ open, onOpenChange }) {
+export function AddClientDialog({ open, onOpenChange, client }) {
     const firestore = useFirestore();
+    const { toast } = useToast();
     const [clientType, setClientType] = useState<ClientType>(null);
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState<any>({});
+    
+    const isEditMode = !!client;
+
+    useEffect(() => {
+        if (isEditMode && client) {
+            setFormData({
+                ...client,
+                ...client.parents,
+                ...client.academics,
+            });
+            setClientType(client.category);
+            setStep(1);
+        } else {
+             setFormData({});
+             setClientType(null);
+             setStep(1);
+        }
+
+    }, [client, isEditMode, open]);
+
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { id, value } = e.target;
@@ -65,17 +88,16 @@ export function AddClientDialog({ open, onOpenChange }) {
     useEffect(() => {
         if (formData.birthday) {
             setFormData(prev => ({...prev, age: calculateAge(formData.birthday)}));
-        } else {
+        } else if (!isEditMode) { // Only clear age if not in edit mode
              setFormData(prev => ({...prev, age: ''}));
         }
-    }, [formData.birthday]);
+    }, [formData.birthday, isEditMode]);
 
     const handleOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
             // Reset state when dialog is closed
+            resetForm();
             setClientType(null);
-            setStep(1);
-            setFormData({});
         }
         onOpenChange(isOpen);
     };
@@ -83,20 +105,26 @@ export function AddClientDialog({ open, onOpenChange }) {
     const handleBack = () => {
         if (step > 1) {
             setStep(step - 1);
-        } else {
+        } else if (!isEditMode){
             setClientType(null);
+        } else {
+            onOpenChange(false);
         }
     }
 
     const resetForm = () => {
         setStep(1);
         setFormData({});
+        if(!isEditMode) {
+            setClientType(null);
+        }
     }
 
     const handleSave = () => {
         if (!firestore) return;
-        const clientsCollection = collection(firestore, 'clients');
+        
         const now = serverTimestamp();
+        let clientData;
 
         if (clientType === 'student') {
             const { 
@@ -109,6 +137,8 @@ export function AddClientDialog({ open, onOpenChange }) {
                 schoolLevel: schoolLevel || null,
                 gradeLevel: gradeLevel || null,
                 section: section || null,
+                strand: null,
+                course: null,
             };
 
             if (schoolLevel === 'Senior High') {
@@ -118,15 +148,15 @@ export function AddClientDialog({ open, onOpenChange }) {
                 academics.course = course || null;
             }
 
-            const studentData = {
+             clientData = {
                 firstName: firstName || null,
                 middleName: middleName || null,
                 lastName: lastName || null,
                 studentNo: studentNo || null,
                 birthday: birthday || null,
-                age: age || null,
-                height: height || null,
-                weight: weight || null,
+                age: age ? Number(age) : null,
+                height: height ? Number(height) : null,
+                weight: weight ? Number(weight) : null,
                 contactNumber: contactNumber || null,
                 parents: { 
                     fatherName: fatherName || null, 
@@ -138,25 +168,37 @@ export function AddClientDialog({ open, onOpenChange }) {
                 },
                 academics,
                 category: 'student',
-                createdAt: now,
                 updatedAt: now,
             };
 
-            addDocumentNonBlocking(clientsCollection, studentData);
+            if (!isEditMode) {
+                clientData.createdAt = now;
+            }
 
         } else if (clientType === 'other') {
             const { firstName, lastName, employeeId, department } = formData;
-            const otherClientData = {
+             clientData = {
                 firstName: firstName || null,
                 lastName: lastName || null,
-                name: `${firstName} ${lastName}`,
+                name: `${firstName || ''} ${lastName || ''}`.trim(),
                 employeeId: employeeId || null,
                 department: department || null,
                 category: 'other',
-                createdAt: now,
                 updatedAt: now,
             };
-             addDocumentNonBlocking(clientsCollection, otherClientData);
+            if (!isEditMode) {
+                clientData.createdAt = now;
+            }
+        }
+
+        if (isEditMode && client.id) {
+            const clientDocRef = doc(firestore, 'clients', client.id);
+            setDocumentNonBlocking(clientDocRef, clientData, { merge: true });
+            toast({ title: 'Client Updated', description: 'The client information has been successfully updated.' });
+        } else {
+            const clientsCollection = collection(firestore, 'clients');
+            addDocumentNonBlocking(clientsCollection, clientData);
+            toast({ title: 'Client Added', description: 'The new client has been successfully added.' });
         }
     }
 
@@ -204,7 +246,7 @@ export function AddClientDialog({ open, onOpenChange }) {
                  <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={handleBack}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <DialogTitle className="text-center">Add New Student</DialogTitle>
+                <DialogTitle className="text-center">{isEditMode ? 'Edit Student' : 'Add New Student'}</DialogTitle>
                 <DialogDescription className="text-center">
                     {step === 1 && "Fill in the student's personal information."}
                     {step === 2 && "Fill in the parent or guardian's information."}
@@ -222,8 +264,14 @@ export function AddClientDialog({ open, onOpenChange }) {
                 {step < 3 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
                 {step === 3 && (
                     <>
-                        <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
-                        <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                        {isEditMode ? (
+                           <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
+                        ) : (
+                           <>
+                                <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
+                                <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                           </>
+                        )}
                     </>
                 )}
             </DialogFooter>
@@ -369,7 +417,7 @@ export function AddClientDialog({ open, onOpenChange }) {
                  <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={() => setClientType(null)}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <DialogTitle className="text-center">Add New Client (Other)</DialogTitle>
+                <DialogTitle className="text-center">{isEditMode ? 'Edit Client' : 'Add New Client (Other)'}</DialogTitle>
                 <DialogDescription className="text-center">
                     Fill in the details for faculty, staff, or other clients.
                 </DialogDescription>
@@ -398,7 +446,7 @@ export function AddClientDialog({ open, onOpenChange }) {
                         Cancel
                     </Button>
                 </DialogClose>
-                <Button type="button" onClick={handleSaveAndClose}>Save Client</Button>
+                <Button type="button" onClick={handleSaveAndClose}>{isEditMode ? 'Save Changes' : 'Save Client'}</Button>
             </DialogFooter>
         </>
     );
