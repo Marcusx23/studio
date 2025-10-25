@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Check, ChevronsUpDown, PlusCircle, X } from 'lucide-react';
+import { Check, ChevronsUpDown, PlusCircle, X, CalendarIcon } from 'lucide-react';
 import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
@@ -22,6 +22,8 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
 
 export function NewConsultationDialog({ open, onOpenChange }) {
   const firestore = useFirestore();
@@ -36,6 +38,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
   const [quantity, setQuantity] = useState('');
   const [remarks, setRemarks] = useState('');
   const [referredToHospital, setReferredToHospital] = useState('No');
+  const [dateTime, setDateTime] = useState<Date | undefined>(new Date());
   
   const clientsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'clients') : null, [firestore]);
   const { data: clients, isLoading: clientsLoading } = useCollection(clientsQuery);
@@ -82,6 +85,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
     setQuantity('');
     setReferredToHospital('No');
     setRemarks('');
+    setDateTime(new Date());
   };
 
   const handleSave = async () => {
@@ -113,7 +117,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
             gradeLevel: selectedClient.academics.gradeLevel,
             section: selectedClient.academics.section
         } : { subCategory: selectedClient.subCategory },
-        dateTime: serverTimestamp(),
+        dateTime: dateTime ? serverTimestamp() : null,
         symptoms,
         diagnosis,
         medicineGiven: selectedMedicine ? {
@@ -276,7 +280,45 @@ export function NewConsultationDialog({ open, onOpenChange }) {
                 <div className="grid grid-cols-2 gap-4">
                      <div className="space-y-2">
                         <Label htmlFor="datetime">Date & Time</Label>
-                        <Input id="datetime" type="datetime-local" defaultValue={new Date().toISOString().slice(0, 16)} />
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !dateTime && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {dateTime ? format(dateTime, "PPP p") : <span>Pick a date and time</span>}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0">
+                            <Calendar
+                              mode="single"
+                              selected={dateTime}
+                              onSelect={setDateTime}
+                              initialFocus
+                            />
+                            <div className="p-3 border-t border-border">
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="time"
+                                  step="60"
+                                  value={dateTime ? format(dateTime, "HH:mm") : ""}
+                                  onChange={(e) => {
+                                    const time = e.target.value;
+                                    const [hours, minutes] = time.split(':').map(Number);
+                                    const newDate = dateTime ? new Date(dateTime) : new Date();
+                                    newDate.setHours(hours, minutes);
+                                    setDateTime(newDate);
+                                  }}
+                                  className="w-full"
+                                />
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="referral">Referred to hospital?</Label>
