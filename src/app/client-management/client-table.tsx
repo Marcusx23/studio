@@ -3,6 +3,7 @@ import { useState, useMemo, useRef } from 'react';
 import {
   collection,
   serverTimestamp,
+  doc,
 } from 'firebase/firestore';
 import {
   Table,
@@ -44,7 +45,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
 import { ViewClientDialog } from './view-client-dialog';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { DeleteClientDialog } from './delete-client-dialog';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
@@ -52,8 +54,10 @@ export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isEditClientOpen, setEditClientOpen] = useState(false);
   const [isViewClientOpen, setViewClientOpen] = useState(false);
+  const [isDeleteClientOpen, setDeleteClientOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [editingClient, setEditingClient] = useState(null);
+  const [clientToDelete, setClientToDelete] = useState(null);
   const firestore = useFirestore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -73,6 +77,23 @@ export default function ClientTable() {
   const handleEditClient = (client) => {
     setEditingClient(client);
     setEditClientOpen(true);
+  };
+
+  const handleDeleteClient = (client) => {
+    setClientToDelete(client);
+    setDeleteClientOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (!firestore || !clientToDelete) return;
+    const clientDocRef = doc(firestore, 'clients', clientToDelete.id);
+    deleteDocumentNonBlocking(clientDocRef);
+    toast({
+      title: 'Client Deleted',
+      description: `${clientToDelete.firstName} ${clientToDelete.lastName} has been deleted.`,
+    });
+    setDeleteClientOpen(false);
+    setClientToDelete(null);
   };
 
   const handleImportClick = () => {
@@ -356,7 +377,7 @@ export default function ClientTable() {
                                 <Pencil className="mr-2 h-4 w-4"/>
                                 Edit
                             </Button>
-                             <Button variant="ghost" className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700">
+                             <Button variant="ghost" className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700" onClick={() => handleDeleteClient(client)}>
                                 <Trash className="mr-2 h-4 w-4"/>
                                 Delete
                             </Button>
@@ -384,6 +405,14 @@ export default function ClientTable() {
       <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null}/>
       {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} />}
       {selectedClient && <ViewClientDialog open={isViewClientOpen} onOpenChange={setViewClientOpen} client={selectedClient} />}
+      {clientToDelete && (
+        <DeleteClientDialog
+          open={isDeleteClientOpen}
+          onOpenChange={setDeleteClientOpen}
+          onConfirm={confirmDelete}
+          clientName={`${clientToDelete.firstName} ${clientToDelete.lastName}`}
+        />
+      )}
     </>
   );
 }
