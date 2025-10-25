@@ -266,7 +266,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             </DialogHeader>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
                 <Card 
-                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors"
+                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gradient-to-br from-teal-400 via-cyan-500 to-emerald-500 hover:text-white transition-all duration-300"
                     onClick={() => setClientType('student')}
                 >
                     <GraduationCap className="h-10 w-10 mb-2 text-primary" />
@@ -274,7 +274,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                     <p className="text-sm text-muted-foreground">Add a student client record.</p>
                 </Card>
                 <Card 
-                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors"
+                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gradient-to-br from-blue-400 via-indigo-500 to-purple-500 hover:text-white transition-all duration-300"
                     onClick={() => setClientType('other')}
                 >
                     <UserSquare className="h-10 w-10 mb-2 text-primary" />
