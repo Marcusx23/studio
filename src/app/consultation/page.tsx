@@ -147,9 +147,11 @@ export default function ConsultationPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Medicine Inventory">
-                <Pill />
-                <span>Medicine Inventory</span>
+              <SidebarMenuButton asChild tooltip="Medicine Inventory">
+                <Link href="/inventory">
+                    <Pill />
+                    <span>Medicine Inventory</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
