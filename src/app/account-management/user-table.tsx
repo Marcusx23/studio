@@ -15,6 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import {
   MoreHorizontal,
@@ -22,6 +23,7 @@ import {
   Pencil,
   XCircle,
   CheckCircle2,
+  KeyRound,
 } from 'lucide-react';
 import {
   Card,
@@ -41,6 +43,7 @@ const usersData = [
         role: 'Admin',
         createdAt: '2025-10-17',
         status: 'Active',
+        password: 'password123',
     },
     {
         id: '2',
@@ -49,6 +52,7 @@ const usersData = [
         role: 'Doctor',
         createdAt: '2025-10-18',
         status: 'Active',
+        password: 'password123',
     },
     {
         id: '3',
@@ -57,6 +61,7 @@ const usersData = [
         role: 'Nurse',
         createdAt: '2025-10-19',
         status: 'Active',
+        password: 'password123',
     },
     {
         id: '4',
@@ -65,6 +70,7 @@ const usersData = [
         role: 'Nurse',
         createdAt: '2025-10-20',
         status: 'Inactive',
+        password: 'password123',
     },
 ];
 
@@ -96,6 +102,7 @@ export function UserTable() {
                 <TableHead>Full Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Password</TableHead>
                 <TableHead>Created At</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>
@@ -111,6 +118,7 @@ export function UserTable() {
                   <TableCell>
                       <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
                   </TableCell>
+                  <TableCell>********</TableCell>
                   <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -133,13 +141,14 @@ export function UserTable() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <Button
-                          variant="ghost"
-                          className="w-full justify-start text-sm px-2"
-                        >
+                        <DropdownMenuItem>
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
-                        </Button>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <KeyRound className="mr-2 h-4 w-4" />
+                          Reset Password
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
