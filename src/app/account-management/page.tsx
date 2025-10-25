@@ -104,7 +104,10 @@ export default function AccountManagementPage() {
         <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
             <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
               <HeartPulse className="w-6 h-6 text-primary" />
-              <span className="text-lg group-data-[collapsible=icon]:hidden">MediPredict</span>
+               <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
+                <span className="text-lg">MediPredict</span>
+                <span className="text-xs text-muted-foreground">Proactive School Health</span>
+              </div>
             </Link>
         </SidebarHeader>
         <SidebarContent>
