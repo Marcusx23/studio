@@ -33,16 +33,21 @@ import {
 } from '@/components/ui/card';
 import { AddMedicineDialog } from './add-medicine-dialog';
 import { AddStockDialog } from './add-stock-dialog';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import { DeleteMedicineDialog } from './delete-medicine-dialog';
 
 export function InventoryTable() {
   const [isAddMedicineOpen, setAddMedicineOpen] = useState(false);
   const [isEditMedicineOpen, setEditMedicineOpen] = useState(false);
   const [isAddStockOpen, setAddStockOpen] = useState(false);
+  const [isDeleteMedicineOpen, setDeleteMedicineOpen] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState(null);
   const [editingMedicine, setEditingMedicine] = useState(null);
+  const [medicineToDelete, setMedicineToDelete] = useState(null);
+  const { toast } = useToast();
 
   const firestore = useFirestore();
   const inventoryQuery = useMemoFirebase(
@@ -61,6 +66,23 @@ export function InventoryTable() {
     setEditingMedicine(medicine);
     setEditMedicineOpen(true);
   };
+  
+  const handleDeleteMedicine = (medicine) => {
+    setMedicineToDelete(medicine);
+    setDeleteMedicineOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (!firestore || !medicineToDelete) return;
+    const medicineDocRef = doc(firestore, 'inventory', medicineToDelete.id);
+    deleteDocumentNonBlocking(medicineDocRef);
+    toast({
+      title: 'Medicine Deleted',
+      description: `${medicineToDelete.medicineName} has been removed from the inventory.`,
+    });
+    setDeleteMedicineOpen(false);
+    setMedicineToDelete(null);
+  };
 
   return (
     <>
@@ -74,7 +96,10 @@ export function InventoryTable() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              <Button size="sm" className="h-8 gap-1" onClick={() => setAddMedicineOpen(true)}>
+              <Button size="sm" className="h-8 gap-1" onClick={() => {
+                  setEditingMedicine(null);
+                  setAddMedicineOpen(true);
+              }}>
                 <PlusCircle className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                   Add New Medicine
@@ -156,6 +181,7 @@ export function InventoryTable() {
                           <Button
                             variant="ghost"
                             className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700"
+                            onClick={() => handleDeleteMedicine(item)}
                           >
                             <Trash className="mr-2 h-4 w-4" />
                             Delete
@@ -182,7 +208,15 @@ export function InventoryTable() {
       </Card>
       <AddMedicineDialog open={isAddMedicineOpen} onOpenChange={setAddMedicineOpen} medicine={null} />
       {editingMedicine && <AddMedicineDialog open={isEditMedicineOpen} onOpenChange={setEditMedicineOpen} medicine={editingMedicine} />}
-      <AddStockDialog open={isAddStockOpen} onOpenChange={setAddStockOpen} medicine={selectedMedicine} />
+      {selectedMedicine && <AddStockDialog open={isAddStockOpen} onOpenChange={setAddStockOpen} medicine={selectedMedicine} />}
+      {medicineToDelete && (
+        <DeleteMedicineDialog
+          open={isDeleteMedicineOpen}
+          onOpenChange={setDeleteMedicineOpen}
+          onConfirm={confirmDelete}
+          medicineName={medicineToDelete.medicineName}
+        />
+      )}
     </>
   );
 }
