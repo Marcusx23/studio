@@ -204,12 +204,12 @@ export default function ConsultationPage() {
                 <h1 className="text-2xl font-semibold">Consultation</h1>
                 <p className="text-muted-foreground">Record and view client health consultations and see analytics.</p>
            </div>
-            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3 mb-6">
+           <ConsultationTable />
+            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3 mt-6">
                 <StatCard title="Total Consultations Today" value="2" />
                 <StatCard title="Total Consultations This Week" value="2" />
                 <StatCard title="Total Consultations This Month" value="2" />
             </div>
-           <ConsultationTable />
         </main>
       </SidebarInset>
     </SidebarProvider>
