@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form"
 import * as z from "zod"
 import Link from "next/link"
 import { HeartPulse } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth, useUser, initiateEmailSignIn } from "@/firebase"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -28,6 +31,9 @@ const formSchema = z.object({
 
 export function SignInForm() {
   const { toast } = useToast()
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -38,15 +44,18 @@ export function SignInForm() {
     },
   })
 
+  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // This is where you would typically handle Firebase authentication.
-    // For this demo, we'll just log the values and show a toast.
-    console.log(values)
+    initiateEmailSignIn(auth, values.email, values.password);
     toast({
-      title: "Sign In Action",
-      description: "Firebase integration would happen here.",
-      variant: "default",
-    })
+      title: "Signing In...",
+      description: "You are being signed in.",
+    });
   }
 
   return (
@@ -112,11 +121,17 @@ export function SignInForm() {
                 Forgot password?
               </Link>
             </div>
-            <Button type="submit" className="w-full">
-              Sign In
+            <Button type="submit" className="w-full" disabled={isUserLoading}>
+              {isUserLoading ? 'Signing In...' : 'Sign In'}
             </Button>
           </form>
         </Form>
+        <div className="mt-4 text-center text-sm text-muted-foreground">
+            Don't have an account?{' '}
+            <Link href="/signup" className="font-medium text-primary hover:underline">
+                Sign up
+            </Link>
+        </div>
       </CardContent>
     </Card>
   )
