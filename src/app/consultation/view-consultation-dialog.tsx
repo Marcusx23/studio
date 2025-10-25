@@ -12,10 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Stethoscope, Pill, Hospital, History } from 'lucide-react';
+import { User, Stethoscope, Pill, Hospital, History, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 function InfoField({ label, value }) {
   return (
@@ -29,6 +29,18 @@ function InfoField({ label, value }) {
 export function ViewConsultationDialog({ consultation, open, onOpenChange, totalConsultations, allConsultations }) {
   if (!consultation) return null;
 
+  const handlePrint = (cardId: string) => {
+    const printContents = document.getElementById(cardId)?.innerHTML;
+    const originalContents = document.body.innerHTML;
+    if (printContents) {
+      document.body.innerHTML = printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
+      // Re-trigger dialog open state if needed, as body is replaced
+      window.location.reload(); 
+    }
+  };
+
   const consultationDate = consultation.dateTime?.seconds 
     ? new Date(consultation.dateTime.seconds * 1000).toLocaleString() 
     : 'N/A';
@@ -41,7 +53,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl">
+      <DialogContent className="sm:max-w-4xl print-hidden">
         <DialogHeader>
           <DialogTitle>Consultation Details</DialogTitle>
           <DialogDescription>
@@ -130,30 +142,38 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                  <ScrollArea className="h-[60vh]">
                      <div className="space-y-4 py-4 pr-4">
                         {clientConsultationHistory.map(hist => (
-                            <Card key={hist.id}>
-                                <CardHeader>
-                                    <div className="flex justify-between items-center">
-                                        <CardTitle className="text-lg">{hist.diagnosis}</CardTitle>
-                                        <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="text-sm space-y-3">
-                                    <div>
-                                        <p className="text-muted-foreground font-medium mb-1">Symptoms</p>
-                                        <div className="flex flex-wrap gap-1">
-                                            {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="secondary">{s}</Badge>) : 'None recorded'}
+                            <div key={hist.id} id={`consultation-card-${hist.id}`} className="print-section">
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex justify-between items-center">
+                                            <CardTitle className="text-lg">{hist.diagnosis}</CardTitle>
+                                            <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
                                         </div>
-                                    </div>
-                                    <div>
-                                         <p className="text-muted-foreground font-medium">Medicine</p>
-                                         <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
-                                    </div>
-                                     <div>
-                                          <p className="text-muted-foreground font-medium">Remarks</p>
-                                          <p>{hist.remarks || 'None'}</p>
-                                     </div>
-                                </CardContent>
-                            </Card>
+                                    </CardHeader>
+                                    <CardContent className="text-sm space-y-3">
+                                        <div>
+                                            <p className="text-muted-foreground font-medium mb-1">Symptoms</p>
+                                            <div className="flex flex-wrap gap-1">
+                                                {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="secondary">{s}</Badge>) : 'None recorded'}
+                                            </div>
+                                        </div>
+                                        <div>
+                                             <p className="text-muted-foreground font-medium">Medicine</p>
+                                             <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
+                                        </div>
+                                         <div>
+                                              <p className="text-muted-foreground font-medium">Remarks</p>
+                                              <p>{hist.remarks || 'None'}</p>
+                                         </div>
+                                    </CardContent>
+                                    <CardFooter className="print-hidden">
+                                        <Button variant="outline" size="sm" onClick={() => handlePrint(`consultation-card-${hist.id}`)}>
+                                            <Printer className="mr-2 h-4 w-4" />
+                                            Print
+                                        </Button>
+                                    </CardFooter>
+                                </Card>
+                            </div>
                         ))}
                      </div>
                  </ScrollArea>
