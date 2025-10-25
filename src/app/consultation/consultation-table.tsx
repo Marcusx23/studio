@@ -33,7 +33,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
 
@@ -199,7 +199,9 @@ export default function ConsultationTable({ onNewConsultation }) {
         <ViewConsultationDialog 
             open={isViewOpen} 
             onOpenChange={setViewOpen} 
-            consultation={selectedConsultation} 
+            consultation={selectedConsultation}
+            totalConsultations={consultationCounts[selectedConsultation.clientId] || 0}
+            allConsultations={consultationData || []}
         />
     )}
     </>

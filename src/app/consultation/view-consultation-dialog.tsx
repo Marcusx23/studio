@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Stethoscope, Pill, MessageSquare, Hospital } from 'lucide-react';
+import { User, Stethoscope, Pill, Hospital, History } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Card, CardContent } from '@/components/ui/card';
 
 function InfoField({ label, value }) {
   return (
@@ -22,85 +26,130 @@ function InfoField({ label, value }) {
   );
 }
 
-export function ViewConsultationDialog({ consultation, open, onOpenChange }) {
+export function ViewConsultationDialog({ consultation, open, onOpenChange, totalConsultations, allConsultations }) {
   if (!consultation) return null;
 
   const consultationDate = consultation.dateTime?.seconds 
     ? new Date(consultation.dateTime.seconds * 1000).toLocaleString() 
     : 'N/A';
+    
+  const clientConsultationHistory = useMemo(() => {
+    return allConsultations
+      .filter(c => c.clientId === consultation.clientId)
+      .sort((a, b) => (b.dateTime?.seconds || 0) - (a.dateTime?.seconds || 0));
+  }, [allConsultations, consultation.clientId]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Consultation Details</DialogTitle>
           <DialogDescription>
             Viewing consultation for {consultation.clientName} on {consultationDate}.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto pr-4">
-          
-          <div className="space-y-4">
-            <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
-                <User className="h-5 w-5" />
-                Client Information
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-              <InfoField label="Client Name" value={consultation.clientName} />
-              <InfoField label="Client Type" value={consultation.clientType} />
-              {consultation.clientDetails?.schoolLevel && <InfoField label="School Level" value={consultation.clientDetails.schoolLevel} />}
-              {consultation.clientDetails?.gradeLevel && <InfoField label="Grade/Year" value={consultation.clientDetails.gradeLevel} />}
-              {consultation.clientDetails?.section && <InfoField label="Section" value={consultation.clientDetails.section} />}
-              {consultation.clientDetails?.subCategory && <InfoField label="Sub-Category" value={consultation.clientDetails.subCategory} />}
-            </div>
-          </div>
+        
+        <Tabs defaultValue="details">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="details">Current Consultation</TabsTrigger>
+                <TabsTrigger value="history">Consultation History</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details">
+                <ScrollArea className="h-[60vh]">
+                <div className="space-y-6 py-4 pr-4">
+                  <div className="space-y-4">
+                    <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                        <User className="h-5 w-5" />
+                        Client Information
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                      <InfoField label="Client Name" value={consultation.clientName} />
+                      <InfoField label="Client Type" value={consultation.clientType} />
+                      {consultation.clientDetails?.schoolLevel && <InfoField label="School Level" value={consultation.clientDetails.schoolLevel} />}
+                      {consultation.clientDetails?.gradeLevel && <InfoField label="Grade/Year" value={consultation.clientDetails.gradeLevel} />}
+                      {consultation.clientDetails?.section && <InfoField label="Section" value={consultation.clientDetails.section} />}
+                      {consultation.clientDetails?.subCategory && <InfoField label="Sub-Category" value={consultation.clientDetails.subCategory} />}
+                       <InfoField label="No. of Consultations" value={totalConsultations} />
+                    </div>
+                  </div>
 
-          <div className="space-y-4">
-            <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
-                <Stethoscope className="h-5 w-5" />
-                Diagnosis & Symptoms
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                <div className="col-span-2 space-y-4">
-                    <InfoField label="Consultation Date" value={consultationDate} />
-                    <InfoField label="Diagnosis" value={consultation.diagnosis} />
-                    <div className="grid grid-cols-3 gap-4 items-start">
-                        <Label className="text-muted-foreground text-right col-span-1 pt-1">Symptoms</Label>
-                        <div className="col-span-2 flex flex-wrap gap-2">
-                            {consultation.symptoms?.length > 0 ? consultation.symptoms.map(s => <Badge key={s} variant="secondary">{s}</Badge>) : 'N/A'}
+                  <div className="space-y-4">
+                    <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                        <Stethoscope className="h-5 w-5" />
+                        Diagnosis & Symptoms
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                        <div className="col-span-2 space-y-4">
+                            <InfoField label="Consultation Date" value={consultationDate} />
+                            <InfoField label="Diagnosis" value={consultation.diagnosis} />
+                            <div className="grid grid-cols-3 gap-4 items-start">
+                                <Label className="text-muted-foreground text-right col-span-1 pt-1">Symptoms</Label>
+                                <div className="col-span-2 flex flex-wrap gap-2">
+                                    {consultation.symptoms?.length > 0 ? consultation.symptoms.map(s => <Badge key={s} variant="secondary">{s}</Badge>) : 'N/A'}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-          </div>
+                  </div>
 
-          <div className="space-y-4">
-            <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
-                <Pill className="h-5 w-5" />
-                Treatment & Remarks
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                <InfoField label="Medicine Given" value={consultation.medicineGiven?.name} />
-                <InfoField label="Quantity" value={consultation.medicineGiven?.quantity} />
-                 <div className="col-span-2">
-                    <InfoField label="Doctor's Remarks" value={consultation.remarks} />
+                  <div className="space-y-4">
+                    <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                        <Pill className="h-5 w-5" />
+                        Treatment & Remarks
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                        <InfoField label="Medicine Given" value={consultation.medicineGiven?.name} />
+                        <InfoField label="Quantity" value={consultation.medicineGiven?.quantity} />
+                         <div className="col-span-2">
+                            <InfoField label="Doctor's Remarks" value={consultation.remarks} />
+                        </div>
+                    </div>
+                  </div>
+                    
+                   {consultation.referredToHospital && (
+                     <div className="space-y-4">
+                        <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
+                            <Hospital className="h-5 w-5" />
+                            Referral
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                            <InfoField label="Referred to Hospital" value={consultation.referredToHospital ? 'Yes' : 'No'} />
+                        </div>
+                    </div>
+                   )}
                 </div>
-            </div>
-          </div>
-            
-           {consultation.referredToHospital && (
-             <div className="space-y-4">
-                <h4 className="flex items-center gap-2 text-md font-semibold text-primary border-b pb-2">
-                    <Hospital className="h-5 w-5" />
-                    Referral
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                    <InfoField label="Referred to Hospital" value={consultation.referredToHospital ? 'Yes' : 'No'} />
-                </div>
-            </div>
-           )}
+                </ScrollArea>
+            </TabsContent>
+             <TabsContent value="history">
+                 <ScrollArea className="h-[60vh]">
+                     <div className="space-y-4 py-4 pr-4">
+                        {clientConsultationHistory.map(hist => (
+                            <Card key={hist.id}>
+                                <CardContent className="pt-6">
+                                    <div className="space-y-3 text-sm">
+                                        <div className="flex justify-between items-center">
+                                            <p className="font-semibold text-base">{hist.diagnosis}</p>
+                                            <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
+                                        </div>
+                                         <div className="flex flex-wrap gap-1">
+                                             <span className="text-muted-foreground">Symptoms:</span>
+                                             {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
+                                         </div>
+                                         <div>
+                                            <span className="text-muted-foreground">Medicine:</span> {hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}
+                                         </div>
+                                         <div>
+                                            <span className="text-muted-foreground">Remarks:</span> {hist.remarks || 'None'}
+                                         </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                     </div>
+                 </ScrollArea>
+             </TabsContent>
+        </Tabs>
 
-        </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button">
