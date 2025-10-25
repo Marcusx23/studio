@@ -37,6 +37,7 @@ import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } 
 import { collection, query, orderBy, where, serverTimestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
+import { NewConsultationDialog } from './new-consultation-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ConsultationTable({ onNewConsultation }) {
@@ -47,6 +48,8 @@ export default function ConsultationTable({ onNewConsultation }) {
     const [isViewOpen, setViewOpen] = useState(false);
     const [selectedConsultation, setSelectedConsultation] = useState(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [editingConsultation, setEditingConsultation] = useState(null);
+    const [isEditOpen, setEditOpen] = useState(false);
 
 
     const consultationsQuery = useMemoFirebase(() => {
@@ -93,6 +96,11 @@ export default function ConsultationTable({ onNewConsultation }) {
     const handleViewConsultation = (consultation) => {
         setSelectedConsultation(consultation);
         setViewOpen(true);
+    };
+
+    const handleEditConsultation = (consultation) => {
+        setEditingConsultation(consultation);
+        setEditOpen(true);
     };
 
     const handleImportClick = () => {
@@ -351,7 +359,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                             <Eye className="mr-2 h-4 w-4" />
                             View
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditConsultation(consultation)}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Edit
                         </DropdownMenuItem>
@@ -382,6 +390,13 @@ export default function ConsultationTable({ onNewConsultation }) {
             consultation={selectedConsultation}
             totalConsultations={consultationCounts[selectedConsultation.clientId] || 0}
             allConsultations={consultationData || []}
+        />
+    )}
+    {isEditOpen && (
+        <NewConsultationDialog
+            open={isEditOpen}
+            onOpenChange={setEditOpen}
+            consultation={editingConsultation}
         />
     )}
     </>

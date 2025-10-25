@@ -13,8 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, X, CalendarIcon, Search } from 'lucide-react';
-import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
-import { collection, doc, serverTimestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
@@ -25,9 +25,11 @@ import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-export function NewConsultationDialog({ open, onOpenChange }) {
+export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const isEditMode = !!consultation;
 
   const [selectedClient, setSelectedClient] = useState(null);
   const [symptoms, setSymptoms] = useState<string[]>([]);
@@ -48,15 +50,40 @@ export function NewConsultationDialog({ open, onOpenChange }) {
 
   const filteredClients = useMemo(() => {
     if (!clients) return [];
-    if (!clientSearch) return clients.slice(0, 10); // Show top 10 if no search
+    if (!clientSearch && !selectedClient) return clients.slice(0, 10);
     return clients.filter(c => 
         `${c.firstName} ${c.lastName}`.toLowerCase().includes(clientSearch.toLowerCase()) ||
         c.studentNo?.includes(clientSearch)
     ).slice(0, 10);
-  }, [clients, clientSearch]);
+  }, [clients, clientSearch, selectedClient]);
   
   const inventoryQuery = useMemoFirebase(() => firestore ? collection(firestore, 'inventory') : null, [firestore]);
   const { data: inventory, isLoading: inventoryLoading } = useCollection(inventoryQuery);
+
+  useEffect(() => {
+    if (isEditMode && consultation && clients) {
+        const clientData = clients.find(c => c.id === consultation.clientId);
+        setSelectedClient(clientData || null);
+        if (clientData) {
+            setClientSearch(`${clientData.firstName} ${clientData.lastName}`);
+        }
+        setSymptoms(consultation.symptoms || []);
+        setDiagnosis(consultation.diagnosis || '');
+        setMedicine(consultation.medicineGiven?.id || '');
+        setQuantity(consultation.medicineGiven?.quantity?.toString() || '');
+        setReferredToHospital(consultation.referredToHospital ? 'Yes' : 'No');
+        setRemarks(consultation.remarks || '');
+        if (consultation.dateTime instanceof Timestamp) {
+            setDateTime(consultation.dateTime.toDate());
+        } else if (typeof consultation.dateTime === 'string') {
+             setDateTime(new Date(consultation.dateTime));
+        }
+
+    } else if (!isEditMode) {
+        resetForm();
+    }
+  }, [isEditMode, consultation, open, clients]);
+
 
   const handleAddSymptom = () => {
     if (currentSymptom.trim() && !symptoms.includes(currentSymptom.trim())) {
@@ -93,10 +120,10 @@ export function NewConsultationDialog({ open, onOpenChange }) {
         setIsAnalyzing(false);
       };
       analyze();
-    } else {
+    } else if (!isEditMode) {
       setDiagnosis('');
     }
-  }, [symptoms]);
+  }, [symptoms, isEditMode]);
   
   const resetForm = () => {
     setSelectedClient(null);
@@ -152,40 +179,54 @@ export function NewConsultationDialog({ open, onOpenChange }) {
         referredToHospital: referredToHospital === 'Yes',
         remarks,
         createdBy: "Admin User", // Placeholder
-        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
     };
 
-    // 1. Create consultation record
-    addDocumentNonBlocking(collection(firestore, 'consultations'), consultationData);
+    if (isEditMode) {
+        const consultationDocRef = doc(firestore, 'consultations', consultation.id);
+        setDocumentNonBlocking(consultationDocRef, consultationData, { merge: true });
+        toast({
+            title: 'Consultation Updated',
+            description: `Consultation for ${selectedClient.firstName} has been updated.`,
+        });
 
-    // 2. Update client's lastVisit
-    const clientDocRef = doc(firestore, 'clients', selectedClient.id);
-    updateDocumentNonBlocking(clientDocRef, { lastVisit: new Date().toISOString() });
+    } else {
+        // 1. Create consultation record
+        addDocumentNonBlocking(collection(firestore, 'consultations'), { ...consultationData, createdAt: serverTimestamp() });
 
-    // 3. Update inventory if medicine was given
-    if (selectedMedicine) {
-        const dispensedQuantity = parseInt(quantity);
-        const newStock = selectedMedicine.stock - dispensedQuantity;
-        const medicineDocRef = doc(firestore, 'inventory', selectedMedicine.id);
-        updateDocumentNonBlocking(medicineDocRef, { stock: newStock });
-
-        // 4. Add to stock history
-        addDocumentNonBlocking(collection(firestore, 'stock_history'), {
-            medicineId: selectedMedicine.id,
-            medicineName: selectedMedicine.medicineName,
-            quantityChange: `-${dispensedQuantity}`,
-            newTotalStock: newStock,
-            user: "Admin User", // Placeholder
-            date: serverTimestamp(),
-            type: 'dispensed'
+        // 2. Update client's lastVisit
+        const clientDocRef = doc(firestore, 'clients', selectedClient.id);
+        updateDocumentNonBlocking(clientDocRef, { lastVisit: new Date().toISOString() });
+        
+        toast({
+            title: 'Consultation Saved',
+            description: `Consultation for ${selectedClient.firstName} has been recorded.`,
         });
     }
 
-    toast({
-        title: 'Consultation Saved',
-        description: `Consultation for ${selectedClient.firstName} has been recorded.`,
-    });
+    // 3. Update inventory if medicine was given (This logic needs to be adjusted for edits)
+    if (selectedMedicine) {
+        const dispensedQuantity = parseInt(quantity) || 0;
+        const originalQuantity = isEditMode ? (consultation.medicineGiven?.id === selectedMedicine.id ? consultation.medicineGiven.quantity : 0) : 0;
+        const quantityChange = dispensedQuantity - originalQuantity;
+        
+        if (quantityChange !== 0) {
+            const newStock = selectedMedicine.stock - quantityChange;
+            const medicineDocRef = doc(firestore, 'inventory', selectedMedicine.id);
+            updateDocumentNonBlocking(medicineDocRef, { stock: newStock });
+
+            // 4. Add to stock history
+            addDocumentNonBlocking(collection(firestore, 'stock_history'), {
+                medicineId: selectedMedicine.id,
+                medicineName: selectedMedicine.medicineName,
+                quantityChange: quantityChange > 0 ? `-${quantityChange}` : `+${Math.abs(quantityChange)}`,
+                newTotalStock: newStock,
+                user: "Admin User", // Placeholder
+                date: serverTimestamp(),
+                type: isEditMode ? 'adjustment' : 'dispensed'
+            });
+        }
+    }
     
     resetForm();
     onOpenChange(false);
@@ -198,8 +239,10 @@ export function NewConsultationDialog({ open, onOpenChange }) {
     }}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>New Client Consultation</DialogTitle>
-          <DialogDescription>Record a new medical consultation for a client.</DialogDescription>
+          <DialogTitle>{isEditMode ? 'Edit Client Consultation' : 'New Client Consultation'}</DialogTitle>
+          <DialogDescription>
+            {isEditMode ? `Editing consultation for ${consultation.clientName}` : 'Record a new medical consultation for a client.'}
+          </DialogDescription>
         </DialogHeader>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
@@ -215,13 +258,16 @@ export function NewConsultationDialog({ open, onOpenChange }) {
                             id="client-search"
                             placeholder="Search by name or ID..."
                             value={clientSearch}
-                            onChange={(e) => setClientSearch(e.target.value)}
+                            onChange={(e) => {
+                                setClientSearch(e.target.value);
+                                if (!isEditMode) setSelectedClient(null);
+                            }}
                             onFocus={() => setClientSearchOpen(true)}
                             className="pl-8"
-                            disabled={clientsLoading}
+                            disabled={clientsLoading || isEditMode}
                         />
                     </div>
-                    {isClientSearchOpen && (
+                    {isClientSearchOpen && !isEditMode && (
                         <div className="absolute z-10 w-full mt-1 bg-background border rounded-md shadow-lg">
                             <ScrollArea className="h-48">
                                 <div className="p-2">
@@ -276,7 +322,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
                  </div>
                  <div>
                     <Label>Diagnosis (AI-Suggested)</Label>
-                    <Input readOnly value={isAnalyzing ? 'Analyzing...' : diagnosis} className="bg-muted" />
+                    <Input value={isAnalyzing ? 'Analyzing...' : diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className={isAnalyzing ? "bg-muted" : ""} />
                  </div>
             </div>
 
@@ -371,7 +417,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="button" onClick={handleSave}>Save Consultation</Button>
+          <Button type="button" onClick={handleSave}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

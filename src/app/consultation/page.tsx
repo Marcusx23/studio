@@ -203,7 +203,7 @@ export default function ConsultationPage() {
         </main>
       </SidebarInset>
     </SidebarProvider>
-    <NewConsultationDialog open={isNewConsultationOpen} onOpenChange={setNewConsultationOpen} />
+    <NewConsultationDialog open={isNewConsultationOpen} onOpenChange={setNewConsultationOpen} consultation={null} />
     </>
   );
 }
