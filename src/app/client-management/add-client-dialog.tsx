@@ -61,6 +61,11 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     
     const isEditMode = !!client;
 
+    const isStudentStep1Valid = formData.firstName && formData.lastName && formData.studentNo && formData.birthday;
+    const isStudentStep3Valid = formData.schoolLevel && formData.gradeLevel;
+
+    const isOtherStep1Valid = formData.firstName && formData.lastName && formData.birthday && formData.subCategory;
+
     useEffect(() => {
         if (isEditMode && client) {
             const data = {
@@ -313,15 +318,15 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             </div>
             <DialogFooter className="pt-4">
                 {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step -1)}>Back</Button>}
-                {step < 3 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
+                {step < 3 && <Button type="button" onClick={() => setStep(step + 1)} disabled={step === 1 && !isStudentStep1Valid}>Next</Button>}
                 {step === 3 && (
                     <>
                         {isEditMode ? (
-                           <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
+                           <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid}>Save Changes</Button>
                         ) : (
                            <>
-                                <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
-                                <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                                <Button type="button" variant="outline" onClick={handleSaveAndAddAnother} disabled={!isStudentStep3Valid}>Save & Add Another</Button>
+                                <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid}>Save & Close</Button>
                            </>
                         )}
                     </>
@@ -484,7 +489,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </div>
                 <DialogFooter className="pt-4">
                     {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
-                    {step < 2 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
+                    {step < 2 && <Button type="button" onClick={() => setStep(step + 1)} disabled={!isOtherStep1Valid}>Next</Button>}
                     {step === 2 && (
                          <>
                             {isEditMode ? (
