@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -12,11 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Check, ChevronsUpDown, PlusCircle, X, CalendarIcon } from 'lucide-react';
+import { PlusCircle, X, CalendarIcon, Search } from 'lucide-react';
 import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
-import { collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +22,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function NewConsultationDialog({ open, onOpenChange }) {
   const firestore = useFirestore();
@@ -39,9 +39,21 @@ export function NewConsultationDialog({ open, onOpenChange }) {
   const [remarks, setRemarks] = useState('');
   const [referredToHospital, setReferredToHospital] = useState('No');
   const [dateTime, setDateTime] = useState<Date | undefined>(new Date());
+  const [clientSearch, setClientSearch] = useState('');
+  const [isClientSearchOpen, setClientSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   
   const clientsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'clients') : null, [firestore]);
   const { data: clients, isLoading: clientsLoading } = useCollection(clientsQuery);
+
+  const filteredClients = useMemo(() => {
+    if (!clients) return [];
+    if (!clientSearch) return clients.slice(0, 10); // Show top 10 if no search
+    return clients.filter(c => 
+        `${c.firstName} ${c.lastName}`.toLowerCase().includes(clientSearch.toLowerCase()) ||
+        c.studentNo?.includes(clientSearch)
+    ).slice(0, 10);
+  }, [clients, clientSearch]);
   
   const inventoryQuery = useMemoFirebase(() => firestore ? collection(firestore, 'inventory') : null, [firestore]);
   const { data: inventory, isLoading: inventoryLoading } = useCollection(inventoryQuery);
@@ -56,6 +68,16 @@ export function NewConsultationDialog({ open, onOpenChange }) {
   const handleRemoveSymptom = (symptomToRemove: string) => {
     setSymptoms(symptoms.filter(s => s !== symptomToRemove));
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setClientSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (symptoms.length > 0) {
@@ -86,6 +108,8 @@ export function NewConsultationDialog({ open, onOpenChange }) {
     setReferredToHospital('No');
     setRemarks('');
     setDateTime(new Date());
+    setClientSearch('');
+    setClientSearchOpen(false);
   };
 
   const handleSave = async () => {
@@ -117,7 +141,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
             gradeLevel: selectedClient.academics.gradeLevel,
             section: selectedClient.academics.section
         } : { subCategory: selectedClient.subCategory },
-        dateTime: dateTime ? serverTimestamp() : null,
+        dateTime: dateTime,
         symptoms,
         diagnosis,
         medicineGiven: selectedMedicine ? {
@@ -183,41 +207,46 @@ export function NewConsultationDialog({ open, onOpenChange }) {
             <div className="space-y-4">
                 <h4 className="font-semibold text-lg">Client Information</h4>
                 
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            role="combobox"
-                            className="w-full justify-between"
+                <div className="relative" ref={searchRef}>
+                    <Label htmlFor="client-search">Client Name</Label>
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            id="client-search"
+                            placeholder="Search by name or ID..."
+                            value={clientSearch}
+                            onChange={(e) => setClientSearch(e.target.value)}
+                            onFocus={() => setClientSearchOpen(true)}
+                            className="pl-8"
                             disabled={clientsLoading}
-                        >
-                            {selectedClient ? `${selectedClient.firstName} ${selectedClient.lastName}` : "Select client..."}
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                        <Command>
-                            <CommandInput placeholder="Search client..." />
-                            <CommandList>
-                                <CommandEmpty>No client found.</CommandEmpty>
-                                <CommandGroup>
-                                    {clients?.map((client) => (
-                                    <CommandItem
+                        />
+                    </div>
+                    {isClientSearchOpen && (
+                        <div className="absolute z-10 w-full mt-1 bg-background border rounded-md shadow-lg">
+                            <ScrollArea className="h-48">
+                                <div className="p-2">
+                                {clientsLoading && <p className="p-2 text-sm text-muted-foreground">Loading...</p>}
+                                {!clientsLoading && filteredClients.length === 0 && <p className="p-2 text-sm text-muted-foreground">No clients found.</p>}
+                                {filteredClients.map(client => (
+                                    <div
                                         key={client.id}
-                                        value={`${client.firstName} ${client.lastName}`}
-                                        onSelect={() => {
+                                        className="p-2 hover:bg-accent rounded-md cursor-pointer text-sm"
+                                        onClick={() => {
                                             setSelectedClient(client);
+                                            setClientSearch(`${client.firstName} ${client.lastName}`);
+                                            setClientSearchOpen(false);
                                         }}
                                     >
-                                        <Check className={cn("mr-2 h-4 w-4", selectedClient?.id === client.id ? "opacity-100" : "opacity-0")} />
-                                        {client.firstName} {client.lastName}
-                                    </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                            </CommandList>
-                        </Command>
-                    </PopoverContent>
-                </Popover>
+                                        <p className="font-medium">{client.firstName} {client.lastName}</p>
+                                        <p className="text-xs text-muted-foreground">{client.studentNo || client.subCategory}</p>
+                                    </div>
+                                ))}
+                                </div>
+                            </ScrollArea>
+                        </div>
+                    )}
+                </div>
+
 
                 {selectedClient && (
                     <div className="p-4 border rounded-md space-y-2 bg-muted/50">
