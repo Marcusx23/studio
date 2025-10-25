@@ -277,7 +277,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                 </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-                 <Button size="sm" className="h-8 gap-1 bg-green-600 hover:bg-green-700" onClick={onNewConsultation}>
+                 <Button size="sm" className="h-8 gap-1" onClick={onNewConsultation}>
                     <PlusCircle className="h-3.5 w-3.5" />
                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                         New Consultation
