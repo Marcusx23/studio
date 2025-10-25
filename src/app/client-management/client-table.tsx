@@ -411,7 +411,7 @@ export default function ClientTable() {
                                 <Pencil className="mr-2 h-4 w-4"/>
                                 Edit
                             </DropdownMenuItem>
-                             <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClient(client)}>
+                             <DropdownMenuItem className="text-destructive hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" onClick={() => handleDeleteClient(client)}>
                                 <Trash className="mr-2 h-4 w-4"/>
                                 Delete
                             </DropdownMenuItem>
