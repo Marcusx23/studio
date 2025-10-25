@@ -39,7 +39,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuth, useUser as useAuthUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser as useAuthUser, useFirestore, useCollection, useMemoFirebase, useUserProfile } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -60,7 +60,7 @@ import {
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
-  const { user } = useAuthUser();
+  const { user, userProfile } = useUserProfile();
   const auth = useAuth();
   const router = useRouter();
 
@@ -92,7 +92,7 @@ function DashboardHeader() {
         </Avatar>
         <div className="text-sm">
           <div>{user?.displayName ?? 'Admin User'}</div>
-          <div className="text-xs text-muted-foreground">{user?.email}</div>
+          <div className="text-xs text-muted-foreground">{userProfile?.role ?? user?.email}</div>
         </div>
       </div>
        <DropdownMenu>

@@ -1,0 +1,170 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the MediPredict application.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user.",
+          "enum": ["Admin", "Doctor", "Nurse", "Staff"]
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the user was created."
+        },
+        "status": {
+            "type": "string",
+            "description": "The status of the user's account.",
+            "enum": ["Active", "Inactive"]
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "role",
+        "createdAt",
+        "status"
+      ]
+    },
+    "Client": {
+      "title": "Client",
+      "type": "object",
+      "description": "Represents a client (patient/student) in the application.",
+      "properties": {
+        "firstName": { "type": "string" },
+        "middleName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "studentNo": { "type": "string" },
+        "birthday": { "type": "string", "format": "date" },
+        "age": { "type": "number" },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "contactNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "lastVisit": { "type": "string", "format": "date-time" },
+        "parents": {
+          "type": "object",
+          "properties": {
+            "fatherName": { "type": "string" },
+            "fatherContact": { "type": "string" },
+            "motherName": { "type": "string" },
+            "motherContact": { "type": "string" },
+            "guardianName": { "type": "string" },
+            "guardianContact": { "type": "string" }
+          }
+        },
+        "academics": {
+          "type": "object",
+          "properties": {
+            "schoolLevel": { "type": "string" },
+            "gradeLevel": { "type": "string" },
+            "strand": { "type": "string" },
+            "course": { "type": "string" },
+            "section": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["firstName", "lastName", "studentNo", "birthday", "category", "createdAt", "updatedAt"]
+    },
+    "Consultation": {
+        "title": "Consultation",
+        "type": "object",
+        "description": "Represents a consultation session.",
+        "properties": {
+            "clientId": { "type": "string" },
+            "doctorName": { "type": "string" },
+            "notes": { "type": "string" },
+            "diagnosis": { "type": "string" },
+            "date": { "type": "string", "format": "date-time" }
+        },
+        "required": ["clientId", "doctorName", "diagnosis", "date"]
+    },
+    "InventoryItem": {
+        "title": "InventoryItem",
+        "type": "object",
+        "description": "Represents an item in the medicine inventory.",
+        "properties": {
+            "medicineName": { "type": "string" },
+            "stock": { "type": "number" },
+            "type": { "type": "string" },
+            "batchNo": { "type": "string" },
+            "expiryDate": { "type": "string", "format": "date" }
+        },
+        "required": ["medicineName", "stock", "expiryDate"]
+    },
+    "Notification": {
+        "title": "Notification",
+        "type": "object",
+        "description": "Represents a notification for a user.",
+        "properties": {
+            "message": { "type": "string" },
+            "date": { "type": "string", "format": "date-time" },
+            "read": { "type": "boolean" }
+        },
+        "required": ["message", "date", "read"]
+    },
+    "StockHistory": {
+        "title": "StockHistory",
+        "type": "object",
+        "description": "Represents a log entry for a change in medicine stock.",
+        "properties": {
+            "medicineId": { "type": "string" },
+            "medicineName": { "type": "string" },
+            "quantityChange": { "type": "string" },
+            "newTotalStock": { "type": "number" },
+            "user": { "type": "string" },
+            "date": { "type": "string", "format": "date-time" },
+            "type": { "type": "string", "enum": ["stock-in", "dispensed", "adjustment"] }
+        },
+        "required": ["medicineId", "medicineName", "quantityChange", "newTotalStock", "user", "date", "type"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password"
+    ]
+  },
+  "firestore": {
+      "/users/{userId}": {
+        "schema": {
+          "$ref": "#/entities/User"
+        },
+        "description": "Stores user profile information, indexed by Firebase Auth UID."
+      },
+      "/clients": {
+        "schema": { "$ref": "#/entities/Client" },
+        "description": "Collection of all clients."
+      },
+      "/consultations": {
+          "schema": { "$ref": "#/entities/Consultation" },
+          "description": "Collection of all consultations."
+      },
+      "/inventory": {
+            "schema": { "$ref": "#/entities/InventoryItem" },
+            "description": "Collection of all medicine inventory items."
+      },
+      "/notifications": {
+            "schema": { "$ref": "#/entities/Notification" },
+            "description": "Collection of all notifications."
+      },
+      "/stock_history": {
+          "schema": { "$ref": "#/entities/StockHistory" },
+          "description": "Logs all changes to medicine stock levels."
+      }
+  }
+}
