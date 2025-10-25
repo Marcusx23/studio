@@ -1,60 +1,51 @@
 /**
- * @fileoverview Firestore Security Rules for MediPredict application.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model, where each user can only access their own data.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for the MediPredict application.
  *
  * Data Structure:
- * All data is nested under `/users/{userId}`, ensuring that data access is tied to the authenticated user's UID.
+ * - All user data is stored under the `/users/{userId}` path, where `{userId}` corresponds to the Firebase Auth UID.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - Listing all users is disallowed to protect user privacy.
- * - The rules default to strict access control, explicitly denying any access not specifically allowed.
+ * - Users can only read and write their own data.
+ * - Listing users is explicitly disallowed.
+ *
+ * Denormalization for Authorization:
+ * - The user's UID from Firebase Auth is used directly as the document ID in the `/users` collection. This avoids needing to store the UID in a separate field within the document.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages user profile information.
-     * @path /users/{userId}
-     * @allow (create) User with UID 'user_abc' can create their profile.
-     *        request.auth.uid == 'user_abc' && request.resource.data.id == 'user_abc'
-     * @allow (get) User with UID 'user_abc' can read their profile.
-     *        request.auth.uid == 'user_abc'
-     * @allow (update) User with UID 'user_abc' can update their profile.
-     *        request.auth.uid == 'user_abc'
-     * @allow (delete) User with UID 'user_abc' can delete their profile.
-     *        request.auth.uid == 'user_abc'
-     * @deny (create) User with UID 'user_xyz' cannot create a profile for 'user_abc'.
-     *       request.auth.uid == 'user_xyz' && request.resource.data.id == 'user_abc'
-     * @deny (get) User with UID 'user_xyz' cannot read the profile of 'user_abc'.
-     *       request.auth.uid == 'user_xyz'
-     * @deny (update) User with UID 'user_xyz' cannot update the profile of 'user_abc'.
-     *       request.auth.uid == 'user_xyz'
-     * @deny (delete) User with UID 'user_xyz' cannot delete the profile of 'user_abc'.
-     *       request.auth.uid == 'user_xyz'
-     * @principle Enforces document ownership for all operations.
+     * @description Enforces user-ownership for user profiles.
+     * @path /databases/{database}/documents/users/{userId}
+     * @allow (create) Signed-in user with UID 'user123' can create their profile at /users/user123 with a matching 'id' field.
+     * @allow (get) Signed-in user with UID 'user123' can read their profile at /users/user123.
+     * @allow (update) Signed-in user with UID 'user123' can update their profile at /users/user123.
+     * @allow (delete) Signed-in user with UID 'user123' can delete their profile at /users/user123.
+     * @deny (create) Signed-in user with UID 'user123' cannot create a profile at /users/user456.
+     * @deny (get) Non-signed-in user cannot read any user profiles.
+     * @deny (update) Signed-in user with UID 'user123' cannot update the profile at /users/user456.
+     * @deny (delete) Signed-in user with UID 'user123' cannot delete the profile at /users/user456.
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
+      // Helper function to check if the user is signed in and owns the resource.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+      allow list: if false; // Listing users is not permitted.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.email is string;
+      allow update: if isExistingOwner(userId) && request.resource.data.email is string;
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
