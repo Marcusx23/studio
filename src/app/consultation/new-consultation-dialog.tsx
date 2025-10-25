@@ -21,6 +21,7 @@ import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export function NewConsultationDialog({ open, onOpenChange }) {
   const firestore = useFirestore();
