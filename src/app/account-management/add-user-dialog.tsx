@@ -24,38 +24,38 @@ import { Switch } from '@/components/ui/switch';
 export function AddUserDialog({ open, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
             Fill in the details below to create a new user account.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="fullName" className="text-right">
+        <div className="grid gap-6 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="fullName">
               Full Name
             </Label>
-            <Input id="fullName" placeholder="e.g., John Doe" className="col-span-3" />
+            <Input id="fullName" placeholder="e.g., John Doe" />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="email" className="text-right">
+          <div className="space-y-2">
+            <Label htmlFor="email">
               Email
             </Label>
-            <Input id="email" type="email" placeholder="e.g., john.doe@example.com" className="col-span-3" />
+            <Input id="email" type="email" placeholder="e.g., john.doe@example.com" />
           </div>
-           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="password" className="text-right">
+           <div className="space-y-2">
+            <Label htmlFor="password">
               Password
             </Label>
-            <Input id="password" type="password" placeholder="Enter a secure password" className="col-span-3" />
+            <Input id="password" type="password" placeholder="Enter a secure password" />
           </div>
-           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="role" className="text-right">
+           <div className="space-y-2">
+            <Label htmlFor="role">
               Role
             </Label>
             <Select>
-                <SelectTrigger className="col-span-3">
+                <SelectTrigger>
                     <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -66,13 +66,13 @@ export function AddUserDialog({ open, onOpenChange }) {
                 </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="status" className="text-right">
-              Status
-            </Label>
-            <div className="col-span-3 flex items-center gap-2">
-                <Switch id="status" />
-                <Label htmlFor="status">Active</Label>
+          <div className="flex items-center space-x-3">
+            <Switch id="status" defaultChecked/>
+            <div className="space-y-0.5">
+                <Label htmlFor="status">Account Status</Label>
+                <p className="text-xs text-muted-foreground">
+                    Set the user account to active or inactive.
+                </p>
             </div>
           </div>
         </div>
