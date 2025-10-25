@@ -22,6 +22,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuCheckboxItem,
+  DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import {
   File,
@@ -402,18 +403,18 @@ export default function ClientTable() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            <Button variant="ghost" className="w-full justify-start text-sm px-2" onClick={() => handleViewClient(client)}>
+                            <DropdownMenuItem onClick={() => handleViewClient(client)}>
                                 <Eye className="mr-2 h-4 w-4"/>
                                 View
-                            </Button>
-                             <Button variant="ghost" className="w-full justify-start text-sm px-2" onClick={() => handleEditClient(client)}>
+                            </DropdownMenuItem>
+                             <DropdownMenuItem onClick={() => handleEditClient(client)}>
                                 <Pencil className="mr-2 h-4 w-4"/>
                                 Edit
-                            </Button>
-                             <Button variant="ghost" className="w-full justify-start text-sm px-2 text-red-600 hover:text-red-700" onClick={() => handleDeleteClient(client)}>
+                            </DropdownMenuItem>
+                             <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClient(client)}>
                                 <Trash className="mr-2 h-4 w-4"/>
                                 Delete
-                            </Button>
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
