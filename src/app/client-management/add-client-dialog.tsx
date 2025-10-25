@@ -1,6 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
 import {
+  collection,
+  serverTimestamp,
+} from 'firebase/firestore';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -15,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
 
 type ClientType = 'student' | 'other' | null;
 type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
@@ -42,28 +47,35 @@ const seniorHighStrands = ['TechPro', 'TVL', 'ABM', 'BE', 'ASSH', 'HUMSS', 'STEM
 
 
 export function AddClientDialog({ open, onOpenChange }) {
+    const firestore = useFirestore();
     const [clientType, setClientType] = useState<ClientType>(null);
     const [step, setStep] = useState(1);
-    const [age, setAge] = useState('');
-    const [birthday, setBirthday] = useState('');
-    const [schoolLevel, setSchoolLevel] = useState<SchoolLevel>('');
+    const [formData, setFormData] = useState<any>({});
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
+    const handleSelectChange = (id: string, value: string) => {
+        setFormData(prev => ({ ...prev, [id]: value }));
+    };
+
 
     useEffect(() => {
-        if (birthday) {
-            setAge(calculateAge(birthday));
+        if (formData.birthday) {
+            setFormData(prev => ({...prev, age: calculateAge(formData.birthday)}));
         } else {
-            setAge('');
+             setFormData(prev => ({...prev, age: ''}));
         }
-    }, [birthday]);
+    }, [formData.birthday]);
 
     const handleOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
             // Reset state when dialog is closed
             setClientType(null);
             setStep(1);
-            setBirthday('');
-            setAge('');
-            setSchoolLevel('');
+            setFormData({});
         }
         onOpenChange(isOpen);
     };
@@ -76,19 +88,58 @@ export function AddClientDialog({ open, onOpenChange }) {
         }
     }
 
+    const resetForm = () => {
+        setStep(1);
+        setFormData({});
+    }
+
+    const handleSave = () => {
+        if (!firestore) return;
+        const clientsCollection = collection(firestore, 'clients');
+        const finalData = {
+            ...formData,
+            category: clientType,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        };
+
+        if (clientType === 'student') {
+            const { 
+                firstName, middleName, lastName, studentNo, birthday, age, height, weight, contactNumber,
+                fatherName, fatherContact, motherName, motherContact, guardianName, guardianContact,
+                schoolLevel, gradeLevel, strand, course, section
+            } = formData;
+
+            finalData.firstName = firstName;
+            finalData.middleName = middleName;
+            finalData.lastName = lastName;
+            finalData.studentNo = studentNo;
+            finalData.birthday = birthday;
+            finalData.age = age;
+            finalData.height = height;
+            finalData.weight = weight;
+            finalData.contactNumber = contactNumber;
+            finalData.parents = { fatherName, fatherContact, motherName, motherContact, guardianName, guardianContact };
+            finalData.academics = { schoolLevel, gradeLevel, strand, course, section };
+
+        } else if (clientType === 'other') {
+            const { firstName, lastName, employeeId, department } = formData;
+            finalData.name = `${firstName} ${lastName}`;
+            finalData.employeeId = employeeId;
+            finalData.department = department;
+        }
+
+        addDocumentNonBlocking(clientsCollection, finalData);
+    }
+
     const handleSaveAndClose = () => {
-        // Final save logic here
+        handleSave();
         onOpenChange(false);
     }
     
     const handleSaveAndAddAnother = () => {
-        // Final save logic here
-        // Reset form for new entry
-        setStep(1);
-        setBirthday('');
-        setAge('');
-        setSchoolLevel('');
-        // You would also clear other form inputs here
+        handleSave();
+        resetForm();
     }
 
     const renderInitialSelection = () => (
@@ -156,39 +207,39 @@ export function AddClientDialog({ open, onOpenChange }) {
          <div className="grid gap-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="firstName" className="text-right">First Name</Label>
-                <Input id="firstName" placeholder="Juan" className="col-span-3" required />
+                <Input id="firstName" placeholder="Juan" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="middleName" className="text-right">Middle Name</Label>
-                <Input id="middleName" placeholder="Dela" className="col-span-3" />
+                <Input id="middleName" placeholder="Dela" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                <Input id="lastName" placeholder="Cruz" className="col-span-3" required />
+                <Input id="lastName" placeholder="Cruz" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="studentNo" className="text-right">LRN/Student No.</Label>
-                <Input id="studentNo" placeholder="2021-0001" className="col-span-3" required />
+                <Input id="studentNo" placeholder="2021-0001" className="col-span-3" required value={formData.studentNo || ''} onChange={handleInputChange}/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="birthday" className="text-right">Birthday</Label>
-                <Input id="birthday" type="date" className="col-span-3" value={birthday} onChange={e => setBirthday(e.target.value)} required />
+                <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="age" className="text-right">Age</Label>
-                <Input id="age" value={age} className="col-span-3 bg-muted" readOnly />
+                <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="height" className="text-right">Height (cm)</Label>
-                <Input id="height" type="number" placeholder="165" className="col-span-3" />
+                <Input id="height" type="number" placeholder="165" className="col-span-3" value={formData.height || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="weight" className="text-right">Weight (kg)</Label>
-                <Input id="weight" type="number" placeholder="58" className="col-span-3" />
+                <Input id="weight" type="number" placeholder="58" className="col-span-3" value={formData.weight || ''} onChange={handleInputChange}/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
-                <Input id="contactNumber" placeholder="09123456789" className="col-span-3" />
+                <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
@@ -197,27 +248,27 @@ export function AddClientDialog({ open, onOpenChange }) {
          <div className="grid gap-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="fatherName" className="text-right">Father's Name</Label>
-                <Input id="fatherName" placeholder="e.g., Juan Doe Sr." className="col-span-3" />
+                <Input id="fatherName" placeholder="e.g., Juan Doe Sr." className="col-span-3" value={formData.fatherName || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="fatherContact" className="text-right">Father's Contact</Label>
-                <Input id="fatherContact" placeholder="09123456789" className="col-span-3" />
+                <Input id="fatherContact" placeholder="09123456789" className="col-span-3" value={formData.fatherContact || ''} onChange={handleInputChange}/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="motherName" className="text-right">Mother's Name</Label>
-                <Input id="motherName" placeholder="e.g., Maria Doe" className="col-span-3" />
+                <Input id="motherName" placeholder="e.g., Maria Doe" className="col-span-3" value={formData.motherName || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="motherContact" className="text-right">Mother's Contact</Label>
-                <Input id="motherContact" placeholder="09123456788" className="col-span-3" />
+                <Input id="motherContact" placeholder="09123456788" className="col-span-3" value={formData.motherContact || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="guardianName" className="text-right">Guardian's Name</Label>
-                <Input id="guardianName" placeholder="e.g., Jane Smith" className="col-span-3" />
+                <Input id="guardianName" placeholder="e.g., Jane Smith" className="col-span-3" value={formData.guardianName || ''} onChange={handleInputChange}/>
             </div>
              <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="guardianContact" className="text-right">Guardian's Contact</Label>
-                <Input id="guardianContact" placeholder="09123456787" className="col-span-3" />
+                <Input id="guardianContact" placeholder="09123456787" className="col-span-3" value={formData.guardianContact || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
@@ -226,7 +277,7 @@ export function AddClientDialog({ open, onOpenChange }) {
         <div className="grid gap-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="schoolLevel" className="text-right">School Level</Label>
-                <Select onValueChange={(value: SchoolLevel) => setSchoolLevel(value)} value={schoolLevel}>
+                <Select onValueChange={(value: SchoolLevel) => handleSelectChange('schoolLevel', value)} value={formData.schoolLevel}>
                     <SelectTrigger className="col-span-3">
                         <SelectValue placeholder="Select school level" />
                     </SelectTrigger>
@@ -238,27 +289,27 @@ export function AddClientDialog({ open, onOpenChange }) {
                     </SelectContent>
                 </Select>
             </div>
-            {schoolLevel && (
+            {formData.schoolLevel && (
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="gradeLevel" className="text-right">
-                        {schoolLevel === 'Senior High' ? 'Grade Level' : (schoolLevel === 'College' ? 'Year Level' : 'Grade Level')}
+                        {formData.schoolLevel === 'Senior High' ? 'Grade Level' : (formData.schoolLevel === 'College' ? 'Year Level' : 'Grade Level')}
                     </Label>
-                    <Select>
+                    <Select onValueChange={(value) => handleSelectChange('gradeLevel', value)} value={formData.gradeLevel}>
                         <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder={`Select ${schoolLevel === 'College' ? 'year' : 'grade'}`} />
+                            <SelectValue placeholder={`Select ${formData.schoolLevel === 'College' ? 'year' : 'grade'}`} />
                         </SelectTrigger>
                         <SelectContent>
-                            {(gradeLevels[schoolLevel] || []).map(level => (
+                            {(gradeLevels[formData.schoolLevel] || []).map(level => (
                                 <SelectItem key={level} value={level}>{level}</SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
                 </div>
             )}
-             {schoolLevel === 'Senior High' && (
+             {formData.schoolLevel === 'Senior High' && (
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="strand" className="text-right">Strand</Label>
-                    <Select>
+                    <Select onValueChange={(value) => handleSelectChange('strand', value)} value={formData.strand}>
                         <SelectTrigger className="col-span-3">
                             <SelectValue placeholder="Select strand" />
                         </SelectTrigger>
@@ -270,15 +321,15 @@ export function AddClientDialog({ open, onOpenChange }) {
                     </Select>
                 </div>
             )}
-            {schoolLevel === 'College' && (
+            {formData.schoolLevel === 'College' && (
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="course" className="text-right">Course</Label>
-                    <Input id="course" placeholder="e.g., BS in Computer Science" className="col-span-3" />
+                    <Input id="course" placeholder="e.g., BS in Computer Science" className="col-span-3" value={formData.course || ''} onChange={handleInputChange}/>
                 </div>
             )}
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="section" className="text-right">Section</Label>
-                <Input id="section" placeholder="e.g., A, B, C" className="col-span-3" />
+                <Input id="section" placeholder="e.g., A, B, C" className="col-span-3" value={formData.section || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
@@ -298,19 +349,19 @@ export function AddClientDialog({ open, onOpenChange }) {
             <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="firstName" className="text-right">First Name</Label>
-                    <Input id="firstName" placeholder="John" className="col-span-3" />
+                    <Input id="firstName" placeholder="John" className="col-span-3" value={formData.firstName || ''} onChange={handleInputChange} />
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
+                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                    <Input id="lastName" placeholder="Doe" className="col-span-3" />
+                    <Input id="lastName" placeholder="Doe" className="col-span-3" value={formData.lastName || ''} onChange={handleInputChange}/>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="employeeId" className="text-right">Employee ID</Label>
-                    <Input id="employeeId" placeholder="e.g., EMP-001" className="col-span-3" />
+                    <Input id="employeeId" placeholder="e.g., EMP-001" className="col-span-3" value={formData.employeeId || ''} onChange={handleInputChange} />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="department" className="text-right">Department</Label>
-                    <Input id="department" placeholder="e.g., Mathematics" className="col-span-3" />
+                    <Input id="department" placeholder="e.g., Mathematics" className="col-span-3" value={formData.department || ''} onChange={handleInputChange}/>
                 </div>
             </div>
             <DialogFooter>
@@ -319,7 +370,7 @@ export function AddClientDialog({ open, onOpenChange }) {
                         Cancel
                     </Button>
                 </DialogClose>
-                <Button type="submit">Save Client</Button>
+                <Button type="button" onClick={handleSaveAndClose}>Save Client</Button>
             </DialogFooter>
         </>
     );
@@ -335,5 +386,3 @@ export function AddClientDialog({ open, onOpenChange }) {
     </Dialog>
   );
 }
-
-    

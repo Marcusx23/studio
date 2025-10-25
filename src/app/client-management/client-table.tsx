@@ -1,5 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  collection,
+} from 'firebase/firestore';
 import {
   Table,
   TableBody,
@@ -38,42 +41,19 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
-
-const clientsData = [
-  {
-    id: '1',
-    lastName: 'Doe',
-    firstName: 'John',
-    category: 'Student',
-    studentNo: '2021-0001',
-    academicDetails: 'Grade 12 - STEM',
-    contactPerson: 'Jane Doe (Mother)',
-    lastVisit: '2023-10-26',
-  },
-  {
-    id: '2',
-    lastName: 'Smith',
-    firstName: 'Jane',
-    category: 'Teacher',
-    studentNo: 'N/A',
-    academicDetails: 'Mathematics Dept.',
-    contactPerson: 'John Smith (Husband)',
-    lastVisit: '2023-10-25',
-  },
-  {
-    id: '3',
-    lastName: 'Williams',
-    firstName: 'Peter',
-    category: 'Student',
-    studentNo: '2022-0012',
-    academicDetails: 'Grade 11 - HUMMS',
-    contactPerson: 'Mary Williams (Mother)',
-    lastVisit: '2023-09-15',
-  },
-];
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
+  const firestore = useFirestore();
+
+  const clientsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'clients');
+  }, [firestore]);
+
+  const { data: clientsData, isLoading } = useCollection(clientsQuery);
 
   return (
     <>
@@ -156,16 +136,30 @@ export default function ClientTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {clientsData.map((client) => (
+                  {isLoading && (
+                     <>
+                        <TableRow>
+                          <TableCell colSpan={8}>
+                            <Skeleton className="h-8" />
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell colSpan={8}>
+                            <Skeleton className="h-8" />
+                          </TableCell>
+                        </TableRow>
+                     </>
+                  )}
+                  {clientsData?.map((client) => (
                     <TableRow key={client.id}>
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>
                       <TableCell>{client.category}</TableCell>
                       <TableCell>{client.studentNo}</TableCell>
-                      <TableCell>{client.academicDetails}</TableCell>
-                      <TableCell>{client.contactPerson}</TableCell>
+                      <TableCell>{`${client.academics?.gradeLevel} - ${client.academics?.section}`}</TableCell>
+                      <TableCell>{client.parents?.guardianName}</TableCell>
                       <TableCell>
-                        {new Date(client.lastVisit).toLocaleDateString()}
+                        {client.lastVisit ? new Date(client.lastVisit).toLocaleDateString() : 'N/A'}
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
@@ -204,8 +198,8 @@ export default function ClientTable() {
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing <strong>1–{clientsData.length}</strong> of{' '}
-                <strong>{clientsData.length}</strong> items
+                Showing <strong>1–{clientsData?.length ?? 0}</strong> of{' '}
+                <strong>{clientsData?.length ?? 0}</strong> items
               </div>
               <div className="ml-auto">
                 <Button variant="outline" size="sm">Previous</Button>

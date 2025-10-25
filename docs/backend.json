@@ -44,13 +44,42 @@
       "type": "object",
       "description": "Represents a client (patient/student) in the application.",
       "properties": {
-        "name": { "type": "string" },
+        "firstName": { "type": "string" },
+        "middleName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "studentNo": { "type": "string" },
+        "birthday": { "type": "string", "format": "date" },
         "age": { "type": "number" },
-        "department": { "type": "string" },
-        "status": { "type": "string" },
-        "dateAdded": { "type": "string", "format": "date-time" }
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "contactNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "lastVisit": { "type": "string", "format": "date-time" },
+        "parents": {
+          "type": "object",
+          "properties": {
+            "fatherName": { "type": "string" },
+            "fatherContact": { "type": "string" },
+            "motherName": { "type": "string" },
+            "motherContact": { "type": "string" },
+            "guardianName": { "type": "string" },
+            "guardianContact": { "type": "string" }
+          }
+        },
+        "academics": {
+          "type": "object",
+          "properties": {
+            "schoolLevel": { "type": "string" },
+            "gradeLevel": { "type": "string" },
+            "strand": { "type": "string" },
+            "course": { "type": "string" },
+            "section": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["name", "age", "department", "status", "dateAdded"]
+      "required": ["firstName", "lastName", "studentNo", "birthday", "category", "createdAt", "updatedAt"]
     },
     "Consultation": {
         "title": "Consultation",
