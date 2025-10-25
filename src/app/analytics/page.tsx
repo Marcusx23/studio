@@ -197,13 +197,13 @@ export default function AnalyticsPage() {
                 <h1 className="text-2xl font-semibold">Analytics &amp; Predictions</h1>
                 <p className="text-muted-foreground">Analyze health data trends and provide AI-powered illness forecasts and symptom analysis.</p>
            </div>
-           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <MonthlyTrends />
+           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <div className="xl:col-span-2">
                     <HistoricalTrendsChart />
                 </div>
-                <div className="grid grid-cols-1 gap-6">
-                    <ForecastCard />
+                <MonthlyTrends />
+                <ForecastCard />
+                <div className="md:col-span-2 xl:col-span-4">
                     <SymptomAnalyzer />
                 </div>
            </div>
