@@ -344,7 +344,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                 paginatedData.map((consultation) => (
                 <TableRow key={consultation.id}>
                     <TableCell className="font-medium">{consultation.clientName}</TableCell>
-                    <TableCell>{consultation.consultationCounts[consultation.clientId] || 0}</TableCell>
+                    <TableCell>{consultationCounts[consultation.clientId] || 0}</TableCell>
                     <TableCell>
                     {consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleDateString() : 'N/A'}
                     </TableCell>
