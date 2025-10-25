@@ -256,7 +256,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
                     </div>
                 )}
 
-                <h4 className="font-semibold text-lg pt-4">Symptoms & Diagnosis</h4>
+                <h4 className="font-semibold text-lg pt-4">Symptoms &amp; Diagnosis</h4>
                  <div className="space-y-2">
                     <Label htmlFor="symptom">Enter a symptom</Label>
                     <div className="flex items-center gap-2">
@@ -282,7 +282,7 @@ export function NewConsultationDialog({ open, onOpenChange }) {
 
             {/* Right Column */}
             <div className="space-y-4">
-                <h4 className="font-semibold text-lg">Medicine & Treatment</h4>
+                <h4 className="font-semibold text-lg">Medicine &amp; Treatment</h4>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="medicine">Medicine Given</Label>
@@ -306,9 +306,9 @@ export function NewConsultationDialog({ open, onOpenChange }) {
                 </div>
 
                 <h4 className="font-semibold text-lg pt-4">Consultation Details</h4>
-                <div className="grid grid-cols-2 gap-4">
+                 <div className="space-y-4">
                      <div className="space-y-2">
-                        <Label htmlFor="datetime">Date & Time</Label>
+                        <Label htmlFor="datetime">Date &amp; Time</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
