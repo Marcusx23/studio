@@ -46,7 +46,7 @@ const gradeLevels = {
 };
 
 const seniorHighStrands = ['TechPro', 'TVL', 'ABM', 'BE', 'ASSH', 'HUMSS', 'STEM'];
-
+const otherSubCategories = ['Teacher', 'Staff', 'Visitor'];
 
 export function AddClientDialog({ open, onOpenChange, client }) {
     const firestore = useFirestore();
@@ -63,6 +63,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 ...client,
                 ...client.parents,
                 ...client.academics,
+                ...client.emergencyContacts,
             });
             setClientType(client.category);
             setStep(1);
@@ -97,7 +98,6 @@ export function AddClientDialog({ open, onOpenChange, client }) {
         if (!isOpen) {
             // Reset state when dialog is closed
             resetForm();
-            setClientType(null);
         }
         onOpenChange(isOpen);
     };
@@ -105,10 +105,8 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     const handleBack = () => {
         if (step > 1) {
             setStep(step - 1);
-        } else if (!isEditMode){
-            setClientType(null);
         } else {
-            onOpenChange(false);
+            resetForm();
         }
     }
 
@@ -137,16 +135,9 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 schoolLevel: schoolLevel || null,
                 gradeLevel: gradeLevel || null,
                 section: section || null,
-                strand: null,
-                course: null,
+                course: course || null,
+                strand: strand || null,
             };
-
-            if (schoolLevel === 'Senior High') {
-                academics.strand = strand || null;
-            }
-            if (schoolLevel === 'College') {
-                academics.course = course || null;
-            }
 
              clientData = {
                 firstName: firstName || null,
@@ -176,13 +167,25 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             }
 
         } else if (clientType === 'other') {
-            const { firstName, lastName, employeeId, department } = formData;
+            const { firstName, middleName, lastName, birthday, age, contactNumber, subCategory, contactPerson1Name, contactPerson1Number, contactPerson2Name, contactPerson2Number } = formData;
              clientData = {
                 firstName: firstName || null,
+                middleName: middleName || null,
                 lastName: lastName || null,
-                name: `${firstName || ''} ${lastName || ''}`.trim(),
-                employeeId: employeeId || null,
-                department: department || null,
+                birthday: birthday || null,
+                age: age ? Number(age) : null,
+                contactNumber: contactNumber || null,
+                subCategory: subCategory || null,
+                emergencyContacts: {
+                    contact1: {
+                        name: contactPerson1Name || null,
+                        number: contactPerson1Number || null,
+                    },
+                    contact2: {
+                        name: contactPerson2Name || null,
+                        number: contactPerson2Number || null,
+                    }
+                },
                 category: 'other',
                 updatedAt: now,
             };
@@ -414,7 +417,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
      const renderOtherForm = () => (
         <>
             <DialogHeader>
-                 <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={() => setClientType(null)}>
+                 <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={() => resetForm()}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <DialogTitle className="text-center">{isEditMode ? 'Edit Client' : 'Add New Client (Other)'}</DialogTitle>
@@ -423,30 +426,71 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
+                <h4 className="font-semibold">Personal Information</h4>
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="firstName" className="text-right">First Name</Label>
-                    <Input id="firstName" placeholder="John" className="col-span-3" value={formData.firstName || ''} onChange={handleInputChange} />
+                    <Input id="firstName" placeholder="John" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="middleName" className="text-right">Middle Name</Label>
+                    <Input id="middleName" placeholder="Smith" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
                 </div>
                  <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                    <Input id="lastName" placeholder="Doe" className="col-span-3" value={formData.lastName || ''} onChange={handleInputChange}/>
+                    <Input id="lastName" placeholder="Doe" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="employeeId" className="text-right">Employee ID</Label>
-                    <Input id="employeeId" placeholder="e.g., EMP-001" className="col-span-3" value={formData.employeeId || ''} onChange={handleInputChange} />
+                    <Label htmlFor="birthday" className="text-right">Birthday</Label>
+                    <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="department" className="text-right">Department</Label>
-                    <Input id="department" placeholder="e.g., Mathematics" className="col-span-3" value={formData.department || ''} onChange={handleInputChange}/>
+                    <Label htmlFor="age" className="text-right">Age</Label>
+                    <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
+                    <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="subCategory" className="text-right">Sub-Category</Label>
+                    <Select onValueChange={(value) => handleSelectChange('subCategory', value)} value={formData.subCategory}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select sub-category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {otherSubCategories.map(cat => (
+                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <h4 className="font-semibold mt-4">Contact Person (Optional)</h4>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="contactPerson1Name" className="text-right">1. Full Name</Label>
+                    <Input id="contactPerson1Name" placeholder="e.g., Jane Doe" className="col-span-3" value={formData.contactPerson1Name || ''} onChange={handleInputChange} />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="contactPerson1Number" className="text-right">Contact No.</Label>
+                    <Input id="contactPerson1Number" placeholder="09127654321" className="col-span-3" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="contactPerson2Name" className="text-right">2. Full Name</Label>
+                    <Input id="contactPerson2Name" placeholder="e.g., John Smith" className="col-span-3" value={formData.contactPerson2Name || ''} onChange={handleInputChange} />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="contactPerson2Number" className="text-right">Contact No.</Label>
+                    <Input id="contactPerson2Number" placeholder="09121234567" className="col-span-3" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
                 </div>
             </div>
             <DialogFooter>
-                <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                        Cancel
-                    </Button>
-                </DialogClose>
-                <Button type="button" onClick={handleSaveAndClose}>{isEditMode ? 'Save Changes' : 'Save Client'}</Button>
+                 {isEditMode ? (
+                    <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
+                ) : (
+                    <>
+                        <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
+                        <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                    </>
+                )}
             </DialogFooter>
         </>
     );
@@ -454,7 +498,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        {!clientType ? renderInitialSelection() :
+        {!clientType && !isEditMode ? renderInitialSelection() :
          clientType === 'student' ? renderStudentForm() :
          renderOtherForm()
         }
