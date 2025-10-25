@@ -1,122 +1,131 @@
 /**
- * @file Firestore Security Rules
- * @version 2
+ * @fileoverview Firestore Security Rules for MediPredict application.
  *
- * @description
- * This ruleset enforces a role-based access control model, with public read access to the `clients` collection,
- * and authenticated access to all other collections.
+ * Core Philosophy:
+ * This ruleset prioritizes secure access control, focusing on user-specific data isolation and role-based permissions,
+ * while relaxing data validation to allow for rapid prototyping.  Rules are designed to prevent unauthorized data
+ * access and modification.
  *
  * Data Structure:
- * - `/users/{userId}`: Stores user profile information, accessible only to the owner.
- * - `/clients`: Stores client data, publicly readable but writable by authenticated users.
- * - `/consultations`: Stores consultation data, accessible only to authenticated users.
- * - `/inventory`: Stores inventory data, accessible only to authenticated users.
- * - `/notifications`: Stores notification data, accessible only to authenticated users.
+ * - Users: /users/{userId} - Stores individual user profiles, accessible only by the user themselves.
+ * - Clients: /clients - Stores client information, accessible to authenticated users.
+ * - Consultations: /consultations - Stores consultation records, accessible to authenticated users.
+ * - Inventory: /inventory - Stores medicine inventory, accessible to authenticated users.
+ * - Notifications: /notifications - Stores user notifications, accessible to authenticated users.
+ * - Stock History: /stock_history - Logs changes to medicine stock levels, accessible to authenticated users.
  *
  * Key Security Decisions:
- * - User listing is disallowed.
- * - All write operations require authentication.
- * - Read access to the `/clients` collection is public to support the app's data browsing needs.
+ * - User profiles are strictly private; only the authenticated user can read or write their own profile.
+ * - Data validation is minimized in this prototyping phase, focusing only on authorization-critical fields.
+ * - Listing user documents is disallowed.
+ * - All authenticated users can read the clients, consultations, inventory, notifications, and stock history collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure user profiles. Only the owner can read and write their own profile.
-     * @path /users/{userId}
-     * @allow (get, create, update, delete) if the user's UID matches the document ID.
-     * @deny (get) if the user's UID does not match the document ID.
-     * @principle Enforces document ownership for all operations.
+     * @description Controls access to user profile data.
+     * @path /databases/{database}/documents/users/{userId}
+     * @allow (get, create, update, delete) if the request is made by the user whose ID matches the document ID.
+     * @deny (get, create, update, delete) if the request is made by a different user.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+      // Verify identity
+      function isSignedIn() {
+        return request.auth != null;
       }
 
+      // Check ownership
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Check existing ownership
       function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
-
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
     }
 
     /**
-     * @description Allow public read access to clients but require authentication for all write operations.
-     * @path /clients
-     * @allow (get, list) to all users (public read).
-     * @allow (create) if the user is authenticated.
-     * @allow (update, delete) if the user is authenticated and the document exists.
-     * @deny (create, update, delete) if the user is not authenticated.
-     * @principle Allows public read access while restricting write access to authenticated users.
+     * @description Allows any authenticated user to read client data.
+     * @path /databases/{database}/documents/clients
+     * @allow (get, list) if the user is authenticated.
+     * @deny (create, update, delete) All write operations are denied in this prototyping phase.
+     * @principle Allows public read access with owner-only writes, but currently disables writes.
      */
-    match /clients/{clientId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        allow get, list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /clients/{documentId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
 
     /**
-     * @description Secure consultations. Only authenticated users can read and write consultation data.
-     * @path /consultations
-     * @allow (get, list, create, update, delete) if the user is authenticated.
-     * @deny (get, list, create, update, delete) if the user is not authenticated.
-     * @principle Requires authentication for all operations.
+     * @description Allows any authenticated user to read consultation data.
+     * @path /databases/{database}/documents/consultations
+     * @allow (get, list) if the user is authenticated.
+     * @deny (create, update, delete) All write operations are denied in this prototyping phase.
+     * @principle Allows public read access with owner-only writes, but currently disables writes.
      */
-    match /consultations/{consultationId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
+    match /consultations/{documentId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+    }
 
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+      /**
+       * @description Allows any authenticated user to read inventory data.
+       * @path /databases/{database}/documents/inventory
+       * @allow (get, list) if the user is authenticated.
+       * @deny (create, update, delete) All write operations are denied in this prototyping phase.
+       * @principle Allows public read access with owner-only writes, but currently disables writes.
+       */
+    match /inventory/{documentId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
 
     /**
-     * @description Secure inventory items. Only authenticated users can read and write inventory data.
-     * @path /inventory
-     * @allow (get, list, create, update, delete) if the user is authenticated.
-     * @deny (get, list, create, update, delete) if the user is not authenticated.
-     * @principle Requires authentication for all operations.
+     * @description Allows any authenticated user to read notification data.
+     * @path /databases/{database}/documents/notifications
+     * @allow (get, list) if the user is authenticated.
+     * @deny (create, update, delete) All write operations are denied in this prototyping phase.
+     * @principle Allows public read access with owner-only writes, but currently disables writes.
      */
-    match /inventory/{inventoryItemId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+    match /notifications/{documentId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
 
-    /**
-     * @description Secure notifications. Only authenticated users can read and write notification data.
-     * @path /notifications
-     * @allow (get, list, create, update, delete) if the user is authenticated.
-     * @deny (get, list, create, update, delete) if the user is not authenticated.
-     * @principle Requires authentication for all operations.
-     */
-    match /notifications/{notificationId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update: if isSignedIn() && resource != null;
-        allow delete: if isSignedIn() && resource != null;
+      /**
+       * @description Allows any authenticated user to read stock history data.
+       * @path /databases/{database}/documents/stock_history
+       * @allow (get, list) if the user is authenticated.
+       * @deny (create, update, delete) All write operations are denied in this prototyping phase.
+       * @principle Allows public read access with owner-only writes, but currently disables writes.
+       */
+    match /stock_history/{documentId} {
+        allow get: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
   }
 }
