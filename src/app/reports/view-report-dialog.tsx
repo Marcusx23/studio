@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { HeartPulse } from 'lucide-react';
 
 export function ViewReportDialog({ open, onOpenChange, reportData }) {
   if (!reportData) return null;
@@ -33,7 +34,10 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
 
             {/* Header for printing */}
              <div className="hidden print:block text-center space-y-2 mb-8">
-                <h1 className="text-2xl font-bold">MediPredict Clinic Report</h1>
+                <div className="flex items-center justify-center gap-2">
+                    <HeartPulse className="h-8 w-8 text-primary" />
+                    <h1 className="text-2xl font-bold">MediPredict Clinic Report</h1>
+                </div>
                 <h2 className="text-lg font-medium">{reportData.type}</h2>
                 <p className="text-sm text-muted-foreground">
                     Date Range: {format(reportData.dateRange.from, 'PPP')} - {format(reportData.dateRange.to, 'PPP')}
