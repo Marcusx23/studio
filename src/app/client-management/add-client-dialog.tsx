@@ -285,12 +285,12 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </DialogDescription>
                  <Progress value={progressValue} className="w-full mt-2" />
             </DialogHeader>
-            <div className="py-4">
+            <div className="py-4 max-h-[60vh] overflow-y-auto px-1">
                 {step === 1 && renderStudentStep1()}
                 {step === 2 && renderStudentStep2()}
                 {step === 3 && renderAcademicStep()}
             </div>
-            <DialogFooter>
+            <DialogFooter className="pt-4">
                 {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step -1)}>Back</Button>}
                 {step < 3 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
                 {step === 3 && (
@@ -311,81 +311,81 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     };
 
     const renderStudentStep1 = () => (
-         <div className="grid gap-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="firstName" className="text-right">First Name</Label>
-                <Input id="firstName" placeholder="Juan" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="firstName">First Name</Label>
+                <Input id="firstName" placeholder="Juan" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="middleName" className="text-right">Middle Name</Label>
-                <Input id="middleName" placeholder="Dela" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
+             <div className="space-y-2">
+                <Label htmlFor="middleName">Middle Name</Label>
+                <Input id="middleName" placeholder="Dela" value={formData.middleName || ''} onChange={handleInputChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                <Input id="lastName" placeholder="Cruz" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input id="lastName" placeholder="Cruz" required value={formData.lastName || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="studentNo" className="text-right">LRN/Student No.</Label>
-                <Input id="studentNo" placeholder="2021-0001" className="col-span-3" required value={formData.studentNo || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="studentNo">LRN/Student No.</Label>
+                <Input id="studentNo" placeholder="2021-0001" required value={formData.studentNo || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="birthday" className="text-right">Birthday</Label>
-                <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="birthday">Birthday</Label>
+                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="age" className="text-right">Age</Label>
-                <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
+             <div className="space-y-2">
+                <Label htmlFor="age">Age</Label>
+                <Input id="age" value={formData.age || ''} className="bg-muted" readOnly />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="height" className="text-right">Height (cm)</Label>
-                <Input id="height" type="number" placeholder="165" className="col-span-3" value={formData.height || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="height">Height (cm)</Label>
+                <Input id="height" type="number" placeholder="165" value={formData.height || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="weight" className="text-right">Weight (kg)</Label>
-                <Input id="weight" type="number" placeholder="58" className="col-span-3" value={formData.weight || ''} onChange={handleInputChange}/>
+             <div className="space-y-2">
+                <Label htmlFor="weight">Weight (kg)</Label>
+                <Input id="weight" type="number" placeholder="58" value={formData.weight || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
-                <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="contactNumber">Contact No.</Label>
+                <Input id="contactNumber" placeholder="09123456789" value={formData.contactNumber || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
 
     const renderStudentStep2 = () => (
-         <div className="grid gap-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="fatherName" className="text-right">Father's Name</Label>
-                <Input id="fatherName" placeholder="e.g., Juan Doe Sr." className="col-span-3" value={formData.fatherName || ''} onChange={handleInputChange}/>
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="fatherName">Father's Name</Label>
+                <Input id="fatherName" placeholder="e.g., Juan Doe Sr." value={formData.fatherName || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="fatherContact" className="text-right">Father's Contact</Label>
-                <Input id="fatherContact" placeholder="09123456789" className="col-span-3" value={formData.fatherContact || ''} onChange={handleInputChange}/>
+             <div className="space-y-2">
+                <Label htmlFor="fatherContact">Father's Contact</Label>
+                <Input id="fatherContact" placeholder="09123456789" value={formData.fatherContact || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="motherName" className="text-right">Mother's Name</Label>
-                <Input id="motherName" placeholder="e.g., Maria Doe" className="col-span-3" value={formData.motherName || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="motherName">Mother's Name</Label>
+                <Input id="motherName" placeholder="e.g., Maria Doe" value={formData.motherName || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="motherContact" className="text-right">Mother's Contact</Label>
-                <Input id="motherContact" placeholder="09123456788" className="col-span-3" value={formData.motherContact || ''} onChange={handleInputChange}/>
+             <div className="space-y-2">
+                <Label htmlFor="motherContact">Mother's Contact</Label>
+                <Input id="motherContact" placeholder="09123456788" value={formData.motherContact || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="guardianName" className="text-right">Guardian's Name</Label>
-                <Input id="guardianName" placeholder="e.g., Jane Smith" className="col-span-3" value={formData.guardianName || ''} onChange={handleInputChange}/>
+             <div className="space-y-2">
+                <Label htmlFor="guardianName">Guardian's Name</Label>
+                <Input id="guardianName" placeholder="e.g., Jane Smith" value={formData.guardianName || ''} onChange={handleInputChange}/>
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="guardianContact" className="text-right">Guardian's Contact</Label>
-                <Input id="guardianContact" placeholder="09123456787" className="col-span-3" value={formData.guardianContact || ''} onChange={handleInputChange}/>
+             <div className="space-y-2">
+                <Label htmlFor="guardianContact">Guardian's Contact</Label>
+                <Input id="guardianContact" placeholder="09123456787" value={formData.guardianContact || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
 
      const renderAcademicStep = () => (
-        <div className="grid gap-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="schoolLevel" className="text-right">School Level</Label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="schoolLevel">School Level</Label>
                 <Select onValueChange={(value: SchoolLevel) => handleSelectChange('schoolLevel', value)} value={formData.schoolLevel}>
-                    <SelectTrigger className="col-span-3">
+                    <SelectTrigger>
                         <SelectValue placeholder="Select school level" />
                     </SelectTrigger>
                     <SelectContent>
@@ -397,12 +397,12 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </Select>
             </div>
             {formData.schoolLevel && (
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="gradeLevel" className="text-right">
-                        {formData.schoolLevel === 'Senior High' ? 'Grade Level' : (formData.schoolLevel === 'College' ? 'Year Level' : 'Grade Level')}
+                <div className="space-y-2">
+                    <Label htmlFor="gradeLevel">
+                        {formData.schoolLevel === 'College' ? 'Year Level' : 'Grade Level'}
                     </Label>
                     <Select onValueChange={(value) => handleSelectChange('gradeLevel', value)} value={formData.gradeLevel}>
-                        <SelectTrigger className="col-span-3">
+                        <SelectTrigger>
                             <SelectValue placeholder={`Select ${formData.schoolLevel === 'College' ? 'year' : 'grade'}`} />
                         </SelectTrigger>
                         <SelectContent>
@@ -414,10 +414,10 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </div>
             )}
              {formData.schoolLevel === 'Senior High' && (
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="strand" className="text-right">Strand</Label>
+                <div className="space-y-2">
+                    <Label htmlFor="strand">Strand</Label>
                     <Select onValueChange={(value) => handleSelectChange('strand', value)} value={formData.strand}>
-                        <SelectTrigger className="col-span-3">
+                        <SelectTrigger>
                             <SelectValue placeholder="Select strand" />
                         </SelectTrigger>
                         <SelectContent>
@@ -429,14 +429,14 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </div>
             )}
             {formData.schoolLevel === 'College' && (
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="course" className="text-right">Course</Label>
-                    <Input id="course" placeholder="e.g., BS in Computer Science" className="col-span-3" value={formData.course || ''} onChange={handleInputChange}/>
+                <div className="space-y-2">
+                    <Label htmlFor="course">Course</Label>
+                    <Input id="course" placeholder="e.g., BS in Computer Science" value={formData.course || ''} onChange={handleInputChange}/>
                 </div>
             )}
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="section" className="text-right">Section</Label>
-                <Input id="section" placeholder="e.g., A, B, C" className="col-span-3" value={formData.section || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="section">Section</Label>
+                <Input id="section" placeholder="e.g., A, B, C" value={formData.section || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
@@ -457,12 +457,11 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                     </DialogDescription>
                     <Progress value={progressValue} className="w-full mt-2" />
                 </DialogHeader>
-                <div className="py-4">
+                <div className="py-4 max-h-[60vh] overflow-y-auto px-1">
                     {step === 1 && renderOtherStep1()}
                     {step === 2 && renderOtherStep2()}
                 </div>
-                <DialogFooter>
-                    {step === 1 && <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>}
+                <DialogFooter className="pt-4">
                     {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
                     {step < 2 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
                     {step === 2 && (
@@ -483,44 +482,44 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     };
 
     const renderOtherStep1 = () => (
-         <div className="grid gap-4">
-            <h4 className="font-semibold">Personal Information</h4>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="firstName" className="text-right">First Name</Label>
-                <Input id="firstName" placeholder="John" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <h4 className="font-semibold col-span-1 md:col-span-2">Personal Information</h4>
+            <div className="space-y-2">
+                <Label htmlFor="firstName">First Name</Label>
+                <Input id="firstName" placeholder="John" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="middleName" className="text-right">Middle Name</Label>
-                <Input id="middleName" placeholder="Smith" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
+            <div className="space-y-2">
+                <Label htmlFor="middleName">Middle Name</Label>
+                <Input id="middleName" placeholder="Smith" value={formData.middleName || ''} onChange={handleInputChange} />
             </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                <Input id="lastName" placeholder="Doe" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input id="lastName" placeholder="Doe" required value={formData.lastName || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="birthday" className="text-right">Birthday</Label>
-                <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="birthday">Birthday</Label>
+                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="age" className="text-right">Age</Label>
-                <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
+            <div className="space-y-2">
+                <Label htmlFor="age">Age</Label>
+                <Input id="age" value={formData.age || ''} className="bg-muted" readOnly />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="height" className="text-right">Height (cm)</Label>
-                <Input id="height" type="number" placeholder="165" className="col-span-3" value={formData.height || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="height">Height (cm)</Label>
+                <Input id="height" type="number" placeholder="165" value={formData.height || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="weight" className="text-right">Weight (kg)</Label>
-                <Input id="weight" type="number" placeholder="58" className="col-span-3" value={formData.weight || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="weight">Weight (kg)</Label>
+                <Input id="weight" type="number" placeholder="58" value={formData.weight || ''} onChange={handleInputChange}/>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
-                <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="contactNumber">Contact No.</Label>
+                <Input id="contactNumber" placeholder="09123456789" value={formData.contactNumber || ''} onChange={handleInputChange}/>
             </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="subCategory" className="text-right">Sub-Category</Label>
+            <div className="space-y-2">
+                <Label htmlFor="subCategory">Sub-Category</Label>
                 <Select onValueChange={(value) => handleSelectChange('subCategory', value)} value={formData.subCategory}>
-                    <SelectTrigger className="col-span-3">
+                    <SelectTrigger>
                         <SelectValue placeholder="Select sub-category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -534,30 +533,30 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     )
 
     const renderOtherStep2 = () => (
-         <div className="grid gap-4">
-            <h4 className="font-semibold">Contact Person (Optional)</h4>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactPerson1Name" className="text-right">1. Full Name</Label>
-                <Input id="contactPerson1Name" placeholder="e.g., Jane Doe" className="col-span-3" value={formData.contactPerson1Name || ''} onChange={handleInputChange} />
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <h4 className="font-semibold col-span-1 md:col-span-2">Contact Person (Optional)</h4>
+            <div className="space-y-2">
+                <Label htmlFor="contactPerson1Name">1. Full Name</Label>
+                <Input id="contactPerson1Name" placeholder="e.g., Jane Doe" value={formData.contactPerson1Name || ''} onChange={handleInputChange} />
             </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactPerson1Number" className="text-right">Contact No.</Label>
-                <Input id="contactPerson1Number" placeholder="09127654321" className="col-span-3" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="contactPerson1Number">Contact No.</Label>
+                <Input id="contactPerson1Number" placeholder="09127654321" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
             </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactPerson2Name" className="text-right">2. Full Name</Label>
-                <Input id="contactPerson2Name" placeholder="e.g., John Smith" className="col-span-3" value={formData.contactPerson2Name || ''} onChange={handleInputChange} />
+            <div className="space-y-2">
+                <Label htmlFor="contactPerson2Name">2. Full Name</Label>
+                <Input id="contactPerson2Name" placeholder="e.g., John Smith" value={formData.contactPerson2Name || ''} onChange={handleInputChange} />
             </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="contactPerson2Number" className="text-right">Contact No.</Label>
-                <Input id="contactPerson2Number" placeholder="09121234567" className="col-span-3" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
+            <div className="space-y-2">
+                <Label htmlFor="contactPerson2Number">Contact No.</Label>
+                <Input id="contactPerson2Number" placeholder="09121234567" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
             </div>
         </div>
     );
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-3xl">
         {!clientType && !isEditMode ? renderInitialSelection() :
          clientType === 'student' ? renderStudentForm() :
          renderOtherForm()
@@ -566,5 +565,3 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     </Dialog>
   );
 }
-
-    
