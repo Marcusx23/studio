@@ -35,11 +35,14 @@ import {
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ViewConsultationDialog } from './view-consultation-dialog';
 
 export default function ConsultationTable({ onNewConsultation }) {
     const firestore = useFirestore();
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(10);
+    const [isViewOpen, setViewOpen] = useState(false);
+    const [selectedConsultation, setSelectedConsultation] = useState(null);
 
     const consultationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -71,7 +74,13 @@ export default function ConsultationTable({ onNewConsultation }) {
         }
     };
 
+    const handleViewConsultation = (consultation) => {
+        setSelectedConsultation(consultation);
+        setViewOpen(true);
+    };
+
   return (
+    <>
     <Card>
       <CardHeader>
         <div className="flex justify-between items-center">
@@ -145,7 +154,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                         <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewConsultation(consultation)}>
                             <Eye className="mr-2 h-4 w-4" />
                             View
                         </DropdownMenuItem>
@@ -173,5 +182,13 @@ export default function ConsultationTable({ onNewConsultation }) {
         </div>
       </CardFooter>
     </Card>
+    {selectedConsultation && (
+        <ViewConsultationDialog 
+            open={isViewOpen} 
+            onOpenChange={setViewOpen} 
+            consultation={selectedConsultation} 
+        />
+    )}
+    </>
   );
 }
