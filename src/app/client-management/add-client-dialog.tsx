@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
+import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 
 type ClientType = 'student' | 'other' | null;
 type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
@@ -55,12 +56,14 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     const [clientType, setClientType] = useState<ClientType>(null);
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState<any>({});
+    const [initialFormData, setInitialFormData] = useState<any>({});
+    const [isConfirmationOpen, setConfirmationOpen] = useState(false);
     
     const isEditMode = !!client;
 
     useEffect(() => {
         if (isEditMode && client) {
-            setFormData({
+            const data = {
                 ...client,
                 ...client.parents,
                 ...client.academics,
@@ -69,17 +72,22 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 contactPerson1Number: client.emergencyContacts?.contact1?.number,
                 contactPerson2Name: client.emergencyContacts?.contact2?.name,
                 contactPerson2Number: client.emergencyContacts?.contact2?.number,
-            });
-             setClientType(client.category);
-             setStep(1);
+            };
+            setFormData(data);
+            setInitialFormData(data);
+            setClientType(client.category);
+            setStep(1);
         } else {
-             setFormData({});
+             const emptyForm = {};
+             setFormData(emptyForm);
+             setInitialFormData(emptyForm);
              setClientType(null);
              setStep(1);
         }
 
     }, [client, isEditMode, open]);
 
+    const hasUnsavedChanges = JSON.stringify(formData) !== JSON.stringify(initialFormData);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { id, value } = e.target;
@@ -89,7 +97,6 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     const handleSelectChange = (id: string, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value }));
     };
-
 
     useEffect(() => {
         if (formData.birthday) {
@@ -101,23 +108,39 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
     const handleOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
-            // Reset state when dialog is closed
-            resetForm();
+            if (hasUnsavedChanges) {
+                setConfirmationOpen(true);
+            } else {
+                forceClose();
+            }
+        } else {
+             onOpenChange(true);
         }
-        onOpenChange(isOpen);
+    };
+
+    const forceClose = () => {
+        onOpenChange(false);
+        setConfirmationOpen(false);
+        resetForm();
     };
 
     const handleBack = () => {
         if (step > 1) {
             setStep(step - 1);
         } else {
-            resetForm();
+           if (hasUnsavedChanges) {
+                setConfirmationOpen(true);
+            } else {
+                resetForm();
+            }
         }
     }
 
     const resetForm = () => {
         setStep(1);
-        setFormData({});
+        const emptyForm = {};
+        setFormData(emptyForm);
+        setInitialFormData(emptyForm);
         if(!isEditMode) {
             setClientType(null);
         }
@@ -225,14 +248,14 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
     const handleSaveAndClose = () => {
         handleSave();
-        onOpenChange(false);
+        forceClose();
     }
     
     const handleSaveAndAddAnother = () => {
         handleSave();
         resetForm();
     }
-
+    
     const renderInitialSelection = () => (
         <>
             <DialogHeader>
@@ -260,11 +283,9 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 </Card>
             </div>
             <DialogFooter>
-                <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                        Cancel
-                    </Button>
-                </DialogClose>
+                 <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>
+                    Cancel
+                </Button>
             </DialogFooter>
         </>
     );
@@ -555,13 +576,25 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     );
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
-        {!clientType && !isEditMode ? renderInitialSelection() :
-         clientType === 'student' ? renderStudentForm() :
-         renderOtherForm()
-        }
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="sm:max-w-3xl" onEscapeKeyDown={(e) => {
+            if (hasUnsavedChanges) {
+                e.preventDefault();
+                setConfirmationOpen(true);
+            }
+        }}>
+          {!clientType && !isEditMode ? renderInitialSelection() :
+          clientType === 'student' ? renderStudentForm() :
+          renderOtherForm()
+          }
+        </DialogContent>
+      </Dialog>
+      <UnsavedChangesDialog 
+        open={isConfirmationOpen}
+        onOpenChange={setConfirmationOpen}
+        onConfirm={forceClose}
+      />
+    </>
   );
 }
