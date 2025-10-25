@@ -24,6 +24,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 
 export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const firestore = useFirestore();
@@ -45,6 +46,9 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const [isClientSearchOpen, setClientSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   
+  const [initialState, setInitialState] = useState({});
+  const [isConfirmationOpen, setConfirmationOpen] = useState(false);
+
   const clientsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'clients') : null, [firestore]);
   const { data: clients, isLoading: clientsLoading } = useCollection(clientsQuery);
 
@@ -59,31 +63,66 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   
   const inventoryQuery = useMemoFirebase(() => firestore ? collection(firestore, 'inventory') : null, [firestore]);
   const { data: inventory, isLoading: inventoryLoading } = useCollection(inventoryQuery);
+  
+  const getFormState = () => ({
+    selectedClient,
+    symptoms,
+    diagnosis,
+    medicine,
+    quantity,
+    remarks,
+    referredToHospital,
+    dateTime: dateTime ? dateTime.toISOString() : undefined,
+    clientSearch
+  });
 
   useEffect(() => {
-    if (isEditMode && consultation && clients) {
-        const clientData = clients.find(c => c.id === consultation.clientId);
-        setSelectedClient(clientData || null);
-        if (clientData) {
-            setClientSearch(`${clientData.firstName} ${clientData.lastName}`);
-        }
-        setSymptoms(consultation.symptoms || []);
-        setDiagnosis(consultation.diagnosis || '');
-        setMedicine(consultation.medicineGiven?.id || '');
-        setQuantity(consultation.medicineGiven?.quantity?.toString() || '');
-        setReferredToHospital(consultation.referredToHospital ? 'Yes' : 'No');
-        setRemarks(consultation.remarks || '');
-        if (consultation.dateTime instanceof Timestamp) {
-            setDateTime(consultation.dateTime.toDate());
-        } else if (typeof consultation.dateTime === 'string') {
-             setDateTime(new Date(consultation.dateTime));
-        }
+    if (open) {
+        if (isEditMode && consultation && clients) {
+            const clientData = clients.find(c => c.id === consultation.clientId);
+            const initialClient = clientData || null;
+            const initialSymptoms = consultation.symptoms || [];
+            const initialDiagnosis = consultation.diagnosis || '';
+            const initialMedicine = consultation.medicineGiven?.id || '';
+            const initialQuantity = consultation.medicineGiven?.quantity?.toString() || '';
+            const initialReferred = consultation.referredToHospital ? 'Yes' : 'No';
+            const initialRemarks = consultation.remarks || '';
+            let initialDateTime;
+            if (consultation.dateTime instanceof Timestamp) {
+                initialDateTime = consultation.dateTime.toDate();
+            } else if (typeof consultation.dateTime === 'string') {
+                initialDateTime = new Date(consultation.dateTime);
+            }
+            const clientName = clientData ? `${clientData.firstName} ${clientData.lastName}` : '';
+            
+            setSelectedClient(initialClient);
+            setClientSearch(clientName);
+            setSymptoms(initialSymptoms);
+            setDiagnosis(initialDiagnosis);
+            setMedicine(initialMedicine);
+            setQuantity(initialQuantity);
+            setReferredToHospital(initialReferred);
+            setRemarks(initialRemarks);
+            setDateTime(initialDateTime);
 
-    } else if (!isEditMode) {
-        resetForm();
+            setInitialState({
+                selectedClient: initialClient,
+                symptoms: initialSymptoms,
+                diagnosis: initialDiagnosis,
+                medicine: initialMedicine,
+                quantity: initialQuantity,
+                remarks: initialRemarks,
+                referredToHospital: initialReferred,
+                dateTime: initialDateTime ? initialDateTime.toISOString() : undefined,
+                clientSearch: clientName
+            });
+        } else {
+            resetForm(true);
+        }
     }
   }, [isEditMode, consultation, open, clients]);
 
+  const hasUnsavedChanges = JSON.stringify(getFormState()) !== JSON.stringify(initialState);
 
   const handleAddSymptom = () => {
     if (currentSymptom.trim() && !symptoms.includes(currentSymptom.trim())) {
@@ -119,13 +158,16 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         }
         setIsAnalyzing(false);
       };
-      analyze();
+      // Only run analysis if it's not edit mode or if symptoms have changed from initial state
+      if (!isEditMode || JSON.stringify(symptoms) !== JSON.stringify(initialState.symptoms)) {
+          analyze();
+      }
     } else if (!isEditMode) {
       setDiagnosis('');
     }
-  }, [symptoms, isEditMode]);
+  }, [symptoms, isEditMode, initialState.symptoms]);
   
-  const resetForm = () => {
+  const resetForm = (setInitial = false) => {
     setSelectedClient(null);
     setSymptoms([]);
     setCurrentSymptom('');
@@ -137,6 +179,37 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     setDateTime(new Date());
     setClientSearch('');
     setClientSearchOpen(false);
+    if(setInitial){
+        setInitialState({
+            selectedClient: null,
+            symptoms: [],
+            diagnosis: '',
+            medicine: '',
+            quantity: '',
+            remarks: '',
+            referredToHospital: 'No',
+            dateTime: new Date().toISOString(),
+            clientSearch: ''
+        });
+    }
+  };
+
+  const forceClose = () => {
+    onOpenChange(false);
+    setConfirmationOpen(false);
+    resetForm();
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      if (hasUnsavedChanges) {
+        setConfirmationOpen(true);
+      } else {
+        forceClose();
+      }
+    } else {
+      onOpenChange(true);
+    }
   };
 
   const handleSave = async () => {
@@ -228,16 +301,18 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         }
     }
     
-    resetForm();
-    onOpenChange(false);
+    forceClose();
   };
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => {
-        if (!isOpen) resetForm();
-        onOpenChange(isOpen);
-    }}>
-      <DialogContent className="sm:max-w-3xl">
+    <>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-3xl" onEscapeKeyDown={(e) => {
+        if (hasUnsavedChanges) {
+          e.preventDefault();
+          setConfirmationOpen(true);
+        }
+      }}>
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit Client Consultation' : 'New Client Consultation'}</DialogTitle>
           <DialogDescription>
@@ -337,6 +412,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                                 <SelectValue placeholder="Select medicine" />
                             </SelectTrigger>
                             <SelectContent>
+                                <SelectItem value="none">None</SelectItem>
                                 {inventory?.map(item => (
                                     <SelectItem key={item.id} value={item.id} disabled={item.stock === 0}>
                                         {item.medicineName} ({item.stock} left)
@@ -416,10 +492,16 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
           <Button type="button" onClick={handleSave}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <UnsavedChangesDialog
+        open={isConfirmationOpen}
+        onOpenChange={setConfirmationOpen}
+        onConfirm={forceClose}
+    />
+    </>
   );
 }
