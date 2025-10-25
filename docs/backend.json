@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the MediPredict application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information, indexed by Firebase Auth UID. This structure ensures Authorization Independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Based on the provided information, the application requires user authentication. Since all user-related data is private to each user, the recommended approach is to store user profiles under a collection called `users` with document IDs matching the Firebase Authentication `uid`. This ensures data privacy and simplifies security rules based on path-based ownership. This structure is highly secure, enables simple ownership based security rules, and ensures Authorization Independence. No denormalization is needed as there are no subcollections or collaborative data structures present in the current feature set."
+  }
+}
