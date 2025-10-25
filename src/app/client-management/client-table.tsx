@@ -84,10 +84,12 @@ export default function ClientTable() {
     
     const csvRows = [headers.join(',')];
 
-    clientsData.forEach(client => {
+    clientsData.forEach((client, index) => {
       const row = headers.map(header => {
         let value;
-        if (header.includes('.')) {
+        if (header === 'id') {
+            value = index + 1;
+        } else if (header.includes('.')) {
           const [parent, child] = header.split('.');
           value = client[parent] ? client[parent][child] : '';
         } else {
@@ -127,21 +129,22 @@ export default function ClientTable() {
       if (typeof text !== 'string') return;
       
       const lines = text.split(/\r\n|\n/);
-      const headers = lines[0].split(',').map(h => h.trim());
+      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
       const clients = [];
 
       for (let i = 1; i < lines.length; i++) {
         if (!lines[i]) continue;
-        const data = lines[i].split(',');
+        const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
         const client: any = {};
         headers.forEach((header, index) => {
+          if (header === 'id') return; // Skip the ID column from CSV
           // A simple way to handle nested objects based on dot notation in headers
           if(header.includes('.')) {
               const [parent, child] = header.split('.');
               if(!client[parent]) client[parent] = {};
-              client[parent][child] = data[index]?.trim() || null;
+              client[parent][child] = data[index] || null;
           } else {
-              client[header] = data[index]?.trim() || null;
+              client[header] = data[index] || null;
           }
         });
         clients.push(client);
@@ -173,7 +176,7 @@ export default function ClientTable() {
                 createdAt: now,
                 updatedAt: now,
             };
-            await addDocumentNonBlocking(clientsCollection, clientData);
+            addDocumentNonBlocking(clientsCollection, clientData);
             successCount++;
         } catch(e) {
             console.error("Failed to import client:", e);
@@ -364,3 +367,5 @@ export default function ClientTable() {
     </>
   );
 }
+
+    
