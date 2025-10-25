@@ -131,27 +131,27 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                      <div className="space-y-4 py-4 pr-4">
                         {clientConsultationHistory.map(hist => (
                             <Card key={hist.id}>
-                                <CardContent className="pt-6 text-sm">
-                                    <div className="flex justify-between items-start mb-3">
-                                        <h3 className="font-semibold text-base">{hist.diagnosis}</h3>
-                                        <p className="text-xs text-muted-foreground whitespace-nowrap">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
+                                <CardHeader>
+                                    <div className="flex justify-between items-center">
+                                        <CardTitle className="text-base">{hist.diagnosis}</CardTitle>
+                                        <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
                                     </div>
-                                    <div className="space-y-3">
-                                        <div className="flex items-start gap-2">
-                                            <p className="text-muted-foreground font-medium w-20 shrink-0">Symptoms:</p>
-                                            <div className="flex flex-wrap gap-1">
-                                                {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
-                                            </div>
+                                </CardHeader>
+                                <CardContent className="text-sm space-y-3">
+                                    <div>
+                                        <p className="text-muted-foreground font-medium mb-1">Symptoms</p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
                                         </div>
-                                        <div className="flex items-start gap-2">
-                                             <p className="text-muted-foreground font-medium w-20 shrink-0">Medicine:</p>
-                                             <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
-                                        </div>
-                                         <div className="flex items-start gap-2">
-                                              <p className="text-muted-foreground font-medium w-20 shrink-0">Remarks:</p>
-                                              <p>{hist.remarks || 'None'}</p>
-                                         </div>
                                     </div>
+                                    <div>
+                                         <p className="text-muted-foreground font-medium">Medicine</p>
+                                         <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
+                                    </div>
+                                     <div>
+                                          <p className="text-muted-foreground font-medium">Remarks</p>
+                                          <p>{hist.remarks || 'None'}</p>
+                                     </div>
                                 </CardContent>
                             </Card>
                         ))}
