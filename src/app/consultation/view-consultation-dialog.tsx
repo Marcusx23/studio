@@ -58,6 +58,8 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
           @media print {
             .report-container {
               border: 1px solid #e2e8f0;
+              width: 80%;
+              margin: 0 auto;
             }
           }
           .header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem; }
@@ -143,6 +145,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
     : 'N/A';
     
   const clientConsultationHistory = useMemo(() => {
+    if (!allConsultations) return [];
     return allConsultations
       .filter(c => c.clientId === consultation.clientId)
       .sort((a, b) => (b.dateTime?.seconds || 0) - (a.dateTime?.seconds || 0));
