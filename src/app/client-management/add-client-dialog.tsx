@@ -96,12 +96,7 @@ export function AddClientDialog({ open, onOpenChange }) {
     const handleSave = () => {
         if (!firestore) return;
         const clientsCollection = collection(firestore, 'clients');
-        const finalData = {
-            ...formData,
-            category: clientType,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-        };
+        const now = serverTimestamp();
 
         if (clientType === 'student') {
             const { 
@@ -109,27 +104,60 @@ export function AddClientDialog({ open, onOpenChange }) {
                 fatherName, fatherContact, motherName, motherContact, guardianName, guardianContact,
                 schoolLevel, gradeLevel, strand, course, section
             } = formData;
+            
+            const academics: any = {
+                schoolLevel: schoolLevel || null,
+                gradeLevel: gradeLevel || null,
+                section: section || null,
+            };
 
-            finalData.firstName = firstName;
-            finalData.middleName = middleName;
-            finalData.lastName = lastName;
-            finalData.studentNo = studentNo;
-            finalData.birthday = birthday;
-            finalData.age = age;
-            finalData.height = height;
-            finalData.weight = weight;
-            finalData.contactNumber = contactNumber;
-            finalData.parents = { fatherName, fatherContact, motherName, motherContact, guardianName, guardianContact };
-            finalData.academics = { schoolLevel, gradeLevel, strand, course, section };
+            if (schoolLevel === 'Senior High') {
+                academics.strand = strand || null;
+            }
+            if (schoolLevel === 'College') {
+                academics.course = course || null;
+            }
+
+            const studentData = {
+                firstName: firstName || null,
+                middleName: middleName || null,
+                lastName: lastName || null,
+                studentNo: studentNo || null,
+                birthday: birthday || null,
+                age: age || null,
+                height: height || null,
+                weight: weight || null,
+                contactNumber: contactNumber || null,
+                parents: { 
+                    fatherName: fatherName || null, 
+                    fatherContact: fatherContact || null, 
+                    motherName: motherName || null, 
+                    motherContact: motherContact || null, 
+                    guardianName: guardianName || null, 
+                    guardianContact: guardianContact || null
+                },
+                academics,
+                category: 'student',
+                createdAt: now,
+                updatedAt: now,
+            };
+
+            addDocumentNonBlocking(clientsCollection, studentData);
 
         } else if (clientType === 'other') {
             const { firstName, lastName, employeeId, department } = formData;
-            finalData.name = `${firstName} ${lastName}`;
-            finalData.employeeId = employeeId;
-            finalData.department = department;
+            const otherClientData = {
+                firstName: firstName || null,
+                lastName: lastName || null,
+                name: `${firstName} ${lastName}`,
+                employeeId: employeeId || null,
+                department: department || null,
+                category: 'other',
+                createdAt: now,
+                updatedAt: now,
+            };
+             addDocumentNonBlocking(clientsCollection, otherClientData);
         }
-
-        addDocumentNonBlocking(clientsCollection, finalData);
     }
 
     const handleSaveAndClose = () => {
