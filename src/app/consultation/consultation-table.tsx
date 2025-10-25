@@ -29,7 +29,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -58,6 +57,17 @@ export default function ConsultationTable({ onNewConsultation }) {
     }, [firestore]);
 
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
+
+    const uniqueConsultations = useMemo(() => {
+        if (!consultationData) return [];
+        const unique = new Map();
+        consultationData.forEach(consultation => {
+            if (!unique.has(consultation.clientId)) {
+                unique.set(consultation.clientId, consultation);
+            }
+        });
+        return Array.from(unique.values());
+    }, [consultationData]);
     
     const consultationCounts = useMemo(() => {
         if (!consultationData) return {};
@@ -71,15 +81,15 @@ export default function ConsultationTable({ onNewConsultation }) {
     }, [consultationData]);
 
     const paginatedData = useMemo(() => {
-        if (!consultationData) return [];
+        if (!uniqueConsultations) return [];
         const startIndex = (currentPage - 1) * itemsPerPage;
-        return consultationData.slice(startIndex, startIndex + itemsPerPage);
-    }, [consultationData, currentPage, itemsPerPage]);
+        return uniqueConsultations.slice(startIndex, startIndex + itemsPerPage);
+    }, [uniqueConsultations, currentPage, itemsPerPage]);
 
     const totalPages = useMemo(() => {
-        if (!consultationData) return 1;
-        return Math.ceil(consultationData.length / itemsPerPage);
-    }, [consultationData, itemsPerPage]);
+        if (!uniqueConsultations) return 1;
+        return Math.ceil(uniqueConsultations.length / itemsPerPage);
+    }, [uniqueConsultations, itemsPerPage]);
 
     const handleNextPage = () => {
         if (currentPage < totalPages) {
@@ -311,8 +321,8 @@ export default function ConsultationTable({ onNewConsultation }) {
             <TableRow>
               <TableHead>Client Name</TableHead>
               <TableHead>No. of Consultations</TableHead>
-              <TableHead>Consultation Date</TableHead>
-              <TableHead>Diagnosis</TableHead>
+              <TableHead>Last Consultation</TableHead>
+              <TableHead>Last Diagnosis</TableHead>
               <TableHead>Medicine Given</TableHead>
               <TableHead>Quantity</TableHead>
               <TableHead>
@@ -374,8 +384,8 @@ export default function ConsultationTable({ onNewConsultation }) {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, consultationData?.length || 0)}</strong> of{' '}
-          <strong>{consultationData?.length || 0}</strong> items
+          Showing <strong>{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, uniqueConsultations?.length || 0)}</strong> of{' '}
+          <strong>{uniqueConsultations?.length || 0}</strong> unique clients
         </div>
         <div className="ml-auto">
           <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
@@ -402,3 +412,5 @@ export default function ConsultationTable({ onNewConsultation }) {
     </>
   );
 }
+
+    
