@@ -7,7 +7,7 @@ import Link from "next/link"
 import { HeartPulse } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
-import { setDoc, doc } from "firebase/firestore";
+import { serverTimestamp, doc } from "firebase/firestore";
 
 
 import { Button } from "@/components/ui/button"
@@ -25,6 +25,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useAuth, useUser, initiateEmailSignUp, useFirestore, setDocumentNonBlocking } from "@/firebase"
 
 const formSchema = z.object({
+  name: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 })
@@ -39,18 +40,25 @@ export function SignUpForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
       email: "",
       password: "",
     },
   });
 
   useEffect(() => {
-    if (user) {
+    if (user && form.formState.isSubmitSuccessful) {
       const userDocRef = doc(firestore, "users", user.uid);
-      setDocumentNonBlocking(userDocRef, { email: user.email }, { merge: true });
+      const values = form.getValues();
+      setDocumentNonBlocking(userDocRef, { 
+        name: values.name,
+        email: user.email,
+        role: 'user', // Default role
+        createdAt: serverTimestamp(),
+      }, { merge: true });
       router.push('/dashboard');
     }
-  }, [user, router, firestore]);
+  }, [user, router, firestore, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     initiateEmailSignUp(auth, values.email, values.password);
@@ -67,12 +75,25 @@ export function SignUpForm() {
           <HeartPulse className="h-12 w-12 text-primary" />
         </div>
         <CardTitle className="text-3xl font-bold tracking-tight">Create an Account</CardTitle>
-        <CardDescription>Enter your email and password to get started.</CardDescription>
+        <CardDescription>Enter your details to get started.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
+               <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="John Doe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="email"

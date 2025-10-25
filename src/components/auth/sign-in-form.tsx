@@ -52,10 +52,6 @@ export function SignInForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     initiateEmailSignIn(auth, values.email, values.password);
-    toast({
-      title: "Signing In...",
-      description: "You are being signed in.",
-    });
   }
 
   return (
@@ -117,7 +113,7 @@ export function SignInForm() {
                   </FormItem>
                 )}
               />
-              <Link href="#" className="text-sm font-medium text-primary hover:underline">
+              <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
                 Forgot password?
               </Link>
             </div>
