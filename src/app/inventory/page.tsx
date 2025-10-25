@@ -76,7 +76,7 @@ function DashboardHeader() {
       </Button>
       <div className="flex items-center gap-2">
         <Avatar>
-          <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026024d" />
+          <AvatarImage src={user?.photoURL ?? "https://i.pravatar.cc/150?u=a042581f4e29026024d"} />
           <AvatarFallback>{user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="text-sm">
@@ -93,9 +93,11 @@ function DashboardHeader() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
