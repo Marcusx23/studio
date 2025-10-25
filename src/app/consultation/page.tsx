@@ -74,21 +74,15 @@ function DashboardHeader() {
           <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
         </span>
       </Button>
-      <div className="flex items-center gap-2">
-        <Avatar>
-          <AvatarImage src={user?.photoURL ?? "https://i.pravatar.cc/150?u=a042581f4e29026024d"} />
-          <AvatarFallback>{user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
-        </Avatar>
-        <div className="text-sm">
-          <div>{user?.displayName ?? 'Admin User'}</div>
-          <div className="text-xs text-muted-foreground">{userProfile?.role ?? user?.email}</div>
-        </div>
-      </div>
-       <DropdownMenu>
+      <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon">
+          <div className="flex items-center gap-2 cursor-pointer">
+            <Avatar>
+              <AvatarImage src={user?.photoURL ?? "https://i.pravatar.cc/150?u=a042581f4e29026024d"} />
+              <AvatarFallback>{user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
+            </Avatar>
             <MoreVertical className="h-5 w-5" />
-          </Button>
+          </div>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
