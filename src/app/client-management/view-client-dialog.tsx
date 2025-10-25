@@ -14,9 +14,9 @@ import { Separator } from '@/components/ui/separator';
 
 function InfoField({ label, value }) {
   return (
-    <div className="grid grid-cols-3 gap-2 text-sm items-center">
-      <Label className="text-muted-foreground text-right">{label}</Label>
-      <div className="col-span-2 font-medium">{value || 'N/A'}</div>
+    <div className="grid grid-cols-3 gap-4 items-start">
+      <Label className="text-muted-foreground text-right pt-0.5">{label}</Label>
+      <div className="col-span-2 font-medium break-words">{value || 'N/A'}</div>
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
           
           <div className="space-y-4">
             <h4 className="text-md font-semibold text-primary border-b pb-2">Personal Information</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
               <InfoField label="First Name" value={client.firstName} />
               <InfoField label="Middle Name" value={client.middleName} />
               <InfoField label="Last Name" value={client.lastName} />
@@ -61,7 +61,7 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
           {isStudent && client.parents && (
             <div className="space-y-4">
               <h4 className="text-md font-semibold text-primary border-b pb-2">Parent/Guardian Information</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                 <InfoField label="Father's Name" value={client.parents.fatherName} />
                 <InfoField label="Father's Contact" value={client.parents.fatherContact} />
                 <InfoField label="Mother's Name" value={client.parents.motherName} />
@@ -75,16 +75,16 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
           {!isStudent && client.emergencyContacts && (
             <div className="space-y-4">
               <h4 className="text-md font-semibold text-primary border-b pb-2">Emergency Contacts</h4>
-              <div className="space-y-4">
+              <div className="space-y-4 text-sm">
                 <div>
-                    <p className="font-medium text-sm mb-2">Contact Person 1</p>
+                    <p className="font-medium mb-2">Contact Person 1</p>
                     <div className="space-y-3 pl-4 border-l">
                         <InfoField label="Name" value={client.emergencyContacts.contact1?.name} />
                         <InfoField label="Number" value={client.emergencyContacts.contact1?.number} />
                     </div>
                 </div>
                 <div>
-                    <p className="font-medium text-sm mb-2">Contact Person 2</p>
+                    <p className="font-medium mb-2">Contact Person 2</p>
                     <div className="space-y-3 pl-4 border-l">
                         <InfoField label="Name" value={client.emergencyContacts.contact2?.name} />
                         <InfoField label="Number" value={client.emergencyContacts.contact2?.number} />
@@ -97,7 +97,7 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
           {isStudent && client.academics && (
             <div className="space-y-4">
               <h4 className="text-md font-semibold text-primary border-b pb-2">Academic Information</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                 <InfoField label="School Level" value={client.academics.schoolLevel} />
                 <InfoField label="Grade/Year Level" value={client.academics.gradeLevel} />
                 {client.academics.schoolLevel === 'Senior High' && (
