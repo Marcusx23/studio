@@ -133,7 +133,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                             <Card key={hist.id}>
                                 <CardHeader>
                                     <div className="flex justify-between items-center">
-                                        <CardTitle className="text-base">{hist.diagnosis}</CardTitle>
+                                        <CardTitle className="text-lg">{hist.diagnosis}</CardTitle>
                                         <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
                                     </div>
                                 </CardHeader>
