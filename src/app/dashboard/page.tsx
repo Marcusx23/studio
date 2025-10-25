@@ -170,9 +170,11 @@ export default function DashboardPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Reports">
-                <BarChart />
-                <span>Reports</span>
+              <SidebarMenuButton asChild tooltip="Reports">
+                <Link href="/reports">
+                    <BarChart />
+                    <span>Reports</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

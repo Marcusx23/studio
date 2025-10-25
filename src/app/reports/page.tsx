@@ -1,0 +1,227 @@
+'use client';
+
+import {
+  Bell,
+  Home,
+  Users,
+  Stethoscope,
+  Pill,
+  BarChart,
+  LineChart,
+  User,
+  BellDot,
+  Settings,
+  LogOut,
+  Laptop,
+  HeartPulse,
+  FileText,
+} from 'lucide-react';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarTrigger,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  useSidebar,
+  SidebarInset,
+} from '@/components/ui/sidebar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { useAuth, useUser as useAuthUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+
+function DashboardHeader() {
+  const { toggleSidebar } = useSidebar();
+  const { user } = useAuthUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = () => {
+    auth.signOut();
+    router.push('/login');
+  };
+
+  return (
+    <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+      <SidebarTrigger className="md:hidden" />
+      <div className="w-full flex-1">
+        {/* Can add a search bar here if needed */}
+      </div>
+      <Button variant="ghost" size="icon">
+        <Laptop className="h-5 w-5" />
+      </Button>
+      <Button variant="ghost" size="icon" className="relative">
+        <Bell className="h-5 w-5" />
+        <span className="absolute top-1 right-1 flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+        </span>
+      </Button>
+      <div className="flex items-center gap-2">
+        <Avatar>
+          <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026024d" />
+          <AvatarFallback>{user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
+        </Avatar>
+        <div className="text-sm">
+          <div>{user?.displayName ?? 'Admin User'}</div>
+          <div className="text-xs text-muted-foreground">{user?.email}</div>
+        </div>
+      </div>
+       <Button variant="ghost" size="icon" onClick={handleSignOut}>
+        <LogOut className="h-5 w-5" />
+      </Button>
+    </header>
+  );
+}
+
+const ReportCard = ({ title, description }) => (
+    <Card>
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                {title}
+            </CardTitle>
+            <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardFooter>
+            <Button>Generate Report</Button>
+        </CardFooter>
+    </Card>
+)
+
+export default function ReportsPage() {
+  const { user, isUserLoading } = useAuthUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+            Loading...
+        </div>
+    );
+  }
+
+  return (
+    <SidebarProvider>
+      <Sidebar side="left" variant="sidebar" collapsible="icon">
+        <SidebarHeader className="h-14 lg:h-[60px] justify-center items-center flex">
+          <Link href="/dashboard">
+            <HeartPulse className="w-8 h-8 text-primary" />
+          </Link>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+               <SidebarMenuButton asChild tooltip="Dashboard">
+                <Link href="/dashboard">
+                  <Home />
+                  <span>Dashboard</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+               <SidebarMenuButton asChild tooltip="Client Management">
+                 <Link href="/client-management">
+                    <Users />
+                    <span>Client Management</span>
+                 </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Consultation">
+                <Link href="/consultation">
+                    <Stethoscope />
+                    <span>Consultation</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Medicine Inventory">
+                <Link href="/inventory">
+                    <Pill />
+                    <span>Medicine Inventory</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Reports" isActive>
+                <Link href="/reports">
+                    <BarChart />
+                    <span>Reports</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Analytics">
+                <LineChart />
+                <span>Analytics</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+           <SidebarMenu>
+             <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Account Management">
+                <User />
+                <span>Account Management</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Notifications">
+                <BellDot />
+                <span>Notifications</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Settings">
+                <Settings />
+                <span>Settings</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <DashboardHeader />
+        <main className="flex-1 p-4 sm:p-6 bg-muted/40">
+           <div className="mb-6">
+                <h1 className="text-2xl font-semibold">Reports</h1>
+                <p className="text-muted-foreground">Generate and export detailed reports from clinic and health data for monitoring and decision-making.</p>
+           </div>
+           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+                <ReportCard 
+                    title="Daily/Weekly Clinic Activity Log"
+                    description="Displays detailed records of every clinic visit, including patient information, symptoms, diagnosis, treatment, and consultation date."
+                />
+                 <ReportCard 
+                    title="Academic Group Health Report"
+                    description="Compares health trends between different academic groups (e.g., STEM vs HUMSS students)."
+                />
+                 <ReportCard 
+                    title="Consultation Trends Report"
+                    description="Analyzes consultation frequency across various time periods to identify patterns or seasonal health trends."
+                />
+                 <ReportCard 
+                    title="Medicine Dispensation & Usage Report"
+                    description="Tracks which medicines are dispensed most often to help in monitoring stock usage and planning inventory."
+                />
+           </div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
