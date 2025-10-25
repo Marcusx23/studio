@@ -29,6 +29,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -343,7 +344,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                 paginatedData.map((consultation) => (
                 <TableRow key={consultation.id}>
                     <TableCell className="font-medium">{consultation.clientName}</TableCell>
-                    <TableCell>{consultationCounts[consultation.clientId] || 0}</TableCell>
+                    <TableCell>{consultation.consultationCounts[consultation.clientId] || 0}</TableCell>
                     <TableCell>
                     {consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleDateString() : 'N/A'}
                     </TableCell>
@@ -412,5 +413,7 @@ export default function ConsultationTable({ onNewConsultation }) {
     </>
   );
 }
+
+    
 
     
