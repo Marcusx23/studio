@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { User, Stethoscope, Pill, Hospital, History } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 function InfoField({ label, value }) {
   return (
@@ -131,21 +131,25 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                      <div className="space-y-4 py-4 pr-4">
                         {clientConsultationHistory.map(hist => (
                             <Card key={hist.id}>
-                                <CardContent className="pt-6">
-                                    <div className="space-y-3 text-sm">
-                                        <div className="flex justify-between items-center">
-                                            <p className="font-semibold text-base">{hist.diagnosis}</p>
-                                            <p className="text-xs text-muted-foreground">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
+                                <CardContent className="pt-6 text-sm">
+                                    <div className="flex justify-between items-start mb-3">
+                                        <h3 className="font-semibold text-base">{hist.diagnosis}</h3>
+                                        <p className="text-xs text-muted-foreground whitespace-nowrap">{new Date(hist.dateTime.seconds * 1000).toLocaleString()}</p>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex items-start gap-2">
+                                            <p className="text-muted-foreground font-medium w-20 shrink-0">Symptoms:</p>
+                                            <div className="flex flex-wrap gap-1">
+                                                {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
+                                            </div>
                                         </div>
-                                         <div className="flex flex-wrap gap-1">
-                                             <span className="text-muted-foreground">Symptoms:</span>
-                                             {hist.symptoms?.length > 0 ? hist.symptoms.map(s => <Badge key={s} variant="outline" className="font-normal">{s}</Badge>) : 'None recorded'}
-                                         </div>
-                                         <div>
-                                            <span className="text-muted-foreground">Medicine:</span> {hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}
-                                         </div>
-                                         <div>
-                                            <span className="text-muted-foreground">Remarks:</span> {hist.remarks || 'None'}
+                                        <div className="flex items-start gap-2">
+                                             <p className="text-muted-foreground font-medium w-20 shrink-0">Medicine:</p>
+                                             <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
+                                        </div>
+                                         <div className="flex items-start gap-2">
+                                              <p className="text-muted-foreground font-medium w-20 shrink-0">Remarks:</p>
+                                              <p>{hist.remarks || 'None'}</p>
                                          </div>
                                     </div>
                                 </CardContent>
