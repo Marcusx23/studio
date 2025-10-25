@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Calendar, CalendarDays, CalendarCheck2 } from 'lucide-react';
+import { Activity, CalendarDays, Calendar } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { startOfDay, startOfWeek, startOfMonth } from 'date-fns';
@@ -71,7 +71,7 @@ export function ConsultationStatCards() {
             title="Total Consultations Today" 
             value={stats.todayCount} 
             isLoading={isLoading} 
-            icon={CalendarCheck2}
+            icon={Activity}
             colorClass="border-primary"
         />
         <StatCard 
