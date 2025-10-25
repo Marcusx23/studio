@@ -144,10 +144,14 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
             if (schoolLevel === 'Senior High') {
                 academics.strand = strand || null;
+            } else {
+                academics.strand = null;
             }
     
             if (schoolLevel === 'College') {
                 academics.course = course || null;
+            } else {
+                academics.course = null;
             }
 
 
