@@ -32,10 +32,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAuth, useUser as useAuthUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ConsultationTable from './consultation-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { NewConsultationDialog } from './new-consultation-dialog';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -82,21 +83,11 @@ function DashboardHeader() {
 }
 
 
-const StatCard = ({ title, value }) => (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-         <Stethoscope className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-      </CardContent>
-    </Card>
-);
-
 export default function ConsultationPage() {
   const { user, isUserLoading } = useAuthUser();
   const router = useRouter();
+  const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -113,6 +104,7 @@ export default function ConsultationPage() {
   }
 
   return (
+    <>
     <SidebarProvider>
       <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader className="h-14 lg:h-[60px] justify-center items-center flex">
@@ -204,9 +196,11 @@ export default function ConsultationPage() {
                 <h1 className="text-2xl font-semibold">Consultation</h1>
                 <p className="text-muted-foreground">Record and view client health consultations and see analytics.</p>
            </div>
-           <ConsultationTable />
+           <ConsultationTable onNewConsultation={() => setNewConsultationOpen(true)} />
         </main>
       </SidebarInset>
     </SidebarProvider>
+    <NewConsultationDialog open={isNewConsultationOpen} onOpenChange={setNewConsultationOpen} />
+    </>
   );
 }
