@@ -35,8 +35,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ConsultationTable from './consultation-table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { NewConsultationDialog } from './new-consultation-dialog';
+import { ConsultationStatCards } from './consultation-stat-cards';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -196,7 +196,10 @@ export default function ConsultationPage() {
                 <h1 className="text-2xl font-semibold">Consultation</h1>
                 <p className="text-muted-foreground">Record and view client health consultations and see analytics.</p>
            </div>
-           <ConsultationTable onNewConsultation={() => setNewConsultationOpen(true)} />
+           <ConsultationStatCards />
+           <div className="mt-6">
+            <ConsultationTable onNewConsultation={() => setNewConsultationOpen(true)} />
+           </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
