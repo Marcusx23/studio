@@ -90,7 +90,7 @@ export function UserTable() {
             <Button size="sm" className="h-8 gap-1" onClick={() => setAddUserOpen(true)}>
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add User
+                Add Account
               </span>
             </Button>
           </div>
