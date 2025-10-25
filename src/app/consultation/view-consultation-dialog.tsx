@@ -54,7 +54,12 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
       printWindow.document.write(`
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; color: #333; }
-          .report-container { max-width: 700px; margin: 2rem auto; padding: 2rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; }
+          .report-container { width: 80%; margin: 2rem auto; padding: 2rem; border-radius: 0.5rem; }
+          @media print {
+            .report-container {
+              border: 1px solid #e2e8f0;
+            }
+          }
           .header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem; }
           .header h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
           .header p { font-size: 0.875rem; color: #64748b; margin: 0; }
