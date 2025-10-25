@@ -36,9 +36,11 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ConsultationTable({ onNewConsultation }) {
     const firestore = useFirestore();
+    const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(10);
     const [isViewOpen, setViewOpen] = useState(false);
@@ -90,6 +92,56 @@ export default function ConsultationTable({ onNewConsultation }) {
         setViewOpen(true);
     };
 
+    const handleExportClick = () => {
+      if (!consultationData || consultationData.length === 0) {
+        toast({
+          variant: "destructive",
+          title: "Export Failed",
+          description: "No consultation data to export.",
+        });
+        return;
+      }
+  
+      const headers = [
+        "Client Name", "Consultation Date", "Diagnosis", 
+        "Symptoms", "Medicine Given", "Quantity", "Referred to Hospital",
+        "Remarks", "Created By"
+      ];
+      
+      const csvRows = [headers.join(',')];
+  
+      consultationData.forEach(consultation => {
+        const row = [
+          `"${consultation.clientName || ''}"`,
+          `"${consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleString() : ''}"`,
+          `"${consultation.diagnosis || ''}"`,
+          `"${(consultation.symptoms || []).join('; ')}"`,
+          `"${consultation.medicineGiven?.name || 'N/A'}"`,
+          `"${consultation.medicineGiven?.quantity || 'N/A'}"`,
+          `"${consultation.referredToHospital ? 'Yes' : 'No'}"`,
+          `"${(consultation.remarks || '').replace(/"/g, '""')}"`,
+          `"${consultation.createdBy || ''}"`
+        ];
+        csvRows.push(row.join(','));
+      });
+  
+      const csvString = csvRows.join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'consultations.csv');
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+  
+      toast({
+        title: "Export Successful",
+        description: `${consultationData.length} records have been exported.`,
+      });
+    };
+
   return (
     <>
     <Card>
@@ -108,7 +160,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                         New Consultation
                     </span>
                 </Button>
-                <Button size="sm" variant="outline" className="h-8 gap-1">
+                <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportClick}>
                     <FileDown className="h-3.5 w-3.5" />
                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                         Export to CSV
