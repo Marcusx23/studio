@@ -43,7 +43,12 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
   const handlePrint = (hist) => {
     const consultationToPrint = hist || consultation;
     
-    const printWindow = window.open('', '_blank', 'height=800,width=800');
+    const width = 800;
+    const height = 800;
+    const left = (window.screen.width / 2) - (width / 2);
+    const top = (window.screen.height / 2) - (height / 2);
+
+    const printWindow = window.open('', '_blank', `height=${height},width=${width},left=${left},top=${top}`);
     if (printWindow) {
       printWindow.document.write('<html><head><title>Print Consultation</title>');
       printWindow.document.write(`
@@ -247,7 +252,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                                         <div>
                                              <p className="text-muted-foreground font-medium">Medicine</p>
                                              <p>{hist.medicineGiven ? `${hist.medicineGiven.name} (Qty: ${hist.medicineGiven.quantity})` : 'None'}</p>
-                                        </div>
+                                         </div>
                                          <div>
                                               <p className="text-muted-foreground font-medium">Remarks</p>
                                               <p>{hist.remarks || 'None'}</p>
@@ -278,5 +283,3 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
     </Dialog>
   );
 }
-
-    
