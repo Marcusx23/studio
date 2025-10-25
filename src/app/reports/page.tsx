@@ -165,9 +165,11 @@ export default function ReportsPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Analytics">
-                <LineChart />
-                <span>Analytics</span>
+              <SidebarMenuButton asChild tooltip="Analytics">
+                <Link href="/analytics">
+                    <LineChart />
+                    <span>Analytics</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -216,7 +218,7 @@ export default function ReportsPage() {
                     description="Analyzes consultation frequency across various time periods to identify patterns or seasonal health trends."
                 />
                  <ReportCard 
-                    title="Medicine Dispensation & Usage Report"
+                    title="Medicine Dispensation &amp; Usage Report"
                     description="Tracks which medicines are dispensed most often to help in monitoring stock usage and planning inventory."
                 />
            </div>

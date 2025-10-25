@@ -151,9 +151,11 @@ export default function InventoryPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Analytics">
-                <LineChart />
-                <span>Analytics</span>
+              <SidebarMenuButton asChild tooltip="Analytics">
+                <Link href="/analytics">
+                    <LineChart />
+                    <span>Analytics</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
