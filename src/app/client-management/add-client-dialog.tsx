@@ -324,7 +324,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 <Label htmlFor="lastName">Last Name</Label>
                 <Input id="lastName" placeholder="Cruz" required value={formData.lastName || ''} onChange={handleInputChange}/>
             </div>
-            <div className="space-y-2">
+             <div className="space-y-2">
                 <Label htmlFor="studentNo">LRN/Student No.</Label>
                 <Input id="studentNo" placeholder="2021-0001" required value={formData.studentNo || ''} onChange={handleInputChange}/>
             </div>
