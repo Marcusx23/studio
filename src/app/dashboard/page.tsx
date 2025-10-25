@@ -38,7 +38,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 function DashboardHeader() {
-  const { isMobile, toggleSidebar } = useSidebar();
+  const { toggleSidebar } = useSidebar();
   const { user } = useAuthUser();
   const auth = useAuth();
   const router = useRouter();
@@ -131,20 +131,26 @@ export default function DashboardPage() {
     <SidebarProvider>
       <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader className="h-14 lg:h-[60px] justify-center items-center flex">
-          <HeartPulse className="w-8 h-8 text-primary" />
+          <Link href="/dashboard">
+            <HeartPulse className="w-8 h-8 text-primary" />
+          </Link>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive tooltip="Dashboard">
-                <Home />
-                <span>Dashboard</span>
+              <SidebarMenuButton asChild tooltip="Dashboard">
+                <Link href="/dashboard">
+                  <Home />
+                  <span>Dashboard</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Client Management">
-                <Users />
-                <span>Client Management</span>
+              <SidebarMenuButton asChild tooltip="Client Management">
+                 <Link href="/client-management">
+                    <Users />
+                    <span>Client Management</span>
+                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
