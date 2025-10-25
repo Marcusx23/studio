@@ -17,11 +17,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, GraduationCap, UserSquare } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { Card } from '@/components/ui/card';
 
 type ClientType = 'student' | 'other' | null;
 type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
@@ -233,16 +234,26 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             <DialogHeader>
                 <DialogTitle>Add New Client</DialogTitle>
                 <DialogDescription>
-                    Select the type of client you want to add.
+                    Who are you adding to the system? Select a client type to get started.
                 </DialogDescription>
             </DialogHeader>
-            <div className="grid grid-cols-2 gap-4 py-4">
-                <Button variant="outline" onClick={() => setClientType('student')}>
-                    Student
-                </Button>
-                <Button variant="outline" onClick={() => setClientType('other')}>
-                    Others
-                </Button>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                <Card 
+                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors"
+                    onClick={() => setClientType('student')}
+                >
+                    <GraduationCap className="h-10 w-10 mb-2 text-primary" />
+                    <h3 className="font-semibold">Student</h3>
+                    <p className="text-sm text-muted-foreground">Add a student client record.</p>
+                </Card>
+                <Card 
+                    className="p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors"
+                    onClick={() => setClientType('other')}
+                >
+                    <UserSquare className="h-10 w-10 mb-2 text-primary" />
+                    <h3 className="font-semibold">Other</h3>
+                    <p className="text-sm text-muted-foreground">Add a teacher, staff, or visitor.</p>
+                </Card>
             </div>
             <DialogFooter>
                 <DialogClose asChild>
