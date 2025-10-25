@@ -10,6 +10,12 @@ const historicalData = [
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))'];
 
+const legendFormatter = (value, entry) => {
+  const { payload } = entry;
+  return `${value} (${payload.value}%)`;
+};
+
+
 export function HistoricalTrendsChart() {
   return (
     <Card>
@@ -39,7 +45,11 @@ export function HistoricalTrendsChart() {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-               <Legend wrapperStyle={{overflow: 'visible'}} iconSize={10} />
+               <Legend 
+                  wrapperStyle={{overflow: 'visible'}} 
+                  iconSize={10} 
+                  formatter={legendFormatter}
+                />
             </PieChart>
           </ResponsiveContainer>
         </div>
