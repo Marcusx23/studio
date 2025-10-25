@@ -50,6 +50,17 @@ export default function ConsultationTable({ onNewConsultation }) {
     }, [firestore]);
 
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
+    
+    const consultationCounts = useMemo(() => {
+        if (!consultationData) return {};
+        const counts: { [key: string]: number } = {};
+        consultationData.forEach(consultation => {
+            if (consultation.clientId) {
+                counts[consultation.clientId] = (counts[consultation.clientId] || 0) + 1;
+            }
+        });
+        return counts;
+    }, [consultationData]);
 
     const paginatedData = useMemo(() => {
         if (!consultationData) return [];
@@ -111,6 +122,7 @@ export default function ConsultationTable({ onNewConsultation }) {
           <TableHeader>
             <TableRow>
               <TableHead>Client Name</TableHead>
+              <TableHead>No. of Consultations</TableHead>
               <TableHead>Consultation Date</TableHead>
               <TableHead>Diagnosis</TableHead>
               <TableHead>Medicine Given</TableHead>
@@ -124,7 +136,7 @@ export default function ConsultationTable({ onNewConsultation }) {
             {isLoading ? (
                  Array.from({ length: itemsPerPage }).map((_, index) => (
                     <TableRow key={index}>
-                        <TableCell colSpan={6}>
+                        <TableCell colSpan={7}>
                             <Skeleton className="h-8" />
                         </TableCell>
                     </TableRow>
@@ -133,6 +145,7 @@ export default function ConsultationTable({ onNewConsultation }) {
                 paginatedData.map((consultation) => (
                 <TableRow key={consultation.id}>
                     <TableCell className="font-medium">{consultation.clientName}</TableCell>
+                    <TableCell>{consultationCounts[consultation.clientId] || 0}</TableCell>
                     <TableCell>
                     {consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleDateString() : 'N/A'}
                     </TableCell>
