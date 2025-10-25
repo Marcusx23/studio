@@ -143,14 +143,10 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
             if (schoolLevel === 'Senior High') {
                 academics.strand = strand || null;
-            } else {
-                 academics.strand = null;
             }
     
             if (schoolLevel === 'College') {
                 academics.course = course || null;
-            } else {
-                academics.course = null;
             }
 
 
@@ -182,13 +178,15 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             }
 
         } else if (clientType === 'other') {
-            const { firstName, middleName, lastName, birthday, age, contactNumber, subCategory, contactPerson1Name, contactPerson1Number, contactPerson2Name, contactPerson2Number } = formData;
+            const { firstName, middleName, lastName, birthday, age, height, weight, contactNumber, subCategory, contactPerson1Name, contactPerson1Number, contactPerson2Name, contactPerson2Number } = formData;
              clientData = {
                 firstName: firstName || null,
                 middleName: middleName || null,
                 lastName: lastName || null,
                 birthday: birthday || null,
                 age: age ? Number(age) : null,
+                height: height ? Number(height) : null,
+                weight: weight ? Number(weight) : null,
                 contactNumber: contactNumber || null,
                 subCategory: subCategory || null,
                 emergencyContacts: {
@@ -492,6 +490,14 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="height" className="text-right">Height (cm)</Label>
+                <Input id="height" type="number" placeholder="165" className="col-span-3" value={formData.height || ''} onChange={handleInputChange}/>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="weight" className="text-right">Weight (kg)</Label>
+                <Input id="weight" type="number" placeholder="58" className="col-span-3" value={formData.weight || ''} onChange={handleInputChange}/>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
                 <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
             </div>
@@ -544,3 +550,5 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     </Dialog>
   );
 }
+
+    
