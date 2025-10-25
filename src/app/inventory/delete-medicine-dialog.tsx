@@ -18,7 +18,7 @@ export function DeleteMedicineDialog({ open, onOpenChange, onConfirm, medicineNa
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
             This action cannot be undone. This will permanently delete the record for{' '}
-            <span className="font-semibold">{medicineName}</span> and remove it from the inventory.
+            <span className="font-semibold text-lg">{medicineName}</span> and remove it from the inventory.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
