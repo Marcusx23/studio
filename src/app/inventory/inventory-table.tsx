@@ -39,8 +39,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function InventoryTable() {
   const [isAddMedicineOpen, setAddMedicineOpen] = useState(false);
+  const [isEditMedicineOpen, setEditMedicineOpen] = useState(false);
   const [isAddStockOpen, setAddStockOpen] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState(null);
+  const [editingMedicine, setEditingMedicine] = useState(null);
 
   const firestore = useFirestore();
   const inventoryQuery = useMemoFirebase(
@@ -54,6 +56,11 @@ export function InventoryTable() {
     setSelectedMedicine(medicine);
     setAddStockOpen(true);
   }
+  
+  const handleEditMedicine = (medicine) => {
+    setEditingMedicine(medicine);
+    setEditMedicineOpen(true);
+  };
 
   return (
     <>
@@ -141,6 +148,7 @@ export function InventoryTable() {
                           <Button
                             variant="ghost"
                             className="w-full justify-start text-sm px-2"
+                            onClick={() => handleEditMedicine(item)}
                           >
                             <Pencil className="mr-2 h-4 w-4" />
                             Edit
@@ -172,7 +180,8 @@ export function InventoryTable() {
             </div>
         </CardFooter>
       </Card>
-      <AddMedicineDialog open={isAddMedicineOpen} onOpenChange={setAddMedicineOpen} />
+      <AddMedicineDialog open={isAddMedicineOpen} onOpenChange={setAddMedicineOpen} medicine={null} />
+      {editingMedicine && <AddMedicineDialog open={isEditMedicineOpen} onOpenChange={setEditMedicineOpen} medicine={editingMedicine} />}
       <AddStockDialog open={isAddStockOpen} onOpenChange={setAddStockOpen} medicine={selectedMedicine} />
     </>
   );

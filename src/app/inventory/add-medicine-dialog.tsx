@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -19,12 +19,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 
-export function AddMedicineDialog({ open, onOpenChange }) {
+export function AddMedicineDialog({ open, onOpenChange, medicine }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [medicineName, setMedicineName] = useState('');
@@ -32,6 +32,20 @@ export function AddMedicineDialog({ open, onOpenChange }) {
     const [type, setType] = useState('');
     const [batchNo, setBatchNo] = useState('');
     const [expiryDate, setExpiryDate] = useState('');
+    
+    const isEditMode = !!medicine;
+
+    useEffect(() => {
+      if (isEditMode && medicine) {
+        setMedicineName(medicine.medicineName || '');
+        setStock(medicine.stock?.toString() || '');
+        setType(medicine.type || '');
+        setBatchNo(medicine.batchNo || '');
+        setExpiryDate(medicine.expiryDate || '');
+      } else {
+        resetForm();
+      }
+    }, [medicine, isEditMode, open]);
 
     const resetForm = () => {
         setMedicineName('');
@@ -51,37 +65,51 @@ export function AddMedicineDialog({ open, onOpenChange }) {
             return;
         }
 
-        const inventoryCollection = collection(firestore, 'inventory');
-        addDocumentNonBlocking(inventoryCollection, {
+        const medicineData = {
             medicineName,
             stock: parseInt(stock, 10),
             type,
             batchNo,
             expiryDate,
-            createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-        });
+        };
 
-        toast({
-            title: 'Medicine Added',
-            description: `${medicineName} has been added to the inventory.`,
-        });
+        if (isEditMode && medicine.id) {
+            const medicineDocRef = doc(firestore, 'inventory', medicine.id);
+            setDocumentNonBlocking(medicineDocRef, medicineData, { merge: true });
+            toast({
+                title: 'Medicine Updated',
+                description: `${medicineName} has been updated.`,
+            });
+        } else {
+             const inventoryCollection = collection(firestore, 'inventory');
+             addDocumentNonBlocking(inventoryCollection, {
+                ...medicineData,
+                createdAt: serverTimestamp(),
+            });
+            toast({
+                title: 'Medicine Added',
+                description: `${medicineName} has been added to the inventory.`,
+            });
+        }
 
-        resetForm();
+        if (!isEditMode) {
+            resetForm();
+        }
         onOpenChange(false);
     };
 
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => {
-        if (!isOpen) resetForm();
+        if (!isOpen && !isEditMode) resetForm();
         onOpenChange(isOpen);
     }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add New Medicine</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Medicine' : 'Add New Medicine'}</DialogTitle>
           <DialogDescription>
-            Fill in the details below to add a new medicine to the inventory.
+            {isEditMode ? `Editing details for ${medicine.medicineName}.` : 'Fill in the details below to add a new medicine to the inventory.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -132,7 +160,7 @@ export function AddMedicineDialog({ open, onOpenChange }) {
               Cancel
             </Button>
           </DialogClose>
-          <Button type="button" onClick={handleSave}>Save Medicine</Button>
+          <Button type="button" onClick={handleSave}>{isEditMode ? 'Save Changes' : 'Save Medicine'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
