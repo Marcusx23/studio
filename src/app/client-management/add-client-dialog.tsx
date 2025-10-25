@@ -64,9 +64,13 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 ...client.parents,
                 ...client.academics,
                 ...client.emergencyContacts,
+                contactPerson1Name: client.emergencyContacts?.contact1?.name,
+                contactPerson1Number: client.emergencyContacts?.contact1?.number,
+                contactPerson2Name: client.emergencyContacts?.contact2?.name,
+                contactPerson2Number: client.emergencyContacts?.contact2?.number,
             });
-            setClientType(client.category);
-            setStep(1);
+             setClientType(client.category);
+             setStep(1);
         } else {
              setFormData({});
              setClientType(null);
@@ -135,9 +139,20 @@ export function AddClientDialog({ open, onOpenChange, client }) {
                 schoolLevel: schoolLevel || null,
                 gradeLevel: gradeLevel || null,
                 section: section || null,
-                course: course || null,
-                strand: strand || null,
             };
+
+            if (schoolLevel === 'Senior High') {
+                academics.strand = strand || null;
+            } else {
+                 academics.strand = null;
+            }
+    
+            if (schoolLevel === 'College') {
+                academics.course = course || null;
+            } else {
+                academics.course = null;
+            }
+
 
              clientData = {
                 firstName: firstName || null,
@@ -414,85 +429,108 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     );
 
 
-     const renderOtherForm = () => (
-        <>
-            <DialogHeader>
-                 <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={() => resetForm()}>
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <DialogTitle className="text-center">{isEditMode ? 'Edit Client' : 'Add New Client (Other)'}</DialogTitle>
-                <DialogDescription className="text-center">
-                    Fill in the details for faculty, staff, or other clients.
-                </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-                <h4 className="font-semibold">Personal Information</h4>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="firstName" className="text-right">First Name</Label>
-                    <Input id="firstName" placeholder="John" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
+    const renderOtherForm = () => {
+        const progressValue = (step / 2) * 100;
+        return (
+            <>
+                <DialogHeader>
+                    <Button variant="ghost" size="icon" className="absolute left-4 top-4 h-6 w-6" onClick={handleBack}>
+                        <ArrowLeft className="h-4 w-4" />
+                    </Button>
+                    <DialogTitle className="text-center">{isEditMode ? 'Edit Client' : 'Add New Client (Other)'}</DialogTitle>
+                    <DialogDescription className="text-center">
+                        {step === 1 && "Fill in the client's personal information."}
+                        {step === 2 && "Fill in the emergency contact information (optional)."}
+                    </DialogDescription>
+                    <Progress value={progressValue} className="w-full mt-2" />
+                </DialogHeader>
+                <div className="py-4">
+                    {step === 1 && renderOtherStep1()}
+                    {step === 2 && renderOtherStep2()}
                 </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="middleName" className="text-right">Middle Name</Label>
-                    <Input id="middleName" placeholder="Smith" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="lastName" className="text-right">Last Name</Label>
-                    <Input id="lastName" placeholder="Doe" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="birthday" className="text-right">Birthday</Label>
-                    <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="age" className="text-right">Age</Label>
-                    <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
-                    <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="subCategory" className="text-right">Sub-Category</Label>
-                    <Select onValueChange={(value) => handleSelectChange('subCategory', value)} value={formData.subCategory}>
-                        <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder="Select sub-category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {otherSubCategories.map(cat => (
-                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <h4 className="font-semibold mt-4">Contact Person (Optional)</h4>
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="contactPerson1Name" className="text-right">1. Full Name</Label>
-                    <Input id="contactPerson1Name" placeholder="e.g., Jane Doe" className="col-span-3" value={formData.contactPerson1Name || ''} onChange={handleInputChange} />
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="contactPerson1Number" className="text-right">Contact No.</Label>
-                    <Input id="contactPerson1Number" placeholder="09127654321" className="col-span-3" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="contactPerson2Name" className="text-right">2. Full Name</Label>
-                    <Input id="contactPerson2Name" placeholder="e.g., John Smith" className="col-span-3" value={formData.contactPerson2Name || ''} onChange={handleInputChange} />
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="contactPerson2Number" className="text-right">Contact No.</Label>
-                    <Input id="contactPerson2Number" placeholder="09121234567" className="col-span-3" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
-                </div>
+                <DialogFooter>
+                    {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
+                    {step < 2 && <Button type="button" onClick={() => setStep(step + 1)}>Next</Button>}
+                    {step === 2 && (
+                         <>
+                            {isEditMode ? (
+                               <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
+                            ) : (
+                               <>
+                                    <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
+                                    <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                               </>
+                            )}
+                        </>
+                    )}
+                </DialogFooter>
+            </>
+        );
+    };
+
+    const renderOtherStep1 = () => (
+         <div className="grid gap-4">
+            <h4 className="font-semibold">Personal Information</h4>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="firstName" className="text-right">First Name</Label>
+                <Input id="firstName" placeholder="John" className="col-span-3" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
-            <DialogFooter>
-                 {isEditMode ? (
-                    <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
-                ) : (
-                    <>
-                        <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
-                        <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
-                    </>
-                )}
-            </DialogFooter>
-        </>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="middleName" className="text-right">Middle Name</Label>
+                <Input id="middleName" placeholder="Smith" className="col-span-3" value={formData.middleName || ''} onChange={handleInputChange} />
+            </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="lastName" className="text-right">Last Name</Label>
+                <Input id="lastName" placeholder="Doe" className="col-span-3" required value={formData.lastName || ''} onChange={handleInputChange}/>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="birthday" className="text-right">Birthday</Label>
+                <Input id="birthday" type="date" className="col-span-3" required value={formData.birthday || ''} onChange={handleInputChange}/>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="age" className="text-right">Age</Label>
+                <Input id="age" value={formData.age || ''} className="col-span-3 bg-muted" readOnly />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="contactNumber" className="text-right">Contact No.</Label>
+                <Input id="contactNumber" placeholder="09123456789" className="col-span-3" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+            </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="subCategory" className="text-right">Sub-Category</Label>
+                <Select onValueChange={(value) => handleSelectChange('subCategory', value)} value={formData.subCategory}>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select sub-category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {otherSubCategories.map(cat => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    )
+
+    const renderOtherStep2 = () => (
+         <div className="grid gap-4">
+            <h4 className="font-semibold">Contact Person (Optional)</h4>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="contactPerson1Name" className="text-right">1. Full Name</Label>
+                <Input id="contactPerson1Name" placeholder="e.g., Jane Doe" className="col-span-3" value={formData.contactPerson1Name || ''} onChange={handleInputChange} />
+            </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="contactPerson1Number" className="text-right">Contact No.</Label>
+                <Input id="contactPerson1Number" placeholder="09127654321" className="col-span-3" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
+            </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="contactPerson2Name" className="text-right">2. Full Name</Label>
+                <Input id="contactPerson2Name" placeholder="e.g., John Smith" className="col-span-3" value={formData.contactPerson2Name || ''} onChange={handleInputChange} />
+            </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="contactPerson2Number" className="text-right">Contact No.</Label>
+                <Input id="contactPerson2Number" placeholder="09121234567" className="col-span-3" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
+            </div>
+        </div>
     );
 
   return (
