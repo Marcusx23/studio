@@ -138,7 +138,7 @@ export function AddMedicineDialog({ open, onOpenChange, medicine }) {
                     <SelectItem value="capsule">Capsule</SelectItem>
                     <SelectItem value="liquid">Liquid</SelectItem>
                     <SelectItem value="ointment">Ointment</SelectItem>
-                    <SelectItem value="band aid">Band Aid</SelectItem>
+                    <SelectItem value="bandage">Bandage</SelectItem>
                 </SelectContent>
             </Select>
           </div>
