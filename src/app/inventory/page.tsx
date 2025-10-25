@@ -105,7 +105,7 @@ export default function InventoryPage() {
       <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
             <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-              <HeartPulse className="w-6 h-6 text-primary" />
+              <HeartPulse className="w-8 h-8 text-primary" />
                <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
                 <span className="text-lg">MediPredict</span>
                 <span className="text-xs text-muted-foreground">Proactive School Health</span>
