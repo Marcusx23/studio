@@ -6,9 +6,9 @@ import * as z from "zod"
 import Link from "next/link"
 import { HeartPulse } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { serverTimestamp, doc } from "firebase/firestore";
-
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,60 +19,92 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
-import { useAuth, useUser, initiateEmailSignUp, useFirestore, setDocumentNonBlocking } from "@/firebase"
+import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase"
 
 const formSchema = z.object({
-  name: z.string().min(1, { message: "Name is required." }),
+  fullName: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  role: z.enum(["Doctor", "Nurse"]),
 })
 
 export function SignUpForm() {
   const { toast } = useToast()
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      fullName: "",
       email: "",
       password: "",
     },
   });
 
-  useEffect(() => {
-    if (user && form.formState.isSubmitSuccessful) {
-      const userDocRef = doc(firestore, "users", user.uid);
-      const values = form.getValues();
-      setDocumentNonBlocking(userDocRef, { 
-        name: values.name,
-        email: user.email,
-        role: 'user', // Default role
-        createdAt: serverTimestamp(),
-      }, { merge: true });
-      router.push('/dashboard');
-    }
-  }, [user, router, firestore, form]);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    initiateEmailSignUp(auth, values.email, values.password);
-    toast({
-      title: "Creating Account...",
-      description: "Your account is being created.",
-    });
+      await updateProfile(user, { displayName: values.fullName });
+
+      if (firestore) {
+        const userDocRef = doc(firestore, "users", user.uid);
+        await setDocumentNonBlocking(userDocRef, { 
+          name: values.fullName,
+          email: user.email,
+          role: values.role,
+          createdAt: serverTimestamp(),
+          status: 'Active',
+          permissions: [], // You can handle permissions logic here
+        }, { merge: true });
+      }
+
+      toast({
+        title: "Account Created",
+        description: "Your account has been successfully created.",
+      });
+
+      router.push('/login');
+
+    } catch (error: any) {
+      if (error.code === 'auth/email-already-in-use') {
+        toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: "This email is already registered. Please use a different email.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: error.message,
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
     <Card className="w-full max-w-md border-0 shadow-none sm:border sm:shadow-lg">
       <CardHeader className="text-center space-y-2">
         <div className="mx-auto flex items-center justify-center">
-          <HeartPulse className="h-12 w-12 text-primary" />
+          <HeartPulse className="h-12 w-12 text-primary animate-pulse-slow" />
         </div>
         <CardTitle className="text-3xl font-bold tracking-tight">Create an Account</CardTitle>
         <CardDescription>Enter your details to get started.</CardDescription>
@@ -83,7 +115,7 @@ export function SignUpForm() {
             <div className="space-y-4">
                <FormField
                 control={form.control}
-                name="name"
+                name="fullName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
@@ -120,9 +152,30 @@ export function SignUpForm() {
                   </FormItem>
                 )}
               />
+              <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a role" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Doctor">Doctor</SelectItem>
+                          <SelectItem value="Nurse">Nurse</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </div>
-            <Button type="submit" className="w-full" disabled={isUserLoading}>
-              {isUserLoading ? 'Creating Account...' : 'Create Account'}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? 'Creating Account...' : 'Create Account'}
             </Button>
           </form>
         </Form>

@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
         <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
             <div className="mx-auto flex items-center justify-center">
-            <HeartPulse className="h-12 w-12 text-primary" />
+            <HeartPulse className="h-12 w-12 text-primary animate-pulse-slow" />
             </div>
             <CardTitle className="text-3xl font-bold tracking-tight">Forgot Password</CardTitle>
             <CardDescription>Enter your email to receive a reset link.</CardDescription>
