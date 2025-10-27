@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth, useUser, initiateEmailSignIn } from "@/firebase"
+import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -55,7 +56,10 @@ export function SignInForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border-0 shadow-none sm:border sm:shadow-lg">
+    <Card className={cn(
+        "w-full max-w-md border-0 shadow-none sm:border sm:shadow-lg transition-opacity duration-500",
+        isUserLoading && "opacity-50"
+    )}>
       <CardHeader className="text-center space-y-2">
         <div className="mx-auto flex items-center justify-center">
           <HeartPulse className="h-12 w-12 text-primary animate-pulse-slow" />
