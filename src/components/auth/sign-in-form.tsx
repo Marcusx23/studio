@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import Link from "next/link"
-import { HeartPulse } from "lucide-react"
+import { HeartPulse, Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 
@@ -118,6 +118,7 @@ export function SignInForm() {
               </Link>
             </div>
             <Button type="submit" className="w-full" disabled={isUserLoading}>
+              {isUserLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isUserLoading ? 'Signing In...' : 'Sign In'}
             </Button>
           </form>
