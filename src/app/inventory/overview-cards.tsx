@@ -54,10 +54,10 @@ export function OverviewCards() {
 
   return (
     <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3">
-      <Card className="border-l-4 border-red-500">
+      <Card className="border-l-4 border-red-500 group">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Nearly Expired</CardTitle>
-          <AlertTriangle className="h-4 w-4 text-red-500" />
+          <AlertTriangle className="h-4 w-4 text-red-500 transition-transform group-hover:scale-125" />
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -75,10 +75,10 @@ export function OverviewCards() {
           )}
         </CardContent>
       </Card>
-      <Card className="border-l-4 border-orange-500">
+      <Card className="border-l-4 border-orange-500 group">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Running Low on Stock</CardTitle>
-          <TrendingDown className="h-4 w-4 text-orange-500" />
+          <TrendingDown className="h-4 w-4 text-orange-500 transition-transform group-hover:scale-125" />
         </CardHeader>
         <CardContent>
             {isLoading ? (
@@ -96,10 +96,10 @@ export function OverviewCards() {
             )}
         </CardContent>
       </Card>
-      <Card className="border-l-4 border-green-500">
+      <Card className="border-l-4 border-green-500 group">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Well-Stocked</CardTitle>
-          <PackageCheck className="h-4 w-4 text-green-500" />
+          <PackageCheck className="h-4 w-4 text-green-500 transition-transform group-hover:scale-125" />
         </CardHeader>
         <CardContent>
             {isLoading ? (
