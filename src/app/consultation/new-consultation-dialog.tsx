@@ -447,7 +447,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 <h4 className="font-semibold text-lg pt-4">Consultation Details</h4>
                  <div className="space-y-4">
                      <div className="space-y-2">
-                        <Label>Attending Doctor/Nurse</Label>
+                        <Label>Attending Doctor/Admin</Label>
                         <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm">
                            <User className="h-4 w-4 mr-2 text-muted-foreground" />
                            {userProfile?.name || 'Loading...'}
