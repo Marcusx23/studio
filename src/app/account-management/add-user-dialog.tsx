@@ -24,8 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { useAuth, useFirestore, setDocumentNonBlocking, initiateEmailSignIn } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
 import { doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -52,9 +52,20 @@ const formSchema = z.object({
   fullName: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }).optional().or(z.literal('')),
+  newPassword: z.string().min(6, { message: "New password must be at least 6 characters." }).optional().or(z.literal('')),
+  adminPassword: z.string().optional(),
   role: z.enum(["Admin", "Doctor", "Nurse"]),
   status: z.boolean().default(true),
   permissions: z.array(z.string()).default([]),
+}).refine(data => {
+    // If newPassword is provided, adminPassword is required
+    if (data.newPassword) {
+        return !!data.adminPassword;
+    }
+    return true;
+}, {
+    message: "Your admin password is required to change another user's password.",
+    path: ["adminPassword"], // Apply error to adminPassword field
 });
 
 export function AddUserDialog({ open, onOpenChange, user }) {
@@ -83,6 +94,8 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                     fullName: user.name || "",
                     email: user.email || "",
                     password: "",
+                    newPassword: "",
+                    adminPassword: "",
                     role: user.role,
                     status: user.status === 'Active',
                     permissions: user.permissions || rolePermissions[user.role] || [],
@@ -92,6 +105,8 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                     fullName: "",
                     email: "",
                     password: "",
+                    newPassword: "",
+                    adminPassword: "",
                     role: undefined,
                     status: true,
                     permissions: [],
@@ -114,6 +129,24 @@ export function AddUserDialog({ open, onOpenChange, user }) {
             if (isEditMode) {
                 // Update existing user
                 if (!firestore || !user?.id) return;
+
+                if (values.newPassword && values.adminPassword) {
+                    if (!auth.currentUser?.email) {
+                        throw new Error("Admin user not found. Please log in again.");
+                    }
+                    const credential = EmailAuthProvider.credential(auth.currentUser.email, values.adminPassword);
+                    await reauthenticateWithCredential(auth.currentUser, credential);
+                    
+                    // This is a placeholder for an admin action to change another user's password.
+                    // The client-side SDK cannot directly change another user's password.
+                    // This would typically be handled by a Cloud Function (Admin SDK).
+                    // For this environment, we'll show a success toast as a placeholder.
+                    toast({
+                        title: "Password Change Simulated",
+                        description: `Password for ${values.email} would be changed in a production environment with a backend function.`,
+                    });
+                }
+                
                 const userDocRef = doc(firestore, "users", user.id);
                 await setDocumentNonBlocking(userDocRef, {
                     name: values.fullName,
@@ -126,7 +159,13 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                     title: "Account Updated",
                     description: "User account has been successfully updated.",
                 });
+
             } else {
+                 if (!values.password) {
+                    form.setError("password", { type: "manual", message: "Password is required for new users." });
+                    setIsLoading(false);
+                    return;
+                }
                 // Create new user
                 const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password!);
                 const newUser = userCredential.user;
@@ -156,6 +195,8 @@ export function AddUserDialog({ open, onOpenChange, user }) {
             let description = error.message;
             if (error.code === 'auth/email-already-in-use') {
                  description = "This email is already registered. Please use a different email.";
+            } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                description = "Your admin password was incorrect. Please try again.";
             } else if (error.code === 'auth/requires-recent-login') {
                 description = "This action requires you to re-authenticate. Please log out and log back in.";
             }
@@ -208,7 +249,36 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                             </FormItem>
                         )}
                      />
-                     {!isEditMode && (
+                     {isEditMode ? (
+                        <>
+                             <FormField
+                                control={form.control}
+                                name="newPassword"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>New Password (Optional)</FormLabel>
+                                        <FormControl>
+                                            <Input type="password" placeholder="Enter new password" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                             />
+                             <FormField
+                                control={form.control}
+                                name="adminPassword"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Your Admin Password</FormLabel>
+                                        <FormControl>
+                                            <Input type="password" placeholder="Required to change password" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                             />
+                        </>
+                     ) : (
                          <FormField
                             control={form.control}
                             name="password"
@@ -309,3 +379,5 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     </Dialog>
   );
 }
+
+    
