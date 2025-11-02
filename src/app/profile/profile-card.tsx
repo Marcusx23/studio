@@ -5,14 +5,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useUser, useAuth, useStorage } from '@/firebase';
-import { Camera, Eye, EyeOff } from 'lucide-react';
+import { useUserProfile, useAuth, useStorage } from '@/firebase';
+import { Camera, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 
 export function ProfileCard() {
-  const { user } = useUser();
+  const { user, userProfile, isProfileLoading } = useUserProfile();
   const auth = useAuth();
   const storage = useStorage();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -25,10 +25,12 @@ export function ProfileCard() {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (user?.displayName) {
+    if (userProfile?.name) {
+      setDisplayName(userProfile.name);
+    } else if (user?.displayName){
       setDisplayName(user.displayName);
     }
-  }, [user]);
+  }, [userProfile, user]);
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
@@ -46,6 +48,8 @@ export function ProfileCard() {
 
       if (auth.currentUser) {
         await updateProfile(auth.currentUser, { photoURL });
+        // Force a reload of the user to get the new photoURL
+        await auth.currentUser.reload();
       }
 
       toast({
@@ -68,7 +72,7 @@ export function ProfileCard() {
       if (!auth.currentUser) return;
       setIsSaving(true);
       try {
-          if (displayName !== auth.currentUser.displayName) {
+          if (displayName !== (userProfile?.name || auth.currentUser.displayName)) {
             await updateProfile(auth.currentUser, { displayName });
           }
 
@@ -112,14 +116,14 @@ export function ProfileCard() {
             <Avatar className="h-24 w-24 cursor-pointer" onClick={handleAvatarClick}>
               <AvatarImage src={user?.photoURL ?? undefined} />
               <AvatarFallback className="text-3xl">
-                {displayName?.charAt(0) ?? user?.email?.charAt(0)}
+                {isProfileLoading ? <Loader2 className="h-8 w-8 animate-spin" /> : (displayName?.charAt(0) ?? user?.email?.charAt(0))}
               </AvatarFallback>
             </Avatar>
             <div 
                 className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-2 cursor-pointer hover:bg-primary/90"
                 onClick={handleAvatarClick}
             >
-                <Camera className="h-4 w-4" />
+                {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
             </div>
             <input
               type="file"
@@ -161,6 +165,7 @@ export function ProfileCard() {
             </div>
         </div>
         <Button onClick={handleSaveChanges} disabled={isSaving || isUploading}>
+            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             {isSaving ? 'Saving...' : 'Save Changes'}
         </Button>
       </CardContent>
