@@ -35,7 +35,7 @@ const formSchema = z.object({
   fullName: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-  role: z.enum(["Doctor", "Nurse"]),
+  role: z.enum(["Admin", "Doctor", "Nurse"]),
 })
 
 export function SignUpForm() {
@@ -165,6 +165,7 @@ export function SignUpForm() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value="Admin">Admin</SelectItem>
                           <SelectItem value="Doctor">Doctor</SelectItem>
                           <SelectItem value="Nurse">Nurse</SelectItem>
                         </SelectContent>
