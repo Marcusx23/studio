@@ -210,6 +210,7 @@ export default function DashboardPage() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            {userProfile?.permissions?.includes('dashboard') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Dashboard" isActive>
                 <Link href="/dashboard">
@@ -218,6 +219,8 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('client-management') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Client Management">
                  <Link href="/client-management">
@@ -226,6 +229,8 @@ export default function DashboardPage() {
                  </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('consultation') && (
              <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Consultation">
                 <Link href="/consultation">
@@ -234,6 +239,8 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('medicine-inventory') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory">
                 <Link href="/inventory">
@@ -242,6 +249,8 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('reports') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Reports">
                 <Link href="/reports">
@@ -250,6 +259,8 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('analytics') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Analytics">
                 <Link href="/analytics">
@@ -258,11 +269,12 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
-             {userProfile && userProfile.role !== 'Nurse' && (
+             {userProfile?.permissions?.includes('account-management') && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account Management" asChild>
                 <Link href="/account-management">
@@ -272,18 +284,22 @@ export default function DashboardPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             )}
+            {userProfile?.permissions?.includes('notification') && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Notifications">
                 <BellDot />
                 <span>Notifications</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('settings') && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Settings">
                 <Settings />
                 <span>Settings</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
