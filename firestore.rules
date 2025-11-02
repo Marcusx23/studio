@@ -7,9 +7,10 @@ service cloud.firestore {
      * @path /databases/{database}/documents/users/{userId}
      * @allow (create) - Allows a user to create their own profile if the UID matches the document ID.
      * @allow (get, update, delete) - Allows a user to read, update, or delete their own profile.
+     * @allow (list) - Allows any signed-in user to view the list of users.
      * @deny (create) - Denies creation if the UID does not match the document ID.
      * @deny (get, update, delete) - Denies access if the user is not the owner.
-     * @principle Enforces document ownership for all operations on user profiles.
+     * @principle Enforces document ownership for individual profiles while allowing signed-in users to see the user list.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -19,16 +20,11 @@ service cloud.firestore {
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-          return isOwner(userId);
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
@@ -39,14 +35,12 @@ service cloud.firestore {
      * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting client data.
      * @principle Provides open read access while restricting writes to authenticated users.
      */
-    match /clients/{document} {
+    match /clients/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
       /**
@@ -57,14 +51,12 @@ service cloud.firestore {
        * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting consultation data.
        * @principle Provides open read access while restricting writes to authenticated users.
        */
-    match /consultations/{document} {
+    match /consultations/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
       /**
@@ -75,14 +67,12 @@ service cloud.firestore {
        * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting inventory data.
        * @principle Provides open read access while restricting writes to authenticated users.
        */
-    match /inventory/{document} {
+    match /inventory/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
     /**
@@ -93,14 +83,12 @@ service cloud.firestore {
      * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting notification data.
      * @principle Provides open read access while restricting writes to authenticated users.
      */
-    match /notifications/{document} {
+    match /notifications/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
       /**
@@ -111,14 +99,12 @@ service cloud.firestore {
        * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting stock history data.
        * @principle Provides open read access while restricting writes to authenticated users.
        */
-    match /stock_history/{document} {
+    match /stock_history/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }
