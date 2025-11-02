@@ -12,12 +12,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Stethoscope, Pill, Hospital, History, Printer, HeartPulse } from 'lucide-react';
+import { User, Stethoscope, Pill, Hospital, History, Printer, HeartPulse, CheckCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 function InfoField({ label, value }) {
   return (
@@ -28,8 +29,9 @@ function InfoField({ label, value }) {
   );
 }
 
-export function ViewConsultationDialog({ consultation, open, onOpenChange, totalConsultations, allConsultations }) {
+export function ViewConsultationDialog({ consultation, open, onOpenChange, totalConsultations, allConsultations, currentUserProfile }) {
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const clientDocRef = useMemoFirebase(() => {
     if (!firestore || !consultation?.clientId) return null;
@@ -39,6 +41,20 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
   const { data: clientData } = useDoc(clientDocRef);
 
   if (!consultation) return null;
+  
+  const handleApprove = () => {
+    if (!firestore || !consultation?.id) return;
+    const consultationDocRef = doc(firestore, 'consultations', consultation.id);
+    updateDocumentNonBlocking(consultationDocRef, {
+        status: 'approved',
+        updatedAt: serverTimestamp(),
+    });
+    toast({
+        title: 'Consultation Approved',
+        description: `The consultation for ${consultation.clientName} has been approved.`
+    });
+    onOpenChange(false);
+  };
 
   const handlePrint = (hist) => {
     const consultationToPrint = hist || consultation;
@@ -155,6 +171,9 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
       .sort((a, b) => (b.dateTime?.seconds || 0) - (a.dateTime?.seconds || 0));
   }, [allConsultations, consultation.clientId]);
 
+  const canApprove = currentUserProfile && (currentUserProfile.role === 'Admin' || currentUserProfile.role === 'Doctor');
+  const isDraft = consultation.status === 'draft';
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl print-hidden">
@@ -162,6 +181,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
           <DialogTitle>Consultation Details</DialogTitle>
           <DialogDescription>
             Viewing consultation for {consultation.clientName} on {consultationDate}.
+             <Badge variant={isDraft ? 'secondary' : 'default'} className="ml-2">{consultation.status}</Badge>
           </DialogDescription>
         </DialogHeader>
         
@@ -285,6 +305,12 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
         </Tabs>
 
         <DialogFooter>
+          {canApprove && isDraft && (
+            <Button onClick={handleApprove} className="bg-green-600 hover:bg-green-700">
+                <CheckCircle className="mr-2 h-4 w-4" />
+                Approve Consultation
+            </Button>
+          )}
           <DialogClose asChild>
             <Button type="button">
               Close
