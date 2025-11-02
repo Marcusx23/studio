@@ -51,44 +51,54 @@ const rolePermissions = {
 const formSchema = z.object({
   fullName: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }).optional().or(z.literal('')),
   role: z.enum(["Admin", "Doctor", "Nurse"]),
   status: z.boolean().default(true),
   permissions: z.array(z.string()).default([]),
 });
 
-export function AddUserDialog({ open, onOpenChange }) {
+export function AddUserDialog({ open, onOpenChange, user }) {
     const auth = useAuth();
     const firestore = useFirestore();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
+    const isEditMode = !!user;
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
-        defaultValues: {
-            fullName: "",
-            email: "",
-            password: "",
-            status: true,
-            permissions: [],
-        },
     });
 
     const role = form.watch('role');
 
     useEffect(() => {
-        if (role) {
+        if (role && !isEditMode) { // Only auto-set permissions if role changes AND it's not edit mode or user is being created
             form.setValue('permissions', rolePermissions[role] || []);
-        } else {
-            form.setValue('permissions', []);
         }
-    }, [role, form]);
+    }, [role, form, isEditMode]);
 
     useEffect(() => {
-        if (!open) {
-            form.reset();
+        if (open) {
+            if (isEditMode && user) {
+                form.reset({
+                    fullName: user.name || "",
+                    email: user.email || "",
+                    password: "",
+                    role: user.role,
+                    status: user.status === 'Active',
+                    permissions: user.permissions || rolePermissions[user.role] || [],
+                });
+            } else {
+                form.reset({
+                    fullName: "",
+                    email: "",
+                    password: "",
+                    role: undefined,
+                    status: true,
+                    permissions: [],
+                });
+            }
         }
-    }, [open, form]);
+    }, [open, isEditMode, user, form]);
 
     const handlePermissionChange = (moduleId: string, checked: boolean) => {
         const currentPermissions = form.getValues('permissions');
@@ -101,46 +111,59 @@ export function AddUserDialog({ open, onOpenChange }) {
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true);
         try {
-            // This is a temporary way to create a user without signing in the current admin out.
-            // In a real app, you'd use Firebase Admin SDK for this on the server-side.
-            const tempAuth = auth; // In a real scenario, you'd have a separate auth instance or admin SDK
-            const userCredential = await createUserWithEmailAndPassword(tempAuth, values.email, values.password);
-            const user = userCredential.user;
-
-            await updateProfile(user, { displayName: values.fullName });
-
-            if (firestore) {
-                const userDocRef = doc(firestore, "users", user.uid);
+            if (isEditMode) {
+                // Update existing user
+                if (!firestore || !user?.id) return;
+                const userDocRef = doc(firestore, "users", user.id);
                 await setDocumentNonBlocking(userDocRef, {
                     name: values.fullName,
-                    email: user.email,
+                    email: values.email,
                     role: values.role,
-                    createdAt: serverTimestamp(),
                     status: values.status ? 'Active' : 'Inactive',
                     permissions: values.permissions,
                 }, { merge: true });
+                toast({
+                    title: "Account Updated",
+                    description: "User account has been successfully updated.",
+                });
+            } else {
+                // Create new user
+                const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password!);
+                const newUser = userCredential.user;
+
+                await updateProfile(newUser, { displayName: values.fullName });
+
+                if (firestore) {
+                    const userDocRef = doc(firestore, "users", newUser.uid);
+                    await setDocumentNonBlocking(userDocRef, {
+                        name: values.fullName,
+                        email: newUser.email,
+                        role: values.role,
+                        createdAt: serverTimestamp(),
+                        status: values.status ? 'Active' : 'Inactive',
+                        permissions: values.permissions,
+                    }, { merge: true });
+                }
+                 toast({
+                    title: "Account Created",
+                    description: "The new user account has been successfully created.",
+                });
             }
 
-            toast({
-                title: "Account Created",
-                description: "The new user account has been successfully created.",
-            });
             onOpenChange(false);
 
         } catch (error: any) {
+            let description = error.message;
             if (error.code === 'auth/email-already-in-use') {
-                toast({
-                    variant: "destructive",
-                    title: "Creation Failed",
-                    description: "This email is already registered. Please use a different email.",
-                });
-            } else {
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: error.message,
-                });
+                 description = "This email is already registered. Please use a different email.";
+            } else if (error.code === 'auth/requires-recent-login') {
+                description = "This action requires you to re-authenticate. Please log out and log back in.";
             }
+            toast({
+                variant: "destructive",
+                title: isEditMode ? "Update Failed" : "Creation Failed",
+                description: description,
+            });
         } finally {
             setIsLoading(false);
         }
@@ -150,9 +173,9 @@ export function AddUserDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add New Account</DialogTitle>
+          <DialogTitle>{isEditMode ? "Edit Account" : "Add New Account"}</DialogTitle>
           <DialogDescription>
-            Fill in the details below to create a new user account.
+            {isEditMode ? "Update the details for this user account." : "Fill in the details below to create a new user account."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -179,32 +202,34 @@ export function AddUserDialog({ open, onOpenChange }) {
                             <FormItem>
                                 <FormLabel>Email</FormLabel>
                                 <FormControl>
-                                    <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
+                                    <Input type="email" placeholder="e.g., john.doe@example.com" {...field} disabled={isEditMode} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                      />
-                     <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Password</FormLabel>
-                                <FormControl>
-                                    <Input type="password" placeholder="Enter a secure password" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                     />
+                     {!isEditMode && (
+                         <FormField
+                            control={form.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input type="password" placeholder="Enter a secure password" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                         />
+                     )}
                      <FormField
                         control={form.control}
                         name="role"
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Role</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
                                         <SelectTrigger>
                                             <SelectValue placeholder="Select a role" />
@@ -276,7 +301,7 @@ export function AddUserDialog({ open, onOpenChange }) {
                       Cancel
                     </Button>
                   </DialogClose>
-                  <Button type="submit" disabled={isLoading}>{isLoading ? 'Creating...' : 'Create User'}</Button>
+                  <Button type="submit" disabled={isLoading}>{isLoading ? (isEditMode ? 'Saving...' : 'Creating...') : (isEditMode ? 'Save Changes' : 'Create User')}</Button>
                 </DialogFooter>
             </form>
         </Form>

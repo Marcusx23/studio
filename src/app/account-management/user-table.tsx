@@ -43,7 +43,9 @@ import { DeleteUserDialog } from './delete-user-dialog';
 
 export function UserTable() {
     const [isAddUserOpen, setAddUserOpen] = useState(false);
+    const [isEditUserOpen, setEditUserOpen] = useState(false);
     const [isDeleteUserOpen, setDeleteUserOpen] = useState(false);
+    const [userToEdit, setUserToEdit] = useState(null);
     const [userToDelete, setUserToDelete] = useState(null);
     const firestore = useFirestore();
     const { toast } = useToast();
@@ -53,6 +55,11 @@ export function UserTable() {
     , [firestore]);
 
     const { data: usersData, isLoading } = useCollection(usersQuery);
+
+    const handleEditUser = (user) => {
+        setUserToEdit(user);
+        setEditUserOpen(true);
+    };
 
     const handleDeleteUser = (user) => {
         setUserToDelete(user);
@@ -86,7 +93,10 @@ export function UserTable() {
                 A list of all system users.
               </CardDescription>
             </div>
-            <Button size="sm" className="h-8 gap-1" onClick={() => setAddUserOpen(true)}>
+            <Button size="sm" className="h-8 gap-1" onClick={() => {
+              setUserToEdit(null);
+              setAddUserOpen(true);
+            }}>
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Add Account
@@ -147,7 +157,7 @@ export function UserTable() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditUser(user)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
@@ -169,7 +179,8 @@ export function UserTable() {
           </Table>
         </CardContent>
       </Card>
-      <AddUserDialog open={isAddUserOpen} onOpenChange={setAddUserOpen} />
+      <AddUserDialog open={isAddUserOpen} onOpenChange={setAddUserOpen} user={null} />
+      {userToEdit && <AddUserDialog open={isEditUserOpen} onOpenChange={setEditUserOpen} user={userToEdit} />}
       <DeleteUserDialog
         open={isDeleteUserOpen}
         onOpenChange={setDeleteUserOpen}
