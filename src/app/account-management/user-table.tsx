@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -34,48 +34,20 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AddUserDialog } from './add-user-dialog';
-
-const usersData = [
-    {
-        id: '1',
-        fullName: 'Admin User',
-        email: 'admin@medipredict.com',
-        role: 'Admin',
-        createdAt: '2025-10-17',
-        status: 'Active',
-        password: 'password123',
-    },
-    {
-        id: '2',
-        fullName: 'Dr. Evelyn Cruz',
-        email: 'e.cruz@medipredict.com',
-        role: 'Doctor',
-        createdAt: '2025-10-18',
-        status: 'Active',
-        password: 'password123',
-    },
-    {
-        id: '3',
-        fullName: 'Nurse Maria Santos',
-        email: 'm.santos@medipredict.com',
-        role: 'Nurse',
-        createdAt: '2025-10-19',
-        status: 'Active',
-        password: 'password123',
-    },
-    {
-        id: '4',
-        fullName: 'John Doe',
-        email: 'j.doe@medipredict.com',
-        role: 'Nurse',
-        createdAt: '2025-10-20',
-        status: 'Inactive',
-        password: 'password123',
-    },
-];
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function UserTable() {
     const [isAddUserOpen, setAddUserOpen] = useState(false);
+    const firestore = useFirestore();
+
+    const usersQuery = useMemoFirebase(() => 
+        firestore ? collection(firestore, 'users') : null
+    , [firestore]);
+
+    const { data: usersData, isLoading } = useCollection(usersQuery);
+
   return (
     <>
       <Card>
@@ -111,15 +83,24 @@ export function UserTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {usersData.map((user) => (
+              {isLoading && (
+                Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={index}>
+                    <TableCell colSpan={7}>
+                      <Skeleton className="h-8" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+              {usersData?.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.fullName}</TableCell>
+                  <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
-                      <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>{user.role}</Badge>
+                      <Badge variant={user.role === 'Admin' ? 'default' : user.role === 'Doctor' ? 'secondary' : 'outline'}>{user.role}</Badge>
                   </TableCell>
                   <TableCell>********</TableCell>
-                  <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                         {user.status === 'Active' ? <CheckCircle2 className="h-4 w-4 text-green-500" /> : <XCircle className="h-4 w-4 text-red-500" />}
