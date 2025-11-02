@@ -81,12 +81,6 @@ export function SymptomAnalyzer() {
                             </div>
                         ))}
                      </div>
-                    <div className="flex items-start gap-2 text-xs text-muted-foreground border-l-2 border-amber-500 pl-3">
-                        <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-500 flex-shrink-0" />
-                        <p>
-                            This is an AI-generated prediction and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any medical concerns.
-                        </p>
-                    </div>
                 </CardContent>
             </Card>
         )}
