@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { BrainCircuit, AlertTriangle, Loader2 } from 'lucide-react';
 import { analyzeSymptoms, type SymptomAnalysisInput, type SymptomAnalysisOutput } from '@/ai/flows/symptom-analyzer-flow';
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Progress } from '@/components/ui/progress';
 
 export function SymptomAnalyzer() {
     const [symptoms, setSymptoms] = useState('');
@@ -53,54 +53,17 @@ export function SymptomAnalyzer() {
         {prediction?.possible_conditions && (
             <div className="space-y-6 pt-4">
                 <div>
-                     <h3 className="font-semibold mb-2">Possible Diagnoses</h3>
-                     <div className="h-[250px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart
-                                data={prediction.possible_conditions}
-                                margin={{
-                                    top: 5,
-                                    right: 30,
-                                    left: -10,
-                                    bottom: 5,
-                                }}
-                                >
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="condition" />
-                                <YAxis unit="%" />
-                                <Tooltip
-                                    content={({ active, payload, label }) => {
-                                        if (active && payload && payload.length) {
-                                            return (
-                                            <div className="rounded-lg border bg-background p-2 shadow-sm">
-                                                <div className="grid grid-cols-2 gap-2">
-                                                <div className="flex flex-col">
-                                                    <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                                    Condition
-                                                    </span>
-                                                    <span className="font-bold text-muted-foreground">
-                                                    {label}
-                                                    </span>
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                                    Probability
-                                                    </span>
-                                                    <span className="font-bold">
-                                                    {payload[0].value}%
-                                                    </span>
-                                                </div>
-                                                </div>
-                                            </div>
-                                            )
-                                        }
-                                        return null
-                                    }}
-                                />
-                                <Legend />
-                                <Line type="monotone" dataKey="probability" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
-                            </LineChart>
-                        </ResponsiveContainer>
+                     <h3 className="font-semibold mb-4">Possible Diagnoses</h3>
+                     <div className="space-y-4">
+                        {prediction.possible_conditions.map((item, index) => (
+                            <div key={index} className="space-y-2">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium">{item.condition}</span>
+                                    <span className="text-sm font-semibold">{item.probability}%</span>
+                                </div>
+                                <Progress value={item.probability} />
+                            </div>
+                        ))}
                      </div>
                 </div>
 
