@@ -82,7 +82,7 @@ export default function ClientTable() {
     if (activeTab === 'active') {
         clients = clients.filter(client => client.status === 'active' || !client.status);
     } else if (activeTab === 'archived') {
-        clients = clients.find(client => client.status === 'archived');
+        clients = clients.filter(client => client.status === 'archived');
     }
 
     return clients.filter(client =>
@@ -699,3 +699,5 @@ export default function ClientTable() {
     </>
   );
 }
+
+    
