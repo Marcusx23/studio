@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, AlertTriangle, Loader2, Lightbulb } from 'lucide-react';
+import { BrainCircuit, AlertTriangle, Loader2, Lightbulb, ClipboardCheck } from 'lucide-react';
 import { analyzeSymptoms, type SymptomAnalysisInput, type SymptomAnalysisOutput } from '@/ai/flows/symptom-analyzer-flow';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -103,6 +103,20 @@ export function SymptomAnalyzer() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground">{prediction.reasoning}</p>
+                </CardContent>
+            </Card>
+        )}
+
+        {prediction?.recommendations && (
+             <Card>
+                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <ClipboardCheck className="h-5 w-5 text-primary" />
+                       AI Recommendations
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">{prediction.recommendations}</p>
                 </CardContent>
             </Card>
         )}
