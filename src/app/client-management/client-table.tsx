@@ -246,7 +246,7 @@ export default function ClientTable() {
       
       const lines = text.split(/\r\n|\n/);
       const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-      const clients = [];
+      const clientsToImport = [];
 
       for (let i = 1; i < lines.length; i++) {
         if (!lines[i]) continue;
@@ -254,7 +254,6 @@ export default function ClientTable() {
         const client: any = {};
         headers.forEach((header, index) => {
           if (header === 'id') return; // Skip the ID column from CSV
-          // A simple way to handle nested objects based on dot notation in headers
           if(header.includes('.')) {
               const [parent, child] = header.split('.');
               if(!client[parent]) client[parent] = {};
@@ -263,7 +262,7 @@ export default function ClientTable() {
               client[header] = data[index] || null;
           }
         });
-        clients.push(client);
+        clientsToImport.push(client);
       }
 
       if (!firestore) {
@@ -274,18 +273,26 @@ export default function ClientTable() {
         });
         return;
       }
-      
+
       const clientsCollection = collection(firestore, 'clients');
       const now = serverTimestamp();
       let successCount = 0;
       let errorCount = 0;
+      let skippedCount = 0;
+
+      const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
 
       toast({
           title: "Importing...",
-          description: `Processing ${clients.length} records.`,
+          description: `Processing ${clientsToImport.length} records.`,
       });
       
-      for(const client of clients) {
+      for(const client of clientsToImport) {
+        if (client.studentNo && existingStudentNos.has(client.studentNo)) {
+          skippedCount++;
+          continue;
+        }
+
         try {
             const clientData = {
                 ...client,
@@ -293,7 +300,6 @@ export default function ClientTable() {
                 status: 'active'
             };
 
-            // Use date from CSV if available, otherwise use server timestamp
             const creationDate = client.createdAt ? new Date(client.createdAt) : null;
             if (creationDate && !isNaN(creationDate.getTime())) {
                 clientData.createdAt = creationDate;
@@ -302,6 +308,9 @@ export default function ClientTable() {
             }
 
             addDocumentNonBlocking(clientsCollection, clientData);
+            if (client.studentNo) {
+              existingStudentNos.add(client.studentNo); // Add to set to prevent duplicates within the same file
+            }
             successCount++;
         } catch(e) {
             console.error("Failed to import client:", e);
@@ -311,12 +320,11 @@ export default function ClientTable() {
 
       toast({
           title: "Import Complete",
-          description: `${successCount} records imported successfully. ${errorCount} failed.`,
+          description: `${successCount} imported, ${skippedCount} skipped, ${errorCount} failed.`,
       });
 
     };
     reader.readAsText(file);
-    // Reset file input
     if(event.target) event.target.value = '';
   };
 
@@ -522,3 +530,5 @@ export default function ClientTable() {
     </>
   );
 }
+
+    
