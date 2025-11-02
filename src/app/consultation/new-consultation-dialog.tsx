@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, X, CalendarIcon, Search } from 'lucide-react';
-import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { PlusCircle, X, CalendarIcon, Search, User } from 'lucide-react';
+import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, useUserProfile } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +29,7 @@ import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { userProfile } = useUserProfile();
 
   const isEditMode = !!consultation;
 
@@ -151,7 +152,11 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         setIsAnalyzing(true);
         try {
           const result = await analyzeSymptoms({ symptoms: symptoms.join(', ') });
-          setDiagnosis(result.predicted_condition);
+          if(result.possible_conditions.length > 0) {
+            setDiagnosis(result.possible_conditions[0].condition);
+          } else {
+            setDiagnosis('Could not determine condition.');
+          }
         } catch (e) {
           console.error("Symptom analysis failed", e);
           setDiagnosis('Could not predict condition.');
@@ -251,7 +256,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         } : null,
         referredToHospital: referredToHospital === 'Yes',
         remarks,
-        createdBy: "Admin User", // Placeholder
+        createdBy: userProfile?.name || 'Unknown User',
         updatedAt: serverTimestamp()
     };
 
@@ -294,7 +299,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 medicineName: selectedMedicine.medicineName,
                 quantityChange: quantityChange > 0 ? `-${quantityChange}` : `+${Math.abs(quantityChange)}`,
                 newTotalStock: newStock,
-                user: "Admin User", // Placeholder
+                user: userProfile?.name || 'Unknown User',
                 date: serverTimestamp(),
                 type: isEditMode ? 'adjustment' : 'dispensed'
             });
@@ -429,6 +434,13 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
 
                 <h4 className="font-semibold text-lg pt-4">Consultation Details</h4>
                  <div className="space-y-4">
+                     <div className="space-y-2">
+                        <Label>Attending Doctor/Nurse</Label>
+                        <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                           <User className="h-4 w-4 mr-2 text-muted-foreground" />
+                           {userProfile?.name || 'Loading...'}
+                        </div>
+                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="datetime">Date &amp; Time</Label>
                         <Popover>
