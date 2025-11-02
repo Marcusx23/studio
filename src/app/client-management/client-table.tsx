@@ -106,6 +106,8 @@ export default function ClientTable() {
       );
     }
 
+    if (!clients) return [];
+    
     return clients.filter(client =>
         ((client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (client.lastName && client.lastName.toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -191,7 +193,7 @@ export default function ClientTable() {
       "academics.gradeLevel", "academics.strand", "academics.section", "academics.schoolLevel", "academics.course",
       "parents.guardianName", "birthday", "age", "height", "weight", "contactNumber", 
       "parents.fatherName", "parents.fatherContact", "parents.motherName", "parents.motherContact", "parents.guardianContact",
-      "lastVisit",
+      "lastVisit", "createdAt",
     ];
     
     const csvRows = [headers.join(',')];
@@ -204,6 +206,8 @@ export default function ClientTable() {
         } else if (header.includes('.')) {
           const [parent, child] = header.split('.');
           value = client[parent] ? client[parent][child] : '';
+        } else if (header === 'createdAt' && client.createdAt?.toDate) {
+            value = client.createdAt.toDate().toLocaleDateString();
         } else {
           value = client[header];
         }
