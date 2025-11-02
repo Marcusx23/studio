@@ -248,7 +248,10 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             toast({ title: 'Client Updated', description: 'The client information has been successfully updated.' });
         } else {
             const clientsCollection = collection(firestore, 'clients');
-            addDocumentNonBlocking(clientsCollection, clientData);
+            addDocumentNonBlocking(clientsCollection, {
+                ...clientData,
+                status: 'active'
+            });
             toast({ title: 'Client Added', description: 'The new client has been successfully added.' });
         }
     }
