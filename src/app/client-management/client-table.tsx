@@ -358,10 +358,6 @@ export default function ClientTable() {
                     <TableHead>Last Name</TableHead>
                     <TableHead>First Name</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Student No/LRN</TableHead>
-                    <TableHead>Academic Details</TableHead>
-                    <TableHead>Contact Person</TableHead>
-                    <TableHead>Date of Last Visit</TableHead>
                     <TableHead>
                       <span className="sr-only">Actions</span>
                     </TableHead>
@@ -371,7 +367,7 @@ export default function ClientTable() {
                   {isLoading && (
                      Array.from({ length: itemsPerPage }).map((_, index) => (
                         <TableRow key={index}>
-                            <TableCell colSpan={8}>
+                            <TableCell colSpan={4}>
                                 <Skeleton className="h-8" />
                             </TableCell>
                         </TableRow>
@@ -382,12 +378,6 @@ export default function ClientTable() {
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>
                       <TableCell>{client.category}</TableCell>
-                      <TableCell>{client.studentNo}</TableCell>
-                      <TableCell>{`${client.academics?.gradeLevel || ''}${client.academics?.strand ? ` - ${client.academics.strand}` : ''}${client.academics?.section ? ` - ${client.academics.section}` : ''}`}</TableCell>
-                      <TableCell>{client.parents?.guardianName}</TableCell>
-                      <TableCell>
-                        {client.lastVisit ? new Date(client.lastVisit).toLocaleDateString() : 'N/A'}
-                      </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
