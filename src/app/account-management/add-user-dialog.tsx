@@ -57,16 +57,15 @@ const formSchema = z.object({
   role: z.enum(["Admin", "Doctor", "Nurse"]),
   status: z.boolean().default(true),
   permissions: z.array(z.string()).default([]),
-}).refine(data => {
-    // If newPassword is provided, adminPassword is required
-    if (data.newPassword) {
-        return !!data.adminPassword;
-    }
-    return true;
-}, {
-    message: "Your admin password is required to change another user's password.",
-    path: ["adminPassword"], // Apply error to adminPassword field
 });
+
+const editSchema = formSchema.refine(data => {
+    return !!data.adminPassword;
+}, {
+    message: "Your admin password is required to save changes.",
+    path: ["adminPassword"],
+});
+
 
 export function AddUserDialog({ open, onOpenChange, user }) {
     const auth = useAuth();
@@ -76,7 +75,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     const isEditMode = !!user;
 
     const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(isEditMode ? editSchema : formSchema),
     });
 
     const role = form.watch('role');
@@ -89,6 +88,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
 
     useEffect(() => {
         if (open) {
+            form.reset(); // Clear previous validation errors
             if (isEditMode && user) {
                 form.reset({
                     fullName: user.name || "",
@@ -128,15 +128,18 @@ export function AddUserDialog({ open, onOpenChange, user }) {
         try {
             if (isEditMode) {
                 // Update existing user
-                if (!firestore || !user?.id) return;
+                if (!firestore || !user?.id || !values.adminPassword) {
+                    setIsLoading(false);
+                    return;
+                };
 
-                if (values.newPassword && values.adminPassword) {
-                    if (!auth.currentUser?.email) {
-                        throw new Error("Admin user not found. Please log in again.");
-                    }
-                    const credential = EmailAuthProvider.credential(auth.currentUser.email, values.adminPassword);
-                    await reauthenticateWithCredential(auth.currentUser, credential);
-                    
+                if (!auth.currentUser?.email) {
+                    throw new Error("Admin user not found. Please log in again.");
+                }
+                const credential = EmailAuthProvider.credential(auth.currentUser.email, values.adminPassword);
+                await reauthenticateWithCredential(auth.currentUser, credential);
+                
+                if (values.newPassword) {
                     // This is a placeholder for an admin action to change another user's password.
                     // The client-side SDK cannot directly change another user's password.
                     // This would typically be handled by a Cloud Function (Admin SDK).
@@ -271,7 +274,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                                     <FormItem>
                                         <FormLabel>Your Admin Password</FormLabel>
                                         <FormControl>
-                                            <Input type="password" placeholder="Required to change password" {...field} />
+                                            <Input type="password" placeholder="Required to save changes" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -379,5 +382,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     </Dialog>
   );
 }
+
+    
 
     
