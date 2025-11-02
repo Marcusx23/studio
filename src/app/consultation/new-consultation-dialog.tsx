@@ -325,7 +325,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 max-h-[60vh] overflow-y-auto pr-2">
             {/* Left Column */}
             <div className="space-y-4">
                 <h4 className="font-semibold text-lg">Client Information</h4>
