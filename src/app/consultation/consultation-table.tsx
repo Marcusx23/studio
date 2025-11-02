@@ -39,6 +39,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
 import { NewConsultationDialog } from './new-consultation-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 export default function ConsultationTable({ onNewConsultation }) {
     const firestore = useFirestore();
@@ -321,11 +322,9 @@ export default function ConsultationTable({ onNewConsultation }) {
           <TableHeader>
             <TableRow>
               <TableHead>Client Name</TableHead>
-              <TableHead>No. of Consultations</TableHead>
               <TableHead>Last Consultation</TableHead>
               <TableHead>Last Diagnosis</TableHead>
-              <TableHead>Medicine Given</TableHead>
-              <TableHead>Quantity</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -335,7 +334,7 @@ export default function ConsultationTable({ onNewConsultation }) {
             {isLoading ? (
                  Array.from({ length: itemsPerPage }).map((_, index) => (
                     <TableRow key={index}>
-                        <TableCell colSpan={7}>
+                        <TableCell colSpan={5}>
                             <Skeleton className="h-8" />
                         </TableCell>
                     </TableRow>
@@ -344,13 +343,15 @@ export default function ConsultationTable({ onNewConsultation }) {
                 paginatedData.map((consultation) => (
                 <TableRow key={consultation.id}>
                     <TableCell className="font-medium">{consultation.clientName}</TableCell>
-                    <TableCell>{consultationCounts[consultation.clientId] || 0}</TableCell>
                     <TableCell>
                     {consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleDateString() : 'N/A'}
                     </TableCell>
                     <TableCell>{consultation.diagnosis}</TableCell>
-                    <TableCell>{consultation.medicineGiven?.name || 'N/A'}</TableCell>
-                    <TableCell>{consultation.medicineGiven?.quantity || 'N/A'}</TableCell>
+                    <TableCell>
+                        <Badge variant={consultation.status === 'draft' ? 'secondary' : 'default'}>
+                            {consultation.status}
+                        </Badge>
+                    </TableCell>
                     <TableCell>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -417,3 +418,4 @@ export default function ConsultationTable({ onNewConsultation }) {
     
 
     
+

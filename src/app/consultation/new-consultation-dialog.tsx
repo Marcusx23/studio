@@ -217,7 +217,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = async (draft = false) => {
     if (!firestore || !selectedClient || !diagnosis) {
         toast({
             variant: 'destructive',
@@ -237,7 +237,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         return;
     }
 
-    const consultationData = {
+    const consultationData: any = {
         clientId: selectedClient.id,
         clientType: selectedClient.category,
         clientName: `${selectedClient.firstName} ${selectedClient.lastName}`,
@@ -260,6 +260,13 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         updatedAt: serverTimestamp()
     };
 
+    if (userProfile?.role === 'Doctor' || userProfile?.role === 'Admin') {
+        consultationData.status = draft ? 'draft' : 'approved';
+    } else if (userProfile?.role === 'Nurse') {
+        consultationData.status = 'draft';
+    }
+
+
     if (isEditMode) {
         const consultationDocRef = doc(firestore, 'consultations', consultation.id);
         setDocumentNonBlocking(consultationDocRef, consultationData, { merge: true });
@@ -273,8 +280,10 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         addDocumentNonBlocking(collection(firestore, 'consultations'), { ...consultationData, createdAt: serverTimestamp() });
 
         // 2. Update client's lastVisit
-        const clientDocRef = doc(firestore, 'clients', selectedClient.id);
-        updateDocumentNonBlocking(clientDocRef, { lastVisit: new Date().toISOString() });
+        if (consultationData.status === 'approved') {
+            const clientDocRef = doc(firestore, 'clients', selectedClient.id);
+            updateDocumentNonBlocking(clientDocRef, { lastVisit: new Date().toISOString() });
+        }
         
         toast({
             title: 'Consultation Saved',
@@ -282,8 +291,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         });
     }
 
-    // 3. Update inventory if medicine was given (This logic needs to be adjusted for edits)
-    if (selectedMedicine) {
+    // 3. Update inventory if medicine was given (and approved)
+    if (selectedMedicine && consultationData.status === 'approved') {
         const dispensedQuantity = parseInt(quantity) || 0;
         const originalQuantity = isEditMode ? (consultation.medicineGiven?.id === selectedMedicine.id ? consultation.medicineGiven.quantity : 0) : 0;
         const quantityChange = dispensedQuantity - originalQuantity;
@@ -309,6 +318,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     forceClose();
   };
 
+  const isNurse = userProfile?.role === 'Nurse';
+
   return (
     <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -325,7 +336,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 max-h-[60vh] overflow-y-auto pr-2">
+        <ScrollArea className="h-[60vh]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 pr-4">
             {/* Left Column */}
             <div className="space-y-4">
                 <h4 className="font-semibold text-lg">Client Information</h4>
@@ -502,10 +514,15 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 </div>
             </div>
         </div>
+        </ScrollArea>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
-          <Button type="button" onClick={handleSave}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
+           {isNurse ? (
+                <Button type="button" onClick={() => handleSave(true)}>Save as Draft</Button>
+            ) : (
+                <Button type="button" onClick={() => handleSave(false)}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
+            )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

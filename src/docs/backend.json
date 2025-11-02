@@ -15,6 +15,10 @@
           "description": "Email address of the user.",
           "format": "email"
         },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Professional license number for Doctors and Nurses."
+        },
         "role": {
           "type": "string",
           "description": "Role of the user.",
@@ -90,9 +94,14 @@
             "doctorName": { "type": "string" },
             "notes": { "type": "string" },
             "diagnosis": { "type": "string" },
-            "date": { "type": "string", "format": "date-time" }
+            "date": { "type": "string", "format": "date-time" },
+            "status": {
+                "type": "string",
+                "enum": ["draft", "approved"],
+                "description": "The status of the consultation, used for approval workflows."
+            }
         },
-        "required": ["clientId", "doctorName", "diagnosis", "date"]
+        "required": ["clientId", "doctorName", "diagnosis", "date", "status"]
     },
     "InventoryItem": {
         "title": "InventoryItem",
