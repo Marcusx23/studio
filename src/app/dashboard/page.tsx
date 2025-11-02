@@ -56,6 +56,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { DraftConsultationsCard } from './draft-consultations-card';
 
 
 function DashboardHeader() {
@@ -313,14 +314,16 @@ export default function DashboardPage() {
              <StatCard title="Active Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="Number of active clients" icon={Users} />
           </div>
 
-          {userProfile?.role !== 'Doctor' && userProfile?.role !== 'Nurse' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-                <StatCard title="Total STEM Students" value={studentStats.STEM} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total HUMSS/ASSH Students" value={studentStats.HUMSS_ASSH} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total ABM/BE Students" value={studentStats.ABM_BE} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total TVL/TechPro" value={studentStats.ICT} isLoading={clientsLoading} description="Senior High" icon={Users} />
-            </div>
-          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+              <StatCard title="Total STEM Students" value={studentStats.STEM} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total HUMSS/ASSH Students" value={studentStats.HUMSS_ASSH} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total ABM/BE Students" value={studentStats.ABM_BE} isLoading={clientsLoading} description="Senior High" icon={Users} />
+              <StatCard title="Total TVL/TechPro" value={studentStats.ICT} isLoading={clientsLoading} description="Senior High" icon={Users} />
+          </div>
+          
+          <div className="grid grid-cols-1 gap-6 mt-6">
+            <DraftConsultationsCard />
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
             <Card className="lg:col-span-2">
