@@ -19,6 +19,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 function InfoField({ label, value }) {
   return (
@@ -178,13 +179,13 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl print-hidden">
         <DialogHeader>
-          <DialogTitle>Consultation Details</DialogTitle>
           <div className="flex items-center gap-2">
-            <DialogDescription>
-              Viewing consultation for {consultation.clientName} on {consultationDate}.
-            </DialogDescription>
-            <Badge variant={isDraft ? 'secondary' : 'default'}>{consultation.status}</Badge>
+            <DialogTitle>Consultation Details</DialogTitle>
+            <Badge variant={isDraft ? 'destructive' : 'default'} className={isDraft ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}>{consultation.status}</Badge>
           </div>
+          <DialogDescription>
+            Viewing consultation for {consultation.clientName} on {consultationDate}.
+          </DialogDescription>
         </DialogHeader>
         
         <Tabs defaultValue="details">
@@ -269,7 +270,10 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                      <div className="space-y-4 py-4 pr-4">
                         {clientConsultationHistory.map(hist => (
                             <div key={hist.id} id={`consultation-card-${hist.id}`} className="print-section">
-                                <Card>
+                                <Card className={cn(
+                                    "border-l-4",
+                                    hist.status === 'approved' ? "border-green-500" : "border-red-500"
+                                )}>
                                     <CardHeader>
                                         <div className="flex justify-between items-center">
                                             <CardTitle className="text-lg">{hist.diagnosis}</CardTitle>
