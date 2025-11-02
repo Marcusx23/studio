@@ -27,6 +27,12 @@ export function SymptomAnalyzer() {
         }
         setLoading(false);
     };
+    
+    const progressColors = [
+        "bg-red-500",    // Highest probability
+        "bg-orange-500", // Second highest
+        "bg-green-500",  // Third highest
+    ];
 
   return (
     <>
@@ -85,7 +91,7 @@ export function SymptomAnalyzer() {
                                     <span className="text-sm font-medium">{item.condition}</span>
                                     <span className="text-sm font-semibold">{item.probability}%</span>
                                 </div>
-                                <Progress value={item.probability} />
+                                <Progress value={item.probability} colorClassName={progressColors[index]} />
                             </div>
                         ))}
                      </div>
