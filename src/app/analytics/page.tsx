@@ -247,7 +247,7 @@ export default function AnalyticsPage() {
                 </div>
                 <MonthlyTrends />
                 <ForecastCard />
-                <div className="md:col-span-2 xl:col-span-4">
+                <div className="md:col-span-2 xl:col-span-4 space-y-6">
                     <SymptomAnalyzer />
                 </div>
            </div>
