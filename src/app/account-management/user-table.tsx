@@ -35,11 +35,12 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AddUserDialog } from './add-user-dialog';
-import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking, useAuth } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteUserDialog } from './delete-user-dialog';
+import { sendPasswordResetEmail } from 'firebase/auth';
 
 export function UserTable() {
     const [isAddUserOpen, setAddUserOpen] = useState(false);
@@ -48,6 +49,7 @@ export function UserTable() {
     const [userToEdit, setUserToEdit] = useState(null);
     const [userToDelete, setUserToDelete] = useState(null);
     const firestore = useFirestore();
+    const auth = useAuth();
     const { toast } = useToast();
 
     const usersQuery = useMemoFirebase(() => 
@@ -79,6 +81,23 @@ export function UserTable() {
 
         setDeleteUserOpen(false);
         setUserToDelete(null);
+    };
+    
+    const handleResetPassword = async (email) => {
+        try {
+            await sendPasswordResetEmail(auth, email);
+            toast({
+                title: 'Password Reset Email Sent',
+                description: `A password reset link has been sent to ${email}.`,
+            });
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not send password reset email. Please try again later.',
+            });
+            console.error("Error sending password reset email:", error);
+        }
     };
 
 
@@ -161,7 +180,7 @@ export function UserTable() {
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleResetPassword(user.email)}>
                           <KeyRound className="mr-2 h-4 w-4" />
                           Reset Password
                         </DropdownMenuItem>
