@@ -15,6 +15,10 @@
           "description": "Email address of the user.",
           "format": "email"
         },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Professional license number for Doctors and Nurses."
+        },
         "role": {
           "type": "string",
           "description": "Role of the user.",

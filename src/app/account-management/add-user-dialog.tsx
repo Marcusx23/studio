@@ -51,6 +51,7 @@ const rolePermissions = {
 const formSchema = z.object({
   fullName: z.string().min(1, { message: "Name is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
+  licenseNumber: z.string().optional(),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }).optional().or(z.literal('')),
   newPassword: z.string().min(6, { message: "New password must be at least 6 characters." }).optional().or(z.literal('')),
   adminPassword: z.string().optional(),
@@ -93,6 +94,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                 form.reset({
                     fullName: user.name || "",
                     email: user.email || "",
+                    licenseNumber: user.licenseNumber || "",
                     password: "",
                     newPassword: "",
                     adminPassword: "",
@@ -104,6 +106,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                 form.reset({
                     fullName: "",
                     email: "",
+                    licenseNumber: "",
                     password: "",
                     newPassword: "",
                     adminPassword: "",
@@ -126,6 +129,18 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true);
         try {
+            const userData: any = {
+                name: values.fullName,
+                email: values.email,
+                role: values.role,
+                status: values.status ? 'Active' : 'Inactive',
+                permissions: values.permissions,
+            };
+
+            if (values.role === 'Doctor' || values.role === 'Nurse') {
+                userData.licenseNumber = values.licenseNumber;
+            }
+
             if (isEditMode) {
                 // Update existing user
                 if (!firestore || !user?.id || !values.adminPassword) {
@@ -151,13 +166,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                 }
                 
                 const userDocRef = doc(firestore, "users", user.id);
-                await setDocumentNonBlocking(userDocRef, {
-                    name: values.fullName,
-                    email: values.email,
-                    role: values.role,
-                    status: values.status ? 'Active' : 'Inactive',
-                    permissions: values.permissions,
-                }, { merge: true });
+                await setDocumentNonBlocking(userDocRef, userData, { merge: true });
                 toast({
                     title: "Account Updated",
                     description: "User account has been successfully updated.",
@@ -178,12 +187,8 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                 if (firestore) {
                     const userDocRef = doc(firestore, "users", newUser.uid);
                     await setDocumentNonBlocking(userDocRef, {
-                        name: values.fullName,
-                        email: newUser.email,
-                        role: values.role,
+                        ...userData,
                         createdAt: serverTimestamp(),
-                        status: values.status ? 'Active' : 'Inactive',
-                        permissions: values.permissions,
                     }, { merge: true });
                 }
                  toast({
@@ -252,6 +257,43 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                             </FormItem>
                         )}
                      />
+                     <FormField
+                        control={form.control}
+                        name="role"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Role</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a role" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Admin">Admin</SelectItem>
+                                        <SelectItem value="Doctor">Doctor</SelectItem>
+                                        <SelectItem value="Nurse">Nurse</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                     />
+                    {(role === 'Doctor' || role === 'Nurse') && (
+                        <FormField
+                            control={form.control}
+                            name="licenseNumber"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>License No.</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Enter license number" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
                      {isEditMode ? (
                         <>
                              <FormField
@@ -296,28 +338,6 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                             )}
                          />
                      )}
-                     <FormField
-                        control={form.control}
-                        name="role"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Role</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select a role" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="Admin">Admin</SelectItem>
-                                        <SelectItem value="Doctor">Doctor</SelectItem>
-                                        <SelectItem value="Nurse">Nurse</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                     />
                     <FormField
                         control={form.control}
                         name="status"
@@ -382,7 +402,3 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     </Dialog>
   );
 }
-
-    
-
-    
