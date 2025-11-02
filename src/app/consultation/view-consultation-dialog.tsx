@@ -179,10 +179,12 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
       <DialogContent className="sm:max-w-4xl print-hidden">
         <DialogHeader>
           <DialogTitle>Consultation Details</DialogTitle>
-          <DialogDescription>
-            Viewing consultation for {consultation.clientName} on {consultationDate}.
-             <Badge variant={isDraft ? 'secondary' : 'default'} className="ml-2">{consultation.status}</Badge>
-          </DialogDescription>
+          <div className="flex items-center gap-2">
+            <DialogDescription>
+              Viewing consultation for {consultation.clientName} on {consultationDate}.
+            </DialogDescription>
+            <Badge variant={isDraft ? 'secondary' : 'default'}>{consultation.status}</Badge>
+          </div>
         </DialogHeader>
         
         <Tabs defaultValue="details">
