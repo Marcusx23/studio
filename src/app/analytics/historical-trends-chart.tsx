@@ -47,7 +47,7 @@ export function HistoricalTrendsChart() {
                 ))}
               </Pie>
                <Legend 
-                  wrapperStyle={{overflow: 'visible'}} 
+                  wrapperStyle={{overflow: 'visible', whiteSpace: 'normal', wordWrap: 'break-word'}} 
                   iconSize={10} 
                   formatter={legendFormatter}
                 />
