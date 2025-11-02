@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { BrainCircuit, AlertTriangle, Loader2 } from 'lucide-react';
 import { analyzeSymptoms, type SymptomAnalysisInput, type SymptomAnalysisOutput } from '@/ai/flows/symptom-analyzer-flow';
 import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export function SymptomAnalyzer() {
     const [symptoms, setSymptoms] = useState('');
@@ -50,9 +51,13 @@ export function SymptomAnalyzer() {
                 <Button onClick={handleAnalyze} disabled={loading || !symptoms.trim()}>
                 {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Analyzing...</> : 'Analyze Symptoms'}
                 </Button>
-                <p className="text-xs text-muted-foreground">
-                    This is an AI-generated prediction and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any medical concerns.
-                </p>
+                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
+                    <AlertTriangle className="h-4 w-4 !text-destructive" />
+                    <AlertTitle className="text-destructive">Disclaimer</AlertTitle>
+                    <AlertDescription className="text-destructive/90">
+                        This is an AI-generated prediction and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any medical concerns.
+                    </AlertDescription>
+                </Alert>
             </CardFooter>
         </Card>
 
