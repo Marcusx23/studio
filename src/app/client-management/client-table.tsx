@@ -358,6 +358,7 @@ export default function ClientTable() {
                     <TableHead>Last Name</TableHead>
                     <TableHead>First Name</TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Date Created</TableHead>
                     <TableHead>
                       <span className="sr-only">Actions</span>
                     </TableHead>
@@ -367,7 +368,7 @@ export default function ClientTable() {
                   {isLoading && (
                      Array.from({ length: itemsPerPage }).map((_, index) => (
                         <TableRow key={index}>
-                            <TableCell colSpan={4}>
+                            <TableCell colSpan={5}>
                                 <Skeleton className="h-8" />
                             </TableCell>
                         </TableRow>
@@ -378,6 +379,9 @@ export default function ClientTable() {
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>
                       <TableCell>{client.category}</TableCell>
+                      <TableCell>
+                        {client.createdAt?.toDate ? client.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                      </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
