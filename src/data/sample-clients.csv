@@ -1,0 +1,151 @@
+id,lastName,firstName,middleName,category,studentNo,academics.gradeLevel,academics.strand,academics.section,academics.schoolLevel,academics.course,parents.guardianName,birthday,age,height,weight,contactNumber,parents.fatherName,parents.fatherContact,parents.motherName,parents.motherContact,parents.guardianContact,lastVisit,createdAt,status
+1,Reyes,John Paul,M,student,20240001,Grade 1,N/A,A,Elementary,N/A,Maria Reyes,2017-01-15,7,120,22,N/A,Juan Reyes,N/A,Maria Reyes,N/A,N/A,N/A,2024-01-01,active
+2,Dela Cruz,Ana,S,student,20240002,Grade 2,N/A,B,Elementary,N/A,Sofia Dela Cruz,2016-02-20,8,125,25,N/A,Pedro Dela Cruz,N/A,Sofia Dela Cruz,N/A,N/A,N/A,2024-01-01,active
+3,Garcia,Luis,T,student,20240003,Grade 3,N/A,A,Elementary,N/A,Teresa Garcia,2015-03-10,9,130,28,N/A,Lito Garcia,N/A,Teresa Garcia,N/A,N/A,N/A,2024-01-01,active
+4,Santos,Maria,C,student,20240004,Grade 4,N/A,C,Elementary,N/A,Carla Santos,2014-04-25,10,135,32,N/A,Carlos Santos,N/A,Carla Santos,N/A,N/A,N/A,2024-01-01,active
+5,Lim,Jose,R,student,20240005,Grade 5,N/A,B,Elementary,N/A,Rita Lim,2013-05-30,11,140,35,N/A,Roberto Lim,N/A,Rita Lim,N/A,N/A,N/A,2024-01-01,active
+6,Torres,Sofia,L,student,20240006,Grade 6,N/A,A,Elementary,N/A,Laura Torres,2012-06-15,12,145,40,N/A,Leo Torres,N/A,Laura Torres,N/A,N/A,N/A,2024-01-01,active
+7,Ramos,Miguel,F,student,20240007,Grade 7,N/A,Sapphire,Junior High,N/A,Fe Ramos,2011-07-20,13,150,45,N/A,Felix Ramos,N/A,Fe Ramos,N/A,N/A,N/A,2024-01-01,active
+8,Mendoza,Isabella,G,student,20240008,Grade 8,N/A,Ruby,Junior High,N/A,Gigi Mendoza,2010-08-10,14,155,50,N/A,Gino Mendoza,N/A,Gigi Mendoza,N/A,N/A,N/A,2024-01-01,active
+9,Castro,Diego,H,student,20240009,Grade 9,N/A,Emerald,Junior High,N/A,Helen Castro,2009-09-05,15,160,55,N/A,Hector Castro,N/A,Helen Castro,N/A,N/A,N/A,2024-01-01,active
+10,Mercado,Elena,I,student,20240010,Grade 10,N/A,Diamond,Junior High,N/A,Irene Mercado,2008-10-12,16,162,58,N/A,Ivan Mercado,N/A,Irene Mercado,N/A,N/A,N/A,2024-01-01,active
+11,Fernandez,Carlos,A,student,20240011,Grade 11,STEM,A,Senior High,N/A,Anna Fernandez,2007-11-18,17,165,60,N/A,Carlito Fernandez,N/A,Anna Fernandez,N/A,N/A,N/A,2024-01-01,active
+12,Cruz,Bianca,B,student,20240012,Grade 12,ABM,B,Senior High,N/A,Belen Cruz,2006-12-24,18,158,54,N/A,Benny Cruz,N/A,Belen Cruz,N/A,N/A,N/A,2024-01-01,active
+13,Gonzales,David,C,student,20240013,Grade 11,HUMSS,C,Senior High,N/A,Cora Gonzales,2007-01-30,17,170,65,N/A,Cesar Gonzales,N/A,Cora Gonzales,N/A,N/A,N/A,2024-01-01,active
+14,Lopez,Fiona,D,student,20240014,Grade 12,TVL,A,Senior High,N/A,Dina Lopez,2006-02-14,18,160,56,N/A,Danny Lopez,N/A,Dina Lopez,N/A,N/A,N/A,2024-01-01,active
+15,Perez,Gabriel,E,student,20240015,1st Year,N/A,A,College,BSIT,Eva Perez,2005-03-22,19,175,70,N/A,Edgar Perez,N/A,Eva Perez,N/A,N/A,N/A,2024-01-01,active
+16,Gomez,Hannah,F,student,20240016,2nd Year,N/A,B,College,BSCS,Faye Gomez,2004-04-18,20,163,59,N/A,Fred Gomez,N/A,Faye Gomez,N/A,N/A,N/A,2024-01-01,active
+17,Aquino,Ivan,G,student,20240017,3rd Year,N/A,C,College,BSECE,Gina Aquino,2003-05-28,21,178,75,N/A,Gary Aquino,N/A,Gina Aquino,N/A,N/A,N/A,2024-01-01,active
+18,Salazar,Julia,H,student,20240018,4th Year,N/A,A,College,BSME,Hilda Salazar,2002-06-08,22,166,62,N/A,Henry Salazar,N/A,Hilda Salazar,N/A,N/A,N/A,2024-01-01,active
+19,Villanueva,Kevin,I,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1990-07-14,34,170,68,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+20,Yap,Laura,J,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1985-08-21,39,161,57,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+21,Aguilar,Marco,K,student,20240021,Grade 1,N/A,A,Elementary,N/A,Karen Aguilar,2017-02-11,7,121,23,N/A,Kiko Aguilar,N/A,Karen Aguilar,N/A,N/A,N/A,2024-01-01,active
+22,Bautista,Nina,L,student,20240022,Grade 2,N/A,B,Elementary,N/A,Lina Bautista,2016-03-16,8,126,26,N/A,Lando Bautista,N/A,Lina Bautista,N/A,N/A,N/A,2024-01-01,active
+23,Cordero,Oscar,M,student,20240023,Grade 3,N/A,A,Elementary,N/A,Myra Cordero,2015-04-21,9,131,29,N/A,Manny Cordero,N/A,Myra Cordero,N/A,N/A,N/A,2024-01-01,active
+24,Delos Santos,Pia,N,student,20240024,Grade 4,N/A,C,Elementary,N/A,Nora Delos Santos,2014-05-26,10,136,33,N/A,Nilo Delos Santos,N/A,Nora Delos Santos,N/A,N/A,N/A,2024-01-01,active
+25,Escobar,Quinn,O,student,20240025,Grade 5,N/A,B,Elementary,N/A,Olive Escobar,2013-06-01,11,141,36,N/A,Omar Escobar,N/A,Olive Escobar,N/A,N/A,N/A,2024-01-01,active
+26,Francisco,Rafael,P,student,20240026,Grade 6,N/A,A,Elementary,N/A,Patty Francisco,2012-07-06,12,146,41,N/A,Pablo Francisco,N/A,Patty Francisco,N/A,N/A,N/A,2024-01-01,active
+27,Guevarra,Sara,Q,student,20240027,Grade 7,N/A,Sapphire,Junior High,N/A,Queenie Guevarra,2011-08-11,13,151,46,N/A,Quincy Guevarra,N/A,Queenie Guevarra,N/A,N/A,N/A,2024-01-01,active
+28,Hernandez,Tina,R,student,20240028,Grade 8,N/A,Ruby,Junior High,N/A,Rose Hernandez,2010-09-16,14,156,51,N/A,Ricky Hernandez,N/A,Rose Hernandez,N/A,N/A,N/A,2024-01-01,active
+29,Ignacio,Uriel,S,student,20240029,Grade 9,N/A,Emerald,Junior High,N/A,Susan Ignacio,2009-10-21,15,161,56,N/A,Sam Ignacio,N/A,Susan Ignacio,N/A,N/A,N/A,2024-01-01,active
+30,Jimenez,Vince,T,student,20240030,Grade 10,N/A,Diamond,Junior High,N/A,Tanya Jimenez,2008-11-26,16,163,59,N/A,Tom Jimenez,N/A,Tanya Jimenez,N/A,N/A,N/A,2024-01-01,active
+31,Lacson,Wanda,U,student,20240031,Grade 11,STEM,A,Senior High,N/A,Ursula Lacson,2007-12-01,17,166,61,N/A,Ulysses Lacson,N/A,Ursula Lacson,N/A,N/A,N/A,2024-01-01,active
+32,Magno,Xander,V,student,20240032,Grade 12,ABM,B,Senior High,N/A,Vicky Magno,2006-01-06,18,159,55,N/A,Victor Magno,N/A,Vicky Magno,N/A,N/A,N/A,2024-01-01,active
+33,Navarro,Yara,W,student,20240033,Grade 11,HUMSS,C,Senior High,N/A,Wilma Navarro,2007-02-11,17,171,66,N/A,Wally Navarro,N/A,Wilma Navarro,N/A,N/A,N/A,2024-01-01,active
+34,Ocampo,Zane,X,student,20240034,Grade 12,TVL,A,Senior High,N/A,Xenia Ocampo,2006-03-18,18,161,57,N/A,Xavier Ocampo,N/A,Xenia Ocampo,N/A,N/A,N/A,2024-01-01,active
+35,Pascual,Aaron,Y,student,20240035,1st Year,N/A,A,College,BSCE,Yolly Pascual,2005-04-23,19,176,71,N/A,Yoyoy Pascual,N/A,Yolly Pascual,N/A,N/A,N/A,2024-01-01,active
+36,Quizon,Bella,Z,student,20240036,2nd Year,N/A,B,College,BSEE,Zeny Quizon,2004-05-29,20,164,60,N/A,Zorro Quizon,N/A,Zeny Quizon,N/A,N/A,N/A,2024-01-01,active
+37,Reyes,Chris,A,student,20240037,3rd Year,N/A,C,College,BSPsych,Alma Reyes,2003-06-04,21,179,76,N/A,Arthur Reyes,N/A,Alma Reyes,N/A,N/A,N/A,2024-01-01,active
+38,Sison,Dianne,B,student,20240038,4th Year,N/A,A,College,BSBio,Betty Sison,2002-07-10,22,167,63,N/A,Bruno Sison,N/A,Betty Sison,N/A,N/A,N/A,2024-01-01,active
+39,Tan,Edward,C,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1991-08-16,33,171,69,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+40,Uy,Francine,D,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1986-09-23,38,162,58,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+41,Valencia,George,E,student,20240041,Grade 1,N/A,A,Elementary,N/A,Elma Valencia,2017-03-09,7,122,24,N/A,Elmer Valencia,N/A,Elma Valencia,N/A,N/A,N/A,2024-01-01,active
+42,Wong,Helen,F,student,20240042,Grade 2,N/A,B,Elementary,N/A,Flor Wong,2016-04-14,8,127,27,N/A,Frank Wong,N/A,Flor Wong,N/A,N/A,N/A,2024-01-01,active
+43,Xavier,Ian,G,student,20240043,Grade 3,N/A,A,Elementary,N/A,Grace Xavier,2015-05-19,9,132,30,N/A,Greg Xavier,N/A,Grace Xavier,N/A,N/A,N/A,2024-01-01,active
+44,Ybarra,Jade,H,student,20240044,Grade 4,N/A,C,Elementary,N/A,Hope Ybarra,2014-06-24,10,137,34,N/A,Harvey Ybarra,N/A,Hope Ybarra,N/A,N/A,N/A,2024-01-01,active
+45,Zulueta,Ken,I,student,20240045,Grade 5,N/A,B,Elementary,N/A,Iris Zulueta,2013-07-29,11,142,37,N/A,Ike Zulueta,N/A,Iris Zulueta,N/A,N/A,N/A,2024-01-01,active
+46,Alonzo,Leo,J,student,20240046,Grade 6,N/A,A,Elementary,N/A,Joy Alonzo,2012-08-03,12,147,42,N/A,Jack Alonzo,N/A,Joy Alonzo,N/A,N/A,N/A,2024-01-01,active
+47,Bernardo,Mia,K,student,20240047,Grade 7,N/A,Sapphire,Junior High,N/A,Kate Bernardo,2011-09-08,13,152,47,N/A,Kevin Bernardo,N/A,Kate Bernardo,N/A,N/A,N/A,2024-01-01,active
+48,Corpuz,Noel,L,student,20240048,Grade 8,N/A,Ruby,Junior High,N/A,Liza Corpuz,2010-10-13,14,157,52,N/A,Larry Corpuz,N/A,Liza Corpuz,N/A,N/A,N/A,2024-01-01,active
+49,Domingo,Owen,M,student,20240049,Grade 9,N/A,Emerald,Junior High,N/A,Mona Domingo,2009-11-18,15,162,57,N/A,Mike Domingo,N/A,Mona Domingo,N/A,N/A,N/A,2024-01-01,active
+50,Enriquez,Paul,N,student,20240050,Grade 10,N/A,Diamond,Junior High,N/A,Nancy Enriquez,2008-12-23,16,164,60,N/A,Noel Enriquez,N/A,Nancy Enriquez,N/A,N/A,N/A,2024-01-01,active
+51,Flores,Quentin,O,student,20240051,Grade 11,STEM,A,Senior High,N/A,Olive Flores,2007-01-28,17,167,62,N/A,Oscar Flores,N/A,Olive Flores,N/A,N/A,N/A,2024-01-01,active
+52,Imperial,Roy,P,student,20240052,Grade 12,ABM,B,Senior High,N/A,Pam Imperial,2006-02-02,18,160,56,N/A,Pete Imperial,N/A,Pam Imperial,N/A,N/A,N/A,2024-01-01,active
+53,Jacinto,Sam,Q,student,20240053,Grade 11,HUMSS,C,Senior High,N/A,Queenie Jacinto,2007-03-09,17,172,67,N/A,Quentin Jacinto,N/A,Queenie Jacinto,N/A,N/A,N/A,2024-01-01,active
+54,Lara,Tom,R,student,20240054,Grade 12,TVL,A,Senior High,N/A,Rita Lara,2006-04-14,18,162,58,N/A,Roy Lara,N/A,Rita Lara,N/A,N/A,N/A,2024-01-01,active
+55,Manalo,Vic,S,student,20240055,1st Year,N/A,A,College,BSED,Sarah Manalo,2005-05-20,19,177,72,N/A,Steve Manalo,N/A,Sarah Manalo,N/A,N/A,N/A,2024-01-01,active
+56,Nolasco,Will,T,student,20240056,2nd Year,N/A,B,College,BSN,Tess Nolasco,2004-06-25,20,165,61,N/A,Tony Nolasco,N/A,Tess Nolasco,N/A,N/A,N/A,2024-01-01,active
+57,Ortega,Xavier,U,student,20240057,3rd Year,N/A,C,College,AB Comm,Una Ortega,2003-07-31,21,180,77,N/A,Utoy Ortega,N/A,Una Ortega,N/A,N/A,N/A,2024-01-01,active
+58,Pineda,Yael,V,student,20240058,4th Year,N/A,A,College,BSA,Vina Pineda,2002-08-06,22,168,64,N/A,Vico Pineda,N/A,Vina Pineda,N/A,N/A,N/A,2024-01-01,active
+59,Quintana,Zeke,W,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1992-09-12,32,172,70,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+60,Romero,Alex,X,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1987-10-19,37,163,59,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+61,Soriano,Ben,Y,student,20240061,Grade 1,N/A,A,Elementary,N/A,Yara Soriano,2017-04-07,7,123,24,N/A,Yul Soriano,N/A,Yara Soriano,N/A,N/A,N/A,2024-01-01,active
+62,Tolentino,Cathy,Z,student,20240062,Grade 2,N/A,B,Elementary,N/A,Zack Tolentino,2016-05-12,8,128,27,N/A,Zeke Tolentino,N/A,Zoe Tolentino,N/A,N/A,N/A,2024-01-01,active
+63,Umali,Dan,A,student,20240063,Grade 3,N/A,A,Elementary,N/A,Amy Umali,2015-06-17,9,133,30,N/A,Art Umali,N/A,Amy Umali,N/A,N/A,N/A,2024-01-01,active
+64,Vargas,Erik,B,student,20240064,Grade 4,N/A,C,Elementary,N/A,Bea Vargas,2014-07-22,10,138,34,N/A,Ben Vargas,N/A,Bea Vargas,N/A,N/A,N/A,2024-01-01,active
+65,Yee,Faye,C,student,20240065,Grade 5,N/A,B,Elementary,N/A,Chloe Yee,2013-08-27,11,143,37,N/A,Charles Yee,N/A,Chloe Yee,N/A,N/A,N/A,2024-01-01,active
+66,Zapanta,Gail,D,student,20240066,Grade 6,N/A,A,Elementary,N/A,Dory Zapanta,2012-09-01,12,148,42,N/A,Dan Zapanta,N/A,Dory Zapanta,N/A,N/A,N/A,2024-01-01,active
+67,Abad,Hans,E,student,20240067,Grade 7,N/A,Sapphire,Junior High,N/A,Eva Abad,2011-10-06,13,153,47,N/A,Ed Abad,N/A,Eva Abad,N/A,N/A,N/A,2024-01-01,active
+68,Briones,Ian,F,student,20240068,Grade 8,N/A,Ruby,Junior High,N/A,Fely Briones,2010-11-11,14,158,52,N/A,Fred Briones,N/A,Fely Briones,N/A,N/A,N/A,2024-01-01,active
+69,Cuenca,Jake,G,student,20240069,Grade 9,N/A,Emerald,Junior High,N/A,Gia Cuenca,2009-12-16,15,163,57,N/A,Gus Cuenca,N/A,Gia Cuenca,N/A,N/A,N/A,2024-01-01,active
+70,Dizon,Kim,H,student,20240070,Grade 10,N/A,Diamond,Junior High,N/A,Hana Dizon,2008-01-21,16,165,60,N/A,Hon Dizon,N/A,Hana Dizon,N/A,N/A,N/A,2024-01-01,active
+71,Esguerra,Liam,I,student,20240071,Grade 11,STEM,A,Senior High,N/A,Ina Esguerra,2007-02-26,17,168,63,N/A,Ian Esguerra,N/A,Ina Esguerra,N/A,N/A,N/A,2024-01-01,active
+72,Fabian,Moe,J,student,20240072,Grade 12,ABM,B,Senior High,N/A,Joy Fabian,2006-03-03,18,161,57,N/A,Joe Fabian,N/A,Joy Fabian,N/A,N/A,N/A,2024-01-01,active
+73,Galang,Nate,K,student,20240073,Grade 11,HUMSS,C,Senior High,N/A,Kim Galang,2007-04-08,17,173,68,N/A,Ken Galang,N/A,Kim Galang,N/A,N/A,N/A,2024-01-01,active
+74,Hidalgo,Omar,L,student,20240074,Grade 12,TVL,A,Senior High,N/A,Liz Hidalgo,2006-05-13,18,163,59,N/A,Leo Hidalgo,N/A,Liz Hidalgo,N/A,N/A,N/A,2024-01-01,active
+75,Isla,Pete,M,student,20240075,1st Year,N/A,A,College,BFA,May Isla,2005-06-18,19,178,73,N/A,Max Isla,N/A,May Isla,N/A,N/A,N/A,2024-01-01,active
+76,Javier,Quin,N,student,20240076,2nd Year,N/A,B,College,BSArch,Nena Javier,2004-07-24,20,166,62,N/A,Nelson Javier,N/A,Nena Javier,N/A,N/A,N/A,2024-01-01,active
+77,Lacsamana,Raj,O,student,20240077,3rd Year,N/A,C,College,BSChem,Ona Lacsamana,2003-08-29,21,181,78,N/A,Omar Lacsamana,N/A,Ona Lacsamana,N/A,N/A,N/A,2024-01-01,active
+78,Madlang,Stan,P,student,20240078,4th Year,N/A,A,College,BSPhysics,Pat Madlang,2002-09-04,22,169,65,N/A,Pio Madlang,N/A,Pat Madlang,N/A,N/A,N/A,2024-01-01,active
+79,Neri,Tad,Q,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1993-10-10,31,173,71,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+80,Ocampo,Uno,R,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1988-11-16,36,164,60,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+81,Ponce,Vince,S,student,20240081,Grade 1,N/A,A,Elementary,N/A,Sue Ponce,2017-05-05,7,124,25,N/A,Sol Ponce,N/A,Sue Ponce,N/A,N/A,N/A,2024-01-01,active
+82,Querido,Walt,T,student,20240082,Grade 2,N/A,B,Elementary,N/A,Thea Querido,2016-06-10,8,129,28,N/A,Ted Querido,N/A,Thea Querido,N/A,N/A,N/A,2024-01-01,active
+83,Rivera,Xean,U,student,20240083,Grade 3,N/A,A,Elementary,N/A,Ula Rivera,2015-07-15,9,134,31,N/A,Uri Rivera,N/A,Ula Rivera,N/A,N/A,N/A,2024-01-01,active
+84,Samson,Yul,V,student,20240084,Grade 4,N/A,C,Elementary,N/A,Vangie Samson,2014-08-20,10,139,35,N/A,Val Samson,N/A,Vangie Samson,N/A,N/A,N/A,2024-01-01,active
+85,Tadeo,Zac,W,student,20240085,Grade 5,N/A,B,Elementary,N/A,Wina Tadeo,2013-09-25,11,144,38,N/A,Walt Tadeo,N/A,Wina Tadeo,N/A,N/A,N/A,2024-01-01,active
+86,Ursua,Al,X,student,20240086,Grade 6,N/A,A,Elementary,N/A,Xyza Ursua,2012-10-30,12,149,43,N/A,Xerox Ursua,N/A,Xyza Ursua,N/A,N/A,N/A,2024-01-01,active
+87,Villamor,Bea,Y,student,20240087,Grade 7,N/A,Sapphire,Junior High,N/A,Yen Villamor,2011-11-04,13,154,48,N/A,Yoyit Villamor,N/A,Yen Villamor,N/A,N/A,N/A,2024-01-01,active
+88,Yabut,Ced,Z,student,20240088,Grade 8,N/A,Ruby,Junior High,N/A,Zelda Yabut,2010-12-09,14,159,53,N/A,Zac Yabut,N/A,Zelda Yabut,N/A,N/A,N/A,2024-01-01,active
+89,Zarate,Dale,A,student,20240089,Grade 9,N/A,Emerald,Junior High,N/A,Ara Zarate,2009-01-14,15,164,58,N/A,Art Zarate,N/A,Ara Zarate,N/A,N/A,N/A,2024-01-01,active
+90,Abella,Eli,B,student,20240090,Grade 10,N/A,Diamond,Junior High,N/A,Beth Abella,2008-02-19,16,166,61,N/A,Bob Abella,N/A,Beth Abella,N/A,N/A,N/A,2024-01-01,active
+91,Barrios,Flo,C,student,20240091,Grade 11,STEM,A,Senior High,N/A,Cris Barrios,2007-03-26,17,169,64,N/A,Coy Barrios,N/A,Cris Barrios,N/A,N/A,N/A,2024-01-01,active
+92,Coronel,Gio,D,student,20240092,Grade 12,ABM,B,Senior High,N/A,Deb Coronel,2006-04-01,18,162,58,N/A,Don Coronel,N/A,Deb Coronel,N/A,N/A,N/A,2024-01-01,active
+93,Dantes,Hil,E,student,20240093,Grade 11,HUMSS,C,Senior High,N/A,Ena Dantes,2007-05-07,17,174,69,N/A,Ed Dantes,N/A,Ena Dantes,N/A,N/A,N/A,2024-01-01,active
+94,Estrella,Ivy,F,student,20240094,Grade 12,TVL,A,Senior High,N/A,Fe Estrella,2006-06-12,18,164,60,N/A,Flo Estrella,N/A,Fe Estrella,N/A,N/A,N/A,2024-01-01,active
+95,Fajardo,Jed,G,student,20240095,1st Year,N/A,A,College,BSMath,Gigi Fajardo,2005-07-18,19,179,74,N/A,Gus Fajardo,N/A,Gigi Fajardo,N/A,N/A,N/A,2024-01-01,active
+96,Guerrero,Kai,H,student,20240096,2nd Year,N/A,B,College,BSChemEng,Hani Guerrero,2004-08-23,20,167,63,N/A,Han Guerrero,N/A,Hani Guerrero,N/A,N/A,N/A,2024-01-01,active
+97,Henson,Luke,I,student,20240097,3rd Year,NA,C,College,BSAgri,Ida Henson,2003-09-28,21,182,79,N/A,Igo Henson,N/A,Ida Henson,N/A,N/A,N/A,2024-01-01,active
+98,Ilagan,Matt,J,student,20240098,4th Year,N/A,A,College,BSForestry,Jen Ilagan,2002-10-03,22,170,66,N/A,Jo Ilagan,N/A,Jen Ilagan,N/A,N/A,N/A,2024-01-01,active
+99,Jota,Neil,K,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1994-11-09,30,174,72,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+100,Kung,Oli,L,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1989-12-15,35,165,61,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+101,Ledesma,Pam,M,student,20240101,Grade 1,N/A,A,Elementary,N/A,Mina Ledesma,2017-06-03,7,125,25,N/A,Migs Ledesma,N/A,Mina Ledesma,N/A,N/A,N/A,2024-01-01,active
+102,Morales,Quim,N,student,20240102,Grade 2,N/A,B,Elementary,N/A,Nina Morales,2016-07-08,8,130,28,N/A,Noy Morales,N/A,Nina Morales,N/A,N/A,N/A,2024-01-01,active
+103,Nunez,Rico,O,student,20240103,Grade 3,N/A,A,Elementary,N/A,Ona Nunez,2015-08-13,9,135,31,N/A,Oca Nunez,N/A,Ona Nunez,N/A,N/A,N/A,2024-01-01,active
+104,Palma,Sol,P,student,20240104,Grade 4,N/A,C,Elementary,N/A,Pia Palma,2014-09-18,10,140,35,N/A,Paco Palma,N/A,Pia Palma,N/A,N/A,N/A,2024-01-01,active
+105,Quezon,Tim,Q,student,20240105,Grade 5,N/A,B,Elementary,N/A,Queen Quezon,2013-10-23,11,145,38,N/A,Quin Quezon,N/A,Queen Quezon,N/A,N/A,N/A,2024-01-01,active
+106,Roldan,Uli,R,student,20240106,Grade 6,N/A,A,Elementary,N/A,Rae Roldan,2012-11-28,12,150,43,N/A,Ray Roldan,N/A,Rae Roldan,N/A,N/A,N/A,2024-01-01,active
+107,Salcedo,Van,S,student,20240107,Grade 7,N/A,Sapphire,Junior High,N/A,Sol Salcedo,2011-12-03,13,155,48,N/A,Sal Salcedo,N/A,Sol Salcedo,N/A,N/A,N/A,2024-01-01,active
+108,Tiongson,Wes,T,student,20240108,Grade 8,N/A,Ruby,Junior High,N/A,Tala Tiongson,2010-01-08,14,160,53,N/A,Tad Tiongson,N/A,Tala Tiongson,N/A,N/A,N/A,2024-01-01,active
+109,Umerez,Xenon,U,student,20240109,Grade 9,N/A,Emerald,Junior High,N/A,Una Umerez,2009-02-13,15,165,58,N/A,Uno Umerez,N/A,Una Umerez,N/A,N/A,N/A,2024-01-01,active
+110,Velez,Yani,V,student,20240110,Grade 10,N/A,Diamond,Junior High,N/A,Vanna Velez,2008-03-20,16,167,61,N/A,Van Velez,N/A,Vanna Velez,N/A,N/A,N/A,2024-01-01,active
+111,Yulo,Zia,W,student,20240111,Grade 11,STEM,A,Senior High,N/A,Wena Yulo,2007-04-25,17,170,65,N/A,Walt Yulo,N/A,Wena Yulo,N/A,N/A,N/A,2024-01-01,active
+112,Zuluaga,Ace,X,student,20240112,Grade 12,ABM,B,Senior High,N/A,Xyla Zuluaga,2006-05-31,18,163,59,N/A,Xan Zuluaga,N/A,Xyla Zuluaga,N/A,N/A,N/A,2024-01-01,active
+113,Alcantara,Bas,Y,student,20240113,Grade 11,HUMSS,C,Senior High,N/A,Yda Alcantara,2007-06-06,17,175,70,N/A,Yul Alcantara,N/A,Yda Alcantara,N/A,N/A,N/A,2024-01-01,active
+114,Beltran,Cid,Z,student,20240114,Grade 12,TVL,A,Senior High,N/A,Zia Beltran,2006-07-12,18,165,61,N/A,Zed Beltran,N/A,Zia Beltran,N/A,N/A,N/A,2024-01-01,active
+115,Castillo,Dan,A,student,20240115,1st Year,N/A,A,College,BS IE,Ana Castillo,2005-08-17,19,180,75,N/A,Art Castillo,N/A,Ana Castillo,N/A,N/A,N/A,2024-01-01,active
+116,David,Ed,B,student,20240116,2nd Year,N/A,B,College,BS ChE,Bea David,2004-09-22,20,168,64,N/A,Ben David,N/A,Bea David,N/A,N/A,N/A,2024-01-01,active
+117,Evangelista,Fil,C,student,20240117,3rd Year,N/A,C,College,BS Acct,Cora Evangelista,2003-10-27,21,183,80,N/A,Cal Evangelista,N/A,Cora Evangelista,N/A,N/A,N/A,2024-01-01,active
+118,Feliciano,Gus,D,student,20240118,4th Year,N/A,A,College,BPE,Dina Feliciano,2002-11-02,22,171,67,N/A,Dan Feliciano,N/A,Dina Feliciano,N/A,N/A,N/A,2024-01-01,active
+119,Garcia,Hal,E,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1995-12-08,29,175,73,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+120,Hernando,Ito,F,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1990-01-14,34,166,62,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+121,Jalandoni,Kat,G,student,20240121,Grade 1,N/A,A,Elementary,N/A,Gigi Jalandoni,2017-07-01,7,126,26,N/A,Gino Jalandoni,N/A,Gigi Jalandoni,N/A,N/A,N/A,2024-01-01,active
+122,Kison,Luz,H,student,20240122,Grade 2,N/A,B,Elementary,N/A,Hera Kison,2016-08-06,8,131,29,N/A,Hans Kison,N/A,Hera Kison,N/A,N/A,N/A,2024-01-01,active
+123,Laurel,Mon,I,student,20240123,Grade 3,N/A,A,Elementary,N/A,Iris Laurel,2015-09-11,9,136,32,N/A,Ike Laurel,N/A,Iris Laurel,N/A,N/A,N/A,2024-01-01,active
+124,Manansala,Noy,J,student,20240124,Grade 4,N/A,C,Elementary,N/A,Jade Manansala,2014-10-16,10,141,36,N/A,Jo Manansala,N/A,Jade Manansala,N/A,N/A,N/A,2024-01-01,active
+125,Noble,Paz,K,student,20240125,Grade 5,N/A,B,Elementary,N/A,Kat Noble,2013-11-21,11,146,39,N/A,Kix Noble,N/A,Kat Noble,N/A,N/A,N/A,2024-01-01,active
+126,Oliveros,Red,L,student,20240126,Grade 6,N/A,A,Elementary,N/A,Lia Oliveros,2012-12-26,12,151,44,N/A,Leo Oliveros,N/A,Lia Oliveros,N/A,N/A,N/A,2024-01-01,active
+127,Pardo,Sid,M,student,20240127,Grade 7,N/A,Sapphire,Junior High,N/A,Meg Pardo,2011-01-31,13,156,49,N/A,Max Pardo,N/A,Meg Pardo,N/A,N/A,N/A,2024-01-01,active
+128,Ramirez,Ted,N,student,20240128,Grade 8,N/A,Ruby,Junior High,N/A,Nora Ramirez,2010-02-05,14,161,54,N/A,Ned Ramirez,N/A,Nora Ramirez,N/A,N/A,N/A,2024-01-01,active
+129,Sotto,Val,O,student,20240129,Grade 9,N/A,Emerald,Junior High,N/A,Ona Sotto,2009-03-12,15,166,59,N/A,Oyo Sotto,N/A,Ona Sotto,N/A,N/A,N/A,2024-01-01,active
+130,Tiu,Wil,P,student,20240130,Grade 10,N/A,Diamond,Junior High,N/A,Pia Tiu,2008-04-17,16,168,62,N/A,Pip Tiu,N/A,Pia Tiu,N/A,N/A,N/A,2024-01-01,active
+131,Ventura,Yul,Q,student,20240131,Grade 11,STEM,A,Senior High,N/A,Quinn Ventura,2007-05-23,17,171,66,N/A,Quin Ventura,N/A,Quinn Ventura,N/A,N/A,N/A,2024-01-01,active
+132,Yuan,Zac,R,student,20240132,Grade 12,ABM,B,Senior High,N/A,Ria Yuan,2006-06-28,18,164,60,N/A,Ren Yuan,N/A,Ria Yuan,N/A,N/A,N/A,2024-01-01,active
+133,Zamora,Art,S,student,20240133,Grade 11,HUMSS,C,Senior High,N/A,Sia Zamora,2007-07-04,17,176,71,N/A,Sam Zamora,N/A,Sia Zamora,N/A,N/A,N/A,2024-01-01,active
+134,Alonzo,Boy,T,student,20240134,Grade 12,TVL,A,Senior High,N/A,Tia Alonzo,2006-08-09,18,166,62,N/A,Tom Alonzo,N/A,Tia Alonzo,N/A,N/A,N/A,2024-01-01,active
+135,Besa,Cal,U,student,20240135,1st Year,N/A,A,College,BS Econ,Una Besa,2005-09-14,19,181,76,N/A,Ugo Besa,N/A,Una Besa,N/A,N/A,N/A,2024-01-01,active
+136,Crisologo,Don,V,student,20240136,2nd Year,N/A,B,College,BS FoodTech,Vina Crisologo,2004-10-19,20,169,65,N/A,Val Crisologo,N/A,Vina Crisologo,N/A,N/A,N/A,2024-01-01,active
+137,De Leon,Egan,W,student,20240137,3rd Year,N/A,C,College,BS Nutrition,Wina De Leon,2003-11-24,21,184,81,N/A,Walt De Leon,N/A,Wina De Leon,N/A,N/A,N/A,2024-01-01,active
+138,Ejercito,Fin,X,student,20240138,4th Year,N/A,A,College,BS Tourism,Xyza Ejercito,2002-12-30,22,172,68,N/A,Xan Ejercito,N/A,Xyza Ejercito,N/A,N/A,N/A,2024-01-01,active
+139,Gatchalian,Hon,Y,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1996-01-05,28,176,74,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+140,Hilado,Jon,Z,other,N/A,N/A,N/A,N/A,N/A,N/A,N/A,1991-02-10,33,167,63,N/A,N/A,N/A,N/A,N/A,N/A,N/A,2024-01-01,active
+141,Joson,Leo,A,student,20240141,Grade 1,N/A,A,Elementary,N/A,Ana Joson,2017-08-11,7,127,27,N/A,Al Joson,N/A,Ana Joson,N/A,N/A,N/A,2024-01-01,active
+142,Laude,Milo,B,student,20240142,Grade 2,N/A,B,Elementary,N/A,Bea Laude,2016-09-16,8,132,30,N/A,Ben Laude,N/A,Bea Laude,N/A,N/A,N/A,2024-01-01,active
+143,Macapagal,Nino,C,student,20240143,Grade 3,N/A,A,Elementary,N/A,Cora Macapagal,2015-10-21,9,137,33,N/A,Cal Macapagal,N/A,Cora Macapagal,N/A,N/A,N/A,2024-01-01,active
+144,Nieva,Obet,D,student,20240144,Grade 4,N/A,C,Elementary,N/A,Deb Nieva,2014-11-26,10,142,37,N/A,Dan Nieva,N/A,Deb Nieva,N/A,N/A,N/A,2024-01-01,active
+145,Padilla,Pip,E,student,20240145,Grade 5,N/A,B,Elementary,N/A,Eva Padilla,2013-12-01,11,147,40,N/A,Ed Padilla,N/A,Eva Padilla,N/A,N/A,N/A,2024-01-01,active
+146,Quintos,Rap,F,student,20240146,Grade 6,N/A,A,Elementary,N/A,Fe Quintos,2012-01-06,12,152,45,N/A,Flo Quintos,N/A,Fe Quintos,N/A,N/A,N/A,2024-01-01,active
+147,Roco,Sal,G,student,20240147,Grade 7,N/A,Sapphire,Junior High,N/A,Gia Roco,2011-02-11,13,157,50,N/A,Gino Roco,N/A,Gia Roco,N/A,N/A,N/A,2024-01-01,active
+148,Tamayo,Uy,H,student,20240148,Grade 8,N/A,Ruby,Junior High,N/A,Hana Tamayo,2010-03-18,14,162,55,N/A,Hon Tamayo,N/A,Hana Tamayo,N/A,N/A,N/A,2024-01-01,active
+149,Valdez,Vic,I,student,20240149,Grade 9,N/A,Emerald,Junior High,N/A,Ina Valdez,2009-04-23,15,167,60,N/A,Ian Valdez,N/A,Ina Valdez,N/A,N/A,N/A,2024-01-01,active
+150,Yson,Zan,J,student,20240150,Grade 10,N/A,Diamond,Junior High,N/A,Joy Yson,2008-05-29,16,169,63,N/A,Jo Yson,N/A,Joy Yson,N/A,N/A,N/A,2024-01-01,active
