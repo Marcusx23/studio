@@ -46,10 +46,13 @@ export function SymptomAnalyzer() {
                 onChange={(e) => setSymptoms(e.target.value)}
                 />
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex-col items-start gap-4">
                 <Button onClick={handleAnalyze} disabled={loading || !symptoms.trim()}>
                 {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Analyzing...</> : 'Analyze Symptoms'}
                 </Button>
+                <p className="text-xs text-muted-foreground">
+                    This is an AI-generated prediction and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any medical concerns.
+                </p>
             </CardFooter>
         </Card>
 
