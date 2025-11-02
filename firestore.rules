@@ -6,11 +6,11 @@ service cloud.firestore {
      * @description Controls access to user profile documents.
      * @path /databases/{database}/documents/users/{userId}
      * @allow (create) - Allows a user to create their own profile if the UID matches the document ID.
-     * @allow (get, update, delete) - Allows a user to read, update, or delete their own profile.
+     * @allow (get, update, delete) - Allows a user to read, update, or delete their own profile, or allows an Admin to do so.
      * @allow (list) - Allows any signed-in user to view the list of users.
      * @deny (create) - Denies creation if the UID does not match the document ID.
-     * @deny (get, update, delete) - Denies access if the user is not the owner.
-     * @principle Enforces document ownership for individual profiles while allowing signed-in users to see the user list.
+     * @deny (get, update, delete) - Denies access if the user is not the owner or an admin.
+     * @principle Enforces document ownership for individual profiles while allowing admins full access and letting signed-in users see the user list.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -20,11 +20,13 @@ service cloud.firestore {
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
+
+      function isAdmin() {
+        return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+      }
       
       allow read: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow write: if isOwner(userId) || isAdmin();
     }
 
     /**
