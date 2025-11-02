@@ -109,6 +109,7 @@ function DashboardHeader() {
 
 export default function InventoryPage() {
   const { user, isUserLoading } = useAuthUser();
+  const { userProfile } = useUserProfile();
   const router = useRouter();
 
   useEffect(() => {
@@ -191,6 +192,7 @@ export default function InventoryPage() {
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
+            {userProfile && userProfile.role !== 'Nurse' && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account Management" asChild>
                 <Link href="/account-management">
@@ -199,6 +201,7 @@ export default function InventoryPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Notifications">
                 <BellDot />

@@ -107,6 +107,7 @@ function DashboardHeader() {
 
 export default function ClientManagementPage() {
   const { user, isUserLoading } = useAuthUser();
+  const { userProfile } = useUserProfile();
   const router = useRouter();
 
   useEffect(() => {
@@ -189,6 +190,7 @@ export default function ClientManagementPage() {
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
+            {userProfile && userProfile.role !== 'Nurse' && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account Management" asChild>
                 <Link href="/account-management">
@@ -197,6 +199,7 @@ export default function ClientManagementPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Notifications">
                 <BellDot />

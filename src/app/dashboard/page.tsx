@@ -141,7 +141,8 @@ const StatCard = ({ title, value, isLoading, icon: Icon, description }) => (
 );
 
 export default function DashboardPage() {
-  const { user, isUserLoading } = useAuthUser();
+  const { isUserLoading } = useAuthUser();
+  const { user, userProfile } = useUserProfile();
   const router = useRouter();
   const firestore = useFirestore();
 
@@ -261,6 +262,7 @@ export default function DashboardPage() {
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
+             {userProfile && userProfile.role !== 'Nurse' && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account Management" asChild>
                 <Link href="/account-management">
@@ -269,6 +271,7 @@ export default function DashboardPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Notifications">
                 <BellDot />

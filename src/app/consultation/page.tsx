@@ -110,6 +110,7 @@ function DashboardHeader() {
 
 export default function ConsultationPage() {
   const { user, isUserLoading } = useAuthUser();
+  const { userProfile } = useUserProfile();
   const router = useRouter();
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
 
@@ -195,6 +196,7 @@ export default function ConsultationPage() {
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
+            {userProfile && userProfile.role !== 'Nurse' && (
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account Management" asChild>
                 <Link href="/account-management">
@@ -203,6 +205,7 @@ export default function ConsultationPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            )}
              <SidebarMenuItem>
               <SidebarMenuButton tooltip="Notifications">
                 <BellDot />
