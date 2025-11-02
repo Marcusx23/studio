@@ -51,8 +51,8 @@ export function SymptomAnalyzer() {
             </div>
         )}
         {prediction?.possible_conditions && (
-            <div className="space-y-6 pt-4">
-                <div>
+            <div className="pt-4">
+                 <div>
                      <h3 className="font-semibold mb-4">Possible Diagnoses</h3>
                      <div className="space-y-4">
                         {prediction.possible_conditions.map((item, index) => (
@@ -67,7 +67,7 @@ export function SymptomAnalyzer() {
                      </div>
                 </div>
 
-                <div className="flex items-start gap-2 text-xs text-muted-foreground border-l-2 border-amber-500 pl-3">
+                <div className="mt-6 flex items-start gap-2 text-xs text-muted-foreground border-l-2 border-amber-500 pl-3">
                      <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-500 flex-shrink-0" />
                      <p>
                         This is an AI-generated prediction and is not a substitute for professional medical advice. Always consult with a qualified healthcare provider for any medical concerns.
