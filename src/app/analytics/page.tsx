@@ -77,13 +77,17 @@ function DashboardHeader() {
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <div className="flex items-center gap-2 cursor-pointer">
-            <Avatar>
-              <AvatarImage src={user?.photoURL ?? "https://i.pravatar.cc/150?u=a042581f4e29026024d"} />
-              <AvatarFallback>{user?.displayName?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
+           <Button variant="ghost" className="relative flex items-center gap-3 px-2">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={user?.photoURL ?? undefined} />
+              <AvatarFallback>{userProfile?.name?.charAt(0) ?? user?.email?.charAt(0)}</AvatarFallback>
             </Avatar>
-            <MoreVertical className="h-5 w-5" />
-          </div>
+            <div className="hidden md:flex flex-col items-start">
+                <span className="text-sm font-medium">{userProfile?.name ?? user?.email}</span>
+                <span className="text-xs text-muted-foreground">{userProfile?.role}</span>
+            </div>
+            <MoreVertical className="h-5 w-5 hidden md:block" />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
