@@ -24,6 +24,7 @@ import {
   XCircle,
   CheckCircle2,
   KeyRound,
+  Trash,
 } from 'lucide-react';
 import {
   Card,
@@ -34,19 +35,45 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AddUserDialog } from './add-user-dialog';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import { DeleteUserDialog } from './delete-user-dialog';
 
 export function UserTable() {
     const [isAddUserOpen, setAddUserOpen] = useState(false);
+    const [isDeleteUserOpen, setDeleteUserOpen] = useState(false);
+    const [userToDelete, setUserToDelete] = useState(null);
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     const usersQuery = useMemoFirebase(() => 
         firestore ? collection(firestore, 'users') : null
     , [firestore]);
 
     const { data: usersData, isLoading } = useCollection(usersQuery);
+
+    const handleDeleteUser = (user) => {
+        setUserToDelete(user);
+        setDeleteUserOpen(true);
+    };
+
+    const confirmDelete = () => {
+        if (!firestore || !userToDelete) return;
+
+        const userDocRef = doc(firestore, 'users', userToDelete.id);
+        deleteDocumentNonBlocking(userDocRef);
+
+        toast({
+            title: "User Deleted",
+            description: `The account for ${userToDelete.name} has been deleted.`,
+        });
+
+        setDeleteUserOpen(false);
+        setUserToDelete(null);
+    };
+
 
   return (
     <>
@@ -74,7 +101,6 @@ export function UserTable() {
                 <TableHead>Full Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Password</TableHead>
                 <TableHead>Created At</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>
@@ -86,7 +112,7 @@ export function UserTable() {
               {isLoading && (
                 Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={6}>
                       <Skeleton className="h-8" />
                     </TableCell>
                   </TableRow>
@@ -99,7 +125,6 @@ export function UserTable() {
                   <TableCell>
                       <Badge variant={user.role === 'Admin' ? 'default' : user.role === 'Doctor' ? 'secondary' : 'outline'}>{user.role}</Badge>
                   </TableCell>
-                  <TableCell>********</TableCell>
                   <TableCell>{user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -130,6 +155,11 @@ export function UserTable() {
                           <KeyRound className="mr-2 h-4 w-4" />
                           Reset Password
                         </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-destructive hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" onClick={() => handleDeleteUser(user)}>
+                            <Trash className="mr-2 h-4 w-4" />
+                            Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -140,6 +170,12 @@ export function UserTable() {
         </CardContent>
       </Card>
       <AddUserDialog open={isAddUserOpen} onOpenChange={setAddUserOpen} />
+      <DeleteUserDialog
+        open={isDeleteUserOpen}
+        onOpenChange={setDeleteUserOpen}
+        onConfirm={confirmDelete}
+        userName={userToDelete?.name}
+      />
     </>
   );
 }
