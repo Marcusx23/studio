@@ -289,10 +289,18 @@ export default function ClientTable() {
         try {
             const clientData = {
                 ...client,
-                createdAt: now,
                 updatedAt: now,
                 status: 'active'
             };
+
+            // Use date from CSV if available, otherwise use server timestamp
+            const creationDate = client.createdAt ? new Date(client.createdAt) : null;
+            if (creationDate && !isNaN(creationDate.getTime())) {
+                clientData.createdAt = creationDate;
+            } else {
+                clientData.createdAt = now;
+            }
+
             addDocumentNonBlocking(clientsCollection, clientData);
             successCount++;
         } catch(e) {
