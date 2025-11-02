@@ -20,6 +20,7 @@ const SymptomAnalysisOutputSchema = z.object({
         condition: z.string().describe('A possible medical condition.'),
         probability: z.number().describe('The estimated probability of this condition, as a percentage (e.g., 85 for 85%).'),
     })).describe('A list of the top 3 most likely medical conditions and their estimated probabilities.'),
+    reasoning: z.string().describe('A brief explanation for the predicted conditions based on the provided symptoms.'),
 });
 export type SymptomAnalysisOutput = z.infer<typeof SymptomAnalysisOutputSchema>;
 
@@ -31,9 +32,9 @@ const prompt = ai.definePrompt({
   name: 'symptomAnalyzerPrompt',
   input: { schema: SymptomAnalysisInputSchema },
   output: { schema: SymptomAnalysisOutputSchema },
-  prompt: `You are a medical expert. Based on the following symptoms, predict the top 3 most likely medical conditions and their estimated probability.
+  prompt: `You are a medical expert. Based on the following symptoms, predict the top 3 most likely medical conditions and their estimated probability. Also provide a brief reasoning for your predictions.
 Symptoms: {{{symptoms}}}
-Provide only the names of the conditions and their probability.`,
+Provide only the names of the conditions, their probability, and the reasoning.`,
 });
 
 const symptomAnalyzerFlow = ai.defineFlow(
