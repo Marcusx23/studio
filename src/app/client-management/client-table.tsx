@@ -34,6 +34,8 @@ import {
   Pencil,
   Eye,
   FileDown,
+  Archive,
+  ArchiveRestore,
 } from 'lucide-react';
 import {
   Card,
@@ -47,7 +49,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
 import { ViewClientDialog } from './view-client-dialog';
 import { DeleteClientDialog } from './delete-client-dialog';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
@@ -65,6 +67,7 @@ export default function ClientTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
 
   const clientsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -75,12 +78,19 @@ export default function ClientTable() {
   
   const filteredClients = useMemo(() => {
     if (!clientsData) return [];
-    return clientsData.filter(client =>
-        (client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    let clients = clientsData;
+    if (activeTab === 'active') {
+        clients = clients.filter(client => client.status === 'active' || !client.status);
+    } else if (activeTab === 'archived') {
+        clients = clients.find(client => client.status === 'archived');
+    }
+
+    return clients.filter(client =>
+        ((client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (client.lastName && client.lastName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (client.studentNo && client.studentNo.toLowerCase().includes(searchTerm.toLowerCase()))
+        (client.studentNo && client.studentNo.toLowerCase().includes(searchTerm.toLowerCase())))
     );
-  }, [clientsData, searchTerm]);
+  }, [clientsData, searchTerm, activeTab]);
 
   const paginatedClients = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -117,6 +127,17 @@ export default function ClientTable() {
     setClientToDelete(client);
     setDeleteClientOpen(true);
   };
+
+  const handleArchiveClient = (client) => {
+    if (!firestore) return;
+    const clientDocRef = doc(firestore, 'clients', client.id);
+    const newStatus = client.status === 'archived' ? 'active' : 'archived';
+    updateDocumentNonBlocking(clientDocRef, { status: newStatus });
+    toast({
+      title: `Client ${newStatus === 'archived' ? 'Archived' : 'Restored'}`,
+      description: `${client.firstName} ${client.lastName} has been ${newStatus === 'archived' ? 'archived' : 'restored'}.`,
+    });
+  }
 
   const confirmDelete = () => {
     if (!firestore || !clientToDelete) return;
@@ -268,12 +289,12 @@ export default function ClientTable() {
 
   return (
     <>
-      <Tabs defaultValue="all">
+      <Tabs defaultValue="all" onValueChange={setActiveTab}>
         <div className="flex items-center">
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="archived" className="hidden sm:flex">
+            <TabsTrigger value="archived">
               Archived
             </TabsTrigger>
           </TabsList>
@@ -404,6 +425,236 @@ export default function ClientTable() {
                              <DropdownMenuItem onClick={() => handleEditClient(client)}>
                                 <Pencil className="mr-2 h-4 w-4"/>
                                 Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleArchiveClient(client)}>
+                                {client.status === 'archived' ? (
+                                    <ArchiveRestore className="mr-2 h-4 w-4"/>
+                                ) : (
+                                    <Archive className="mr-2 h-4 w-4"/>
+                                )}
+                                {client.status === 'archived' ? 'Unarchive' : 'Archive'}
+                            </DropdownMenuItem>
+                             <DropdownMenuItem className="text-destructive hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" onClick={() => handleDeleteClient(client)}>
+                                <Trash className="mr-2 h-4 w-4"/>
+                                Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+            <CardFooter>
+              <div className="text-xs text-muted-foreground">
+                Showing{' '}
+                <strong>
+                    {paginatedClients.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
+                    {Math.min(currentPage * itemsPerPage, filteredClients.length)}
+                </strong>{' '}
+                of <strong>{filteredClients.length}</strong> items
+              </div>
+              <div className="ml-auto">
+                <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+                <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+              </div>
+            </CardFooter>
+          </Card>
+        </TabsContent>
+         <TabsContent value="active">
+          <Card>
+            <CardHeader>
+              <CardTitle>Client Management</CardTitle>
+              <CardDescription>
+                Manage your clients and view their details.
+              </CardDescription>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search by name or student number..."
+                  className="w-full pl-8 sm:w-[300px]"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1); // Reset to first page on search
+                  }}
+                />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Last Name</TableHead>
+                    <TableHead>First Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Date Created</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading && (
+                     Array.from({ length: itemsPerPage }).map((_, index) => (
+                        <TableRow key={index}>
+                            <TableCell colSpan={5}>
+                                <Skeleton className="h-8" />
+                            </TableCell>
+                        </TableRow>
+                     ))
+                  )}
+                  {paginatedClients.map((client) => (
+                    <TableRow key={client.id}>
+                      <TableCell>{client.lastName}</TableCell>
+                      <TableCell>{client.firstName}</TableCell>
+                      <TableCell>{client.category}</TableCell>
+                      <TableCell>
+                        {client.createdAt?.toDate ? client.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              aria-haspopup="true"
+                              size="icon"
+                              variant="ghost"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Toggle menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                           <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => handleViewClient(client)}>
+                                <Eye className="mr-2 h-4 w-4"/>
+                                View
+                            </DropdownMenuItem>
+                             <DropdownMenuItem onClick={() => handleEditClient(client)}>
+                                <Pencil className="mr-2 h-4 w-4"/>
+                                Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleArchiveClient(client)}>
+                                {client.status === 'archived' ? (
+                                    <ArchiveRestore className="mr-2 h-4 w-4"/>
+                                ) : (
+                                    <Archive className="mr-2 h-4 w-4"/>
+                                )}
+                                {client.status === 'archived' ? 'Unarchive' : 'Archive'}
+                            </DropdownMenuItem>
+                             <DropdownMenuItem className="text-destructive hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" onClick={() => handleDeleteClient(client)}>
+                                <Trash className="mr-2 h-4 w-4"/>
+                                Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+            <CardFooter>
+              <div className="text-xs text-muted-foreground">
+                Showing{' '}
+                <strong>
+                    {paginatedClients.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
+                    {Math.min(currentPage * itemsPerPage, filteredClients.length)}
+                </strong>{' '}
+                of <strong>{filteredClients.length}</strong> items
+              </div>
+              <div className="ml-auto">
+                <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+                <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+              </div>
+            </CardFooter>
+          </Card>
+        </TabsContent>
+         <TabsContent value="archived">
+          <Card>
+            <CardHeader>
+              <CardTitle>Client Management</CardTitle>
+              <CardDescription>
+                Manage your clients and view their details.
+              </CardDescription>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search by name or student number..."
+                  className="w-full pl-8 sm:w-[300px]"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1); // Reset to first page on search
+                  }}
+                />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Last Name</TableHead>
+                    <TableHead>First Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Date Created</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading && (
+                     Array.from({ length: itemsPerPage }).map((_, index) => (
+                        <TableRow key={index}>
+                            <TableCell colSpan={5}>
+                                <Skeleton className="h-8" />
+                            </TableCell>
+                        </TableRow>
+                     ))
+                  )}
+                  {paginatedClients.map((client) => (
+                    <TableRow key={client.id}>
+                      <TableCell>{client.lastName}</TableCell>
+                      <TableCell>{client.firstName}</TableCell>
+                      <TableCell>{client.category}</TableCell>
+                      <TableCell>
+                        {client.createdAt?.toDate ? client.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              aria-haspopup="true"
+                              size="icon"
+                              variant="ghost"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Toggle menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                           <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => handleViewClient(client)}>
+                                <Eye className="mr-2 h-4 w-4"/>
+                                View
+                            </DropdownMenuItem>
+                             <DropdownMenuItem onClick={() => handleEditClient(client)}>
+                                <Pencil className="mr-2 h-4 w-4"/>
+                                Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleArchiveClient(client)}>
+                                {client.status === 'archived' ? (
+                                    <ArchiveRestore className="mr-2 h-4 w-4"/>
+                                ) : (
+                                    <Archive className="mr-2 h-4 w-4"/>
+                                )}
+                                {client.status === 'archived' ? 'Unarchive' : 'Archive'}
                             </DropdownMenuItem>
                              <DropdownMenuItem className="text-destructive hover:bg-destructive hover:text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" onClick={() => handleDeleteClient(client)}>
                                 <Trash className="mr-2 h-4 w-4"/>

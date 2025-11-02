@@ -59,6 +59,11 @@
         "contactNumber": { "type": "string" },
         "category": { "type": "string" },
         "lastVisit": { "type": "string", "format": "date-time" },
+        "status": {
+            "type": "string",
+            "enum": ["active", "archived"],
+            "description": "The status of the client's record."
+        },
         "parents": {
           "type": "object",
           "properties": {
@@ -94,14 +99,9 @@
             "doctorName": { "type": "string" },
             "notes": { "type": "string" },
             "diagnosis": { "type": "string" },
-            "date": { "type": "string", "format": "date-time" },
-            "status": {
-                "type": "string",
-                "enum": ["draft", "approved"],
-                "description": "The status of the consultation, used for approval workflows."
-            }
+            "date": { "type": "string", "format": "date-time" }
         },
-        "required": ["clientId", "doctorName", "diagnosis", "date", "status"]
+        "required": ["clientId", "doctorName", "diagnosis", "date"]
     },
     "InventoryItem": {
         "title": "InventoryItem",

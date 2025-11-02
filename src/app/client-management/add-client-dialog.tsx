@@ -208,6 +208,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
             if (!isEditMode) {
                 clientData.createdAt = now;
+                clientData.status = 'active';
             }
 
         } else if (clientType === 'other') {
@@ -237,6 +238,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             };
             if (!isEditMode) {
                 clientData.createdAt = now;
+                clientData.status = 'active';
             }
         }
 
