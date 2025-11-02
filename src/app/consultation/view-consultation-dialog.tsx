@@ -108,7 +108,8 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
           <h2 class="section-title">Consultation Details</h2>
           <div class="info-grid">
               <div class="info-field" style="grid-column: 1 / -1;"><label>Consultation Date</label><p>${consultationDateStr}</p></div>
-              <div class="info-field" style="grid-column: 1 / -1;"><label>Diagnosis</label><p>${consultationToPrint.diagnosis || 'N/A'}</p></div>
+              <div class="info-field"><label>Attending</label><p>${consultationToPrint.createdBy || 'N/A'}</p></div>
+              <div class="info-field"><label>Diagnosis</label><p>${consultationToPrint.diagnosis || 'N/A'}</p></div>
               <div class="info-field" style="grid-column: 1 / -1;">
                   <label>Symptoms</label>
                   <div class="symptoms-list">
