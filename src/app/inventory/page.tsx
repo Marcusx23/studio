@@ -46,6 +46,8 @@ import Link from 'next/link';
 import { OverviewCards } from './overview-cards';
 import { InventoryTable } from './inventory-table';
 import { StockHistoryTable } from './stock-history-table';
+import { useInventoryStatus } from '@/hooks/use-inventory-status';
+import { cn } from '@/lib/utils';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -111,6 +113,7 @@ export default function InventoryPage() {
   const { user, isUserLoading } = useAuthUser();
   const { userProfile } = useUserProfile();
   const router = useRouter();
+  const { inventoryNeedsAttention } = useInventoryStatus();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -174,8 +177,8 @@ export default function InventoryPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory" isActive>
                 <Link href="/inventory">
-                  <Pill />
-                  <span>Medicine Inventory</span>
+                  <Pill className={cn(inventoryNeedsAttention && 'text-red-500')} />
+                  <span className={cn(inventoryNeedsAttention && 'text-red-500')}>Medicine Inventory</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

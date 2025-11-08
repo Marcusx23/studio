@@ -57,6 +57,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DraftConsultationsCard } from './draft-consultations-card';
+import { useInventoryStatus } from '@/hooks/use-inventory-status';
+import { cn } from '@/lib/utils';
 
 
 function DashboardHeader() {
@@ -146,6 +148,7 @@ export default function DashboardPage() {
   const { user, userProfile } = useUserProfile();
   const router = useRouter();
   const firestore = useFirestore();
+  const { inventoryNeedsAttention } = useInventoryStatus();
 
   const clientsQuery = useMemoFirebase(() => 
     firestore ? collection(firestore, 'clients') : null
@@ -245,8 +248,8 @@ export default function DashboardPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory">
                 <Link href="/inventory">
-                    <Pill />
-                    <span>Medicine Inventory</span>
+                    <Pill className={cn(inventoryNeedsAttention && 'text-red-500')} />
+                    <span className={cn(inventoryNeedsAttention && 'text-red-500')}>Medicine Inventory</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

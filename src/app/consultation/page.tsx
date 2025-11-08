@@ -46,6 +46,8 @@ import Link from 'next/link';
 import ConsultationTable from './consultation-table';
 import { NewConsultationDialog } from './new-consultation-dialog';
 import { ConsultationStatCards } from './consultation-stat-cards';
+import { useInventoryStatus } from '@/hooks/use-inventory-status';
+import { cn } from '@/lib/utils';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -113,6 +115,7 @@ export default function ConsultationPage() {
   const { userProfile } = useUserProfile();
   const router = useRouter();
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
+  const { inventoryNeedsAttention } = useInventoryStatus();
 
 
   useEffect(() => {
@@ -178,8 +181,8 @@ export default function ConsultationPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory">
                 <Link href="/inventory">
-                    <Pill />
-                    <span>Medicine Inventory</span>
+                  <Pill className={cn(inventoryNeedsAttention && 'text-red-500')} />
+                  <span className={cn(inventoryNeedsAttention && 'text-red-500')}>Medicine Inventory</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

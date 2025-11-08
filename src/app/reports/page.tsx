@@ -47,6 +47,8 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { GenerateReportDialog } from './generate-report-dialog';
 import { ViewReportDialog } from './view-report-dialog';
+import { useInventoryStatus } from '@/hooks/use-inventory-status';
+import { cn } from '@/lib/utils';
 
 
 function DashboardHeader() {
@@ -132,6 +134,7 @@ export default function ReportsPage() {
   const [isViewOpen, setViewOpen] = useState(false);
   const [reportType, setReportType] = useState<string | null>(null);
   const [reportData, setReportData] = useState<any>(null);
+  const { inventoryNeedsAttention } = useInventoryStatus();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -208,8 +211,8 @@ export default function ReportsPage() {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Medicine Inventory">
                   <Link href="/inventory">
-                      <Pill />
-                      <span>Medicine Inventory</span>
+                    <Pill className={cn(inventoryNeedsAttention && 'text-red-500')} />
+                    <span className={cn(inventoryNeedsAttention && 'text-red-500')}>Medicine Inventory</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

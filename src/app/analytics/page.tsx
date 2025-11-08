@@ -47,6 +47,8 @@ import { MonthlyTrends } from './monthly-trends';
 import { HistoricalTrendsChart } from './historical-trends-chart';
 import { ForecastCard } from './forecast-card';
 import { SymptomAnalyzer } from './symptom-analyzer';
+import { useInventoryStatus } from '@/hooks/use-inventory-status';
+import { cn } from '@/lib/utils';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -112,6 +114,7 @@ export default function AnalyticsPage() {
   const { user, isUserLoading } = useAuthUser();
   const { userProfile } = useUserProfile();
   const router = useRouter();
+  const { inventoryNeedsAttention } = useInventoryStatus();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -175,8 +178,8 @@ export default function AnalyticsPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory">
                 <Link href="/inventory">
-                    <Pill />
-                    <span>Medicine Inventory</span>
+                  <Pill className={cn(inventoryNeedsAttention && 'text-red-500')} />
+                  <span className={cn(inventoryNeedsAttention && 'text-red-500')}>Medicine Inventory</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
