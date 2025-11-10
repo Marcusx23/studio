@@ -498,7 +498,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="referral">Referred to hospital?</Label>
-                         <Select onValueChange={setReferredToHospital} value={referredToHospital}>
+                         <Select onValueChange={setReferredToHospital} value={referredToHospital} disabled={isNurse}>
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
