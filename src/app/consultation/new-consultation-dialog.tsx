@@ -441,7 +441,12 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="quantity">Quantity</Label>
-                        <Input id="quantity" type="number" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="e.g., 2" />
+                        <Input id="quantity" type="number" min="0" value={quantity} onChange={(e) => {
+                            const val = e.target.value;
+                            if (/^\d*$/.test(val)) {
+                                setQuantity(val);
+                            }
+                        }} placeholder="e.g., 2" />
                     </div>
                 </div>
 
