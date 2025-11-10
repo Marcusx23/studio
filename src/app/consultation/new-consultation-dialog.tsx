@@ -319,6 +319,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   };
 
   const isNurse = userProfile?.role === 'Nurse';
+  const isSaveDisabled = !selectedClient;
 
   return (
     <>
@@ -519,9 +520,9 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
            {isNurse ? (
-                <Button type="button" onClick={() => handleSave(true)}>Save as Draft</Button>
+                <Button type="button" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>
             ) : (
-                <Button type="button" onClick={() => handleSave(false)}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
+                <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
             )}
         </DialogFooter>
       </DialogContent>
