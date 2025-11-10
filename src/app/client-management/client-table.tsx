@@ -516,8 +516,8 @@ export default function ClientTable() {
           </Card>
         </TabsContent>
       </Tabs>
-      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null}/>
-      {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} />}
+      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null} allClients={clientsData}/>
+      {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} allClients={clientsData} />}
       {selectedClient && <ViewClientDialog open={isViewClientOpen} onOpenChange={setViewClientOpen} client={selectedClient} />}
       {clientToDelete && (
         <DeleteClientDialog
@@ -530,5 +530,7 @@ export default function ClientTable() {
     </>
   );
 }
+
+    
 
     

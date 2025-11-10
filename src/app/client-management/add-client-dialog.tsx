@@ -24,6 +24,8 @@ import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
+import { DuplicateClientDialog } from './duplicate-client-dialog';
+
 
 type ClientType = 'student' | 'other' | null;
 type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
@@ -50,14 +52,17 @@ const gradeLevels = {
 const seniorHighStrands = ['TechPro', 'TVL', 'ABM', 'BE', 'ASSH', 'HUMSS', 'STEM'];
 const otherSubCategories = ['Teacher', 'Staff', 'Visitor'];
 
-export function AddClientDialog({ open, onOpenChange, client }) {
+export function AddClientDialog({ open, onOpenChange, client, allClients }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [clientType, setClientType] = useState<ClientType>(null);
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState<any>({});
     const [initialFormData, setInitialFormData] = useState<any>({});
-    const [isConfirmationOpen, setConfirmationOpen] = useState(false);
+    const [isUnsavedConfirmationOpen, setUnsavedConfirmationOpen] = useState(false);
+    const [isDuplicateConfirmationOpen, setDuplicateConfirmationOpen] = useState(false);
+    const [duplicateClientInfo, setDuplicateClientInfo] = useState<{name: string, studentNo: string} | null>(null);
+
     
     const isEditMode = !!client;
 
@@ -121,7 +126,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     const handleOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
             if (hasUnsavedChanges) {
-                setConfirmationOpen(true);
+                setUnsavedConfirmationOpen(true);
             } else {
                 forceClose();
             }
@@ -132,7 +137,8 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
     const forceClose = () => {
         onOpenChange(false);
-        setConfirmationOpen(false);
+        setUnsavedConfirmationOpen(false);
+        setDuplicateConfirmationOpen(false);
         resetForm();
     };
 
@@ -141,7 +147,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             setStep(step - 1);
         } else {
            if (hasUnsavedChanges) {
-                setConfirmationOpen(true);
+                setUnsavedConfirmationOpen(true);
             } else {
                 resetForm();
             }
@@ -157,8 +163,27 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             setClientType(null);
         }
     }
+    
+    const checkForDuplicates = () => {
+        if (!isEditMode && formData.studentNo && allClients) {
+            const existingClient = allClients.find(c => c.studentNo === formData.studentNo);
+            if (existingClient) {
+                setDuplicateClientInfo({
+                    name: `${existingClient.firstName} ${existingClient.lastName}`,
+                    studentNo: existingClient.studentNo
+                });
+                setDuplicateConfirmationOpen(true);
+                return true;
+            }
+        }
+        return false;
+    }
 
-    const handleSave = () => {
+    const handleSave = (forceSave = false) => {
+        if (!forceSave && checkForDuplicates()) {
+            return;
+        }
+
         if (!firestore) return;
         
         const now = serverTimestamp();
@@ -264,13 +289,21 @@ export function AddClientDialog({ open, onOpenChange, client }) {
     }
 
     const handleSaveAndClose = () => {
+        if (checkForDuplicates()) return;
         handleSave();
         forceClose();
     }
     
     const handleSaveAndAddAnother = () => {
+        if (checkForDuplicates()) return;
         handleSave();
         resetForm();
+    }
+
+    const proceedWithSaving = () => {
+        setDuplicateConfirmationOpen(false);
+        handleSave(true); // Force save
+        forceClose();
     }
     
     const renderInitialSelection = () => (
@@ -598,7 +631,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
         <DialogContent className="sm:max-w-3xl" onEscapeKeyDown={(e) => {
             if (hasUnsavedChanges) {
                 e.preventDefault();
-                setConfirmationOpen(true);
+                setUnsavedConfirmationOpen(true);
             }
         }}>
           {!clientType && !isEditMode ? renderInitialSelection() :
@@ -608,10 +641,18 @@ export function AddClientDialog({ open, onOpenChange, client }) {
         </DialogContent>
       </Dialog>
       <UnsavedChangesDialog 
-        open={isConfirmationOpen}
-        onOpenChange={setConfirmationOpen}
+        open={isUnsavedConfirmationOpen}
+        onOpenChange={setUnsavedConfirmationOpen}
         onConfirm={forceClose}
+      />
+      <DuplicateClientDialog
+        open={isDuplicateConfirmationOpen}
+        onOpenChange={setDuplicateConfirmationOpen}
+        onConfirm={proceedWithSaving}
+        clientInfo={duplicateClientInfo}
       />
     </>
   );
 }
+
+    
