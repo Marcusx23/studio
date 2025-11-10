@@ -19,7 +19,7 @@ export function DuplicateClientDialog({ open, onOpenChange, onConfirm, clientInf
           <AlertDialogDescription>
             A client with the LRN/Student No. <span className="font-semibold">{clientInfo?.studentNo}</span> already exists:
              <br />
-            <span className="font-semibold text-lg my-2 inline-block">{clientInfo?.name}</span>
+            <span className="font-semibold text-lg my-2 inline-block uppercase text-destructive">{clientInfo?.name}</span>
             <br />
             Are you sure you want to create a new record for this client?
           </AlertDialogDescription>
