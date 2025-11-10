@@ -218,7 +218,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   };
 
   const handleSave = async (draft = false) => {
-    if (!firestore || !selectedClient || !diagnosis) {
+    if (!selectedClient || !diagnosis) {
         toast({
             variant: 'destructive',
             title: 'Missing Information',
@@ -362,7 +362,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                     {isClientSearchOpen && !isEditMode && (
                         <div className="absolute z-10 w-full mt-1 bg-background border rounded-md shadow-lg">
-                            <div className="h-48 overflow-y-auto">
+                            <div className="h-auto max-h-48 overflow-y-auto">
                                 <div className="p-2">
                                 {clientsLoading && <p className="p-2 text-sm text-muted-foreground">Loading...</p>}
                                 {!clientsLoading && filteredClients.length === 0 && <p className="p-2 text-sm text-muted-foreground">No clients found.</p>}
@@ -441,7 +441,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="quantity">Quantity</Label>
-                        <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="e.g., 2" />
+                        <Input id="quantity" type="number" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="e.g., 2" />
                     </div>
                 </div>
 
