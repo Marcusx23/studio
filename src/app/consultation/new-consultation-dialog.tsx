@@ -362,7 +362,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                     {isClientSearchOpen && !isEditMode && (
                         <div className="absolute z-10 w-full mt-1 bg-background border rounded-md shadow-lg">
-                            <ScrollArea className="h-48">
+                            <div className="h-48 overflow-y-auto">
                                 <div className="p-2">
                                 {clientsLoading && <p className="p-2 text-sm text-muted-foreground">Loading...</p>}
                                 {!clientsLoading && filteredClients.length === 0 && <p className="p-2 text-sm text-muted-foreground">No clients found.</p>}
@@ -381,7 +381,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                                     </div>
                                 ))}
                                 </div>
-                            </ScrollArea>
+                            </div>
                         </div>
                     )}
                 </div>
