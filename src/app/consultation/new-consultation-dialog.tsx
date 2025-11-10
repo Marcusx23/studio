@@ -23,7 +23,6 @@ import { cn } from '@/lib/utils';
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 
 export function NewConsultationDialog({ open, onOpenChange, consultation }) {
@@ -227,6 +226,15 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         return;
     }
 
+    if (diagnosis === 'Could not determine condition.' || diagnosis === 'Could not predict condition.') {
+        toast({
+            variant: 'destructive',
+            title: 'Invalid Diagnosis',
+            description: 'Cannot save consultation with an invalid diagnosis. Please check the symptoms.',
+        });
+        return;
+    }
+
     const selectedMedicine = inventory?.find(item => item.id === medicine);
     if(medicine && (!selectedMedicine || parseInt(quantity) > selectedMedicine.stock)) {
          toast({
@@ -337,7 +345,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
           </DialogDescription>
         </DialogHeader>
         
-        <ScrollArea className="h-[60vh]">
+        <div className="max-h-[60vh] overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 pr-4">
             {/* Left Column */}
             <div className="space-y-4">
@@ -520,7 +528,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 </div>
             </div>
         </div>
-        </ScrollArea>
+        </div>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
