@@ -66,6 +66,8 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
     const isOtherStep1Valid = formData.firstName && formData.lastName && formData.birthday && formData.subCategory;
 
+    const today = new Date().toISOString().split("T")[0];
+
     useEffect(() => {
         if (isEditMode && client) {
             const data = {
@@ -361,7 +363,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             </div>
             <div className="space-y-2">
                 <Label htmlFor="birthday">Birthday</Label>
-                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange}/>
+                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange} max={today} />
             </div>
              <div className="space-y-2">
                 <Label htmlFor="age">Age</Label>
@@ -529,7 +531,7 @@ export function AddClientDialog({ open, onOpenChange, client }) {
             </div>
             <div className="space-y-2">
                 <Label htmlFor="birthday">Birthday</Label>
-                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange}/>
+                <Input id="birthday" type="date" required value={formData.birthday || ''} onChange={handleInputChange} max={today} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="age">Age</Label>
