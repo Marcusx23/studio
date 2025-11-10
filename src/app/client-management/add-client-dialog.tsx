@@ -98,7 +98,12 @@ export function AddClientDialog({ open, onOpenChange, client }) {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { id, value } = e.target;
-        setFormData(prev => ({ ...prev, [id]: value }));
+        if (id === 'firstName' || id === 'middleName' || id === 'lastName') {
+            const sanitizedValue = value.replace(/[0-9]/g, '');
+            setFormData(prev => ({ ...prev, [id]: sanitizedValue }));
+        } else {
+            setFormData(prev => ({ ...prev, [id]: value }));
+        }
     };
 
     const handleSelectChange = (id: string, value: string) => {
