@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card } from '@/components/ui/card';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 import { DuplicateClientDialog } from './duplicate-client-dialog';
+import { isValidPhilippineContact } from '@/lib/validators';
 
 
 type ClientType = 'student' | 'other' | null;
@@ -62,6 +63,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
     const [isUnsavedConfirmationOpen, setUnsavedConfirmationOpen] = useState(false);
     const [isDuplicateConfirmationOpen, setDuplicateConfirmationOpen] = useState(false);
     const [duplicateClientInfo, setDuplicateClientInfo] = useState<{name: string, studentNo: string} | null>(null);
+    const [validationErrors, setValidationErrors] = useState<any>({});
 
     
     const isEditMode = !!client;
@@ -96,22 +98,28 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
              setClientType(null);
              setStep(1);
         }
-
+        setValidationErrors({}); // Clear errors on open
     }, [client, isEditMode, open]);
 
     const hasUnsavedChanges = JSON.stringify(formData) !== JSON.stringify(initialFormData);
+    const hasValidationErrors = Object.values(validationErrors).some(error => !!error);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { id, value } = e.target;
+        
+        let processedValue = value;
         if (id === 'firstName' || id === 'middleName' || id === 'lastName') {
-            const sanitizedValue = value.replace(/[0-9]/g, '');
-            setFormData(prev => ({ ...prev, [id]: sanitizedValue }));
+            processedValue = value.replace(/[0-9]/g, '');
         } else if (id.toLowerCase().includes('contact')) {
-            const sanitizedValue = value.replace(/[^0-9-()+ ]/g, '');
-            setFormData(prev => ({ ...prev, [id]: sanitizedValue }));
-        } else {
-            setFormData(prev => ({ ...prev, [id]: value }));
+            processedValue = value.replace(/[^0-9-()+ ]/g, '');
+            if (!isValidPhilippineContact(processedValue)) {
+                setValidationErrors(prev => ({ ...prev, [id]: 'Invalid contact number format.' }));
+            } else {
+                setValidationErrors(prev => ({ ...prev, [id]: null }));
+            }
         }
+        
+        setFormData(prev => ({ ...prev, [id]: processedValue }));
     };
 
     const handleSelectChange = (id: string, value: string) => {
@@ -162,6 +170,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
         const emptyForm = {};
         setFormData(emptyForm);
         setInitialFormData(emptyForm);
+        setValidationErrors({});
         if(!isEditMode) {
             setClientType(null);
         }
@@ -183,6 +192,15 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
     }
 
     const handleSave = (forceSave = false) => {
+        if (hasValidationErrors) {
+            toast({
+                variant: 'destructive',
+                title: 'Validation Error',
+                description: 'Please fix the errors before saving.',
+            });
+            return;
+        }
+
         if (!forceSave && checkForDuplicates()) {
             return;
         }
@@ -292,12 +310,28 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
     }
 
     const handleSaveAndClose = () => {
+        if (hasValidationErrors) {
+             toast({
+                variant: 'destructive',
+                title: 'Validation Error',
+                description: 'Please fix the errors before saving.',
+            });
+            return;
+        }
         if (checkForDuplicates()) return;
         handleSave();
         forceClose();
     }
     
     const handleSaveAndAddAnother = () => {
+         if (hasValidationErrors) {
+             toast({
+                variant: 'destructive',
+                title: 'Validation Error',
+                description: 'Please fix the errors before saving.',
+            });
+            return;
+        }
         if (checkForDuplicates()) return;
         handleSave();
         resetForm();
@@ -366,15 +400,15 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
             </div>
             <DialogFooter className="pt-4">
                 {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step -1)}>Back</Button>}
-                {step < 3 && <Button type="button" onClick={() => setStep(step + 1)} disabled={step === 1 && !isStudentStep1Valid}>Next</Button>}
+                {step < 3 && <Button type="button" onClick={() => setStep(step + 1)} disabled={(step === 1 && !isStudentStep1Valid) || hasValidationErrors}>Next</Button>}
                 {step === 3 && (
                     <>
                         {isEditMode ? (
-                           <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid}>Save Changes</Button>
+                           <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid || hasValidationErrors}>Save Changes</Button>
                         ) : (
                            <>
-                                <Button type="button" variant="outline" onClick={handleSaveAndAddAnother} disabled={!isStudentStep3Valid}>Save & Add Another</Button>
-                                <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid}>Save & Close</Button>
+                                <Button type="button" variant="outline" onClick={handleSaveAndAddAnother} disabled={!isStudentStep3Valid || hasValidationErrors}>Save & Add Another</Button>
+                                <Button type="button" onClick={handleSaveAndClose} disabled={!isStudentStep3Valid || hasValidationErrors}>Save & Close</Button>
                            </>
                         )}
                     </>
@@ -420,7 +454,8 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
             </div>
             <div className="space-y-2">
                 <Label htmlFor="contactNumber">Contact No.</Label>
-                <Input id="contactNumber" placeholder="09123456789" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+                <Input id="contactNumber" placeholder="e.g., 09123456789" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+                 {validationErrors.contactNumber && <p className="text-xs text-destructive">{validationErrors.contactNumber}</p>}
             </div>
         </div>
     );
@@ -434,6 +469,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
              <div className="space-y-2">
                 <Label htmlFor="fatherContact">Father's Contact</Label>
                 <Input id="fatherContact" placeholder="09123456789" value={formData.fatherContact || ''} onChange={handleInputChange}/>
+                 {validationErrors.fatherContact && <p className="text-xs text-destructive">{validationErrors.fatherContact}</p>}
             </div>
             <div className="space-y-2">
                 <Label htmlFor="motherName">Mother's Name</Label>
@@ -442,6 +478,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
              <div className="space-y-2">
                 <Label htmlFor="motherContact">Mother's Contact</Label>
                 <Input id="motherContact" placeholder="09123456788" value={formData.motherContact || ''} onChange={handleInputChange}/>
+                 {validationErrors.motherContact && <p className="text-xs text-destructive">{validationErrors.motherContact}</p>}
             </div>
              <div className="space-y-2">
                 <Label htmlFor="guardianName">Guardian's Name</Label>
@@ -450,6 +487,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
              <div className="space-y-2">
                 <Label htmlFor="guardianContact">Guardian's Contact</Label>
                 <Input id="guardianContact" placeholder="09123456787" value={formData.guardianContact || ''} onChange={handleInputChange}/>
+                 {validationErrors.guardianContact && <p className="text-xs text-destructive">{validationErrors.guardianContact}</p>}
             </div>
         </div>
     );
@@ -537,15 +575,15 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
                 </div>
                 <DialogFooter className="pt-4">
                     {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
-                    {step < 2 && <Button type="button" onClick={() => setStep(step + 1)} disabled={!isOtherStep1Valid}>Next</Button>}
+                    {step < 2 && <Button type="button" onClick={() => setStep(step + 1)} disabled={!isOtherStep1Valid || hasValidationErrors}>Next</Button>}
                     {step === 2 && (
                          <>
                             {isEditMode ? (
-                               <Button type="button" onClick={handleSaveAndClose}>Save Changes</Button>
+                               <Button type="button" onClick={handleSaveAndClose} disabled={hasValidationErrors}>Save Changes</Button>
                             ) : (
                                <>
-                                    <Button type="button" variant="outline" onClick={handleSaveAndAddAnother}>Save & Add Another</Button>
-                                    <Button type="button" onClick={handleSaveAndClose}>Save & Close</Button>
+                                    <Button type="button" variant="outline" onClick={handleSaveAndAddAnother} disabled={hasValidationErrors}>Save & Add Another</Button>
+                                    <Button type="button" onClick={handleSaveAndClose} disabled={hasValidationErrors}>Save & Close</Button>
                                </>
                             )}
                         </>
@@ -589,6 +627,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
             <div className="space-y-2">
                 <Label htmlFor="contactNumber">Contact No.</Label>
                 <Input id="contactNumber" placeholder="09123456789" value={formData.contactNumber || ''} onChange={handleInputChange}/>
+                {validationErrors.contactNumber && <p className="text-xs text-destructive">{validationErrors.contactNumber}</p>}
             </div>
             <div className="space-y-2">
                 <Label htmlFor="subCategory">Sub-Category</Label>
@@ -616,6 +655,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
             <div className="space-y-2">
                 <Label htmlFor="contactPerson1Number">Contact No.</Label>
                 <Input id="contactPerson1Number" placeholder="09127654321" value={formData.contactPerson1Number || ''} onChange={handleInputChange}/>
+                {validationErrors.contactPerson1Number && <p className="text-xs text-destructive">{validationErrors.contactPerson1Number}</p>}
             </div>
             <div className="space-y-2">
                 <Label htmlFor="contactPerson2Name">2. Full Name</Label>
@@ -624,6 +664,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
             <div className="space-y-2">
                 <Label htmlFor="contactPerson2Number">Contact No.</Label>
                 <Input id="contactPerson2Number" placeholder="09121234567" value={formData.contactPerson2Number || ''} onChange={handleInputChange}/>
+                {validationErrors.contactPerson2Number && <p className="text-xs text-destructive">{validationErrors.contactPerson2Number}</p>}
             </div>
         </div>
     );
