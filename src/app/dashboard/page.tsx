@@ -331,7 +331,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-            <Card className="lg:col-span-2">
+            <Card className="lg:col-span-3">
                  <CardHeader>
                     <CardTitle>Recent Consultations</CardTitle>
                     <CardDescription>A list of the 5 most recent consultations.</CardDescription>
@@ -365,20 +365,11 @@ export default function DashboardPage() {
                     </Button>
                 </CardContent>
             </Card>
-             <Card className="relative overflow-hidden">
-                <Image src="https://picsum.photos/seed/promo/600/400" alt="Promotional image" fill className="object-cover" data-ai-hint="clinic health" />
-                <div className="absolute inset-0 bg-black/40" />
-                 <div className="relative h-full flex flex-col justify-end p-6 text-white">
-                    <h3 className="text-xl font-bold">Work with Us</h3>
-                    <p className="text-sm text-white/80">Join our team of dedicated professionals.</p>
-                    <Button variant="secondary" className="mt-4 w-fit">
-                        Read More
-                    </Button>
-                 </div>
-            </Card>
           </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
