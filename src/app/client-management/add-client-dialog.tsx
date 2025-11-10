@@ -106,6 +106,9 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
         if (id === 'firstName' || id === 'middleName' || id === 'lastName') {
             const sanitizedValue = value.replace(/[0-9]/g, '');
             setFormData(prev => ({ ...prev, [id]: sanitizedValue }));
+        } else if (id.toLowerCase().includes('contact')) {
+            const sanitizedValue = value.replace(/[^0-9-()+ ]/g, '');
+            setFormData(prev => ({ ...prev, [id]: sanitizedValue }));
         } else {
             setFormData(prev => ({ ...prev, [id]: value }));
         }
