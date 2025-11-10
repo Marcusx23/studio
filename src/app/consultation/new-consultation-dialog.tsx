@@ -350,7 +350,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                         <Input
                             id="client-search"
                             placeholder="Search by name or ID..."
-                            value={clientSearch}
+                            value={clientSearch || ''}
                             onChange={(e) => {
                                 setClientSearch(e.target.value);
                                 if (!isEditMode) setSelectedClient(null);
