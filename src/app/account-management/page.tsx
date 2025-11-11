@@ -165,7 +165,7 @@ export default function AccountManagementPage() {
             {userProfile?.permissions?.includes('appointment') && (
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Appointment">
-                 <Link href="#">
+                 <Link href="/appointment">
                     <CalendarPlus />
                     <span>Appointment</span>
                  </Link>
