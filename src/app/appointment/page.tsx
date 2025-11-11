@@ -50,6 +50,7 @@ import { FollowUpTable } from './follow-up-table';
 import { AppointmentTable } from './appointment-table';
 import { NewAppointmentDialog } from './new-appointment-dialog';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
+import { RecommendationTable } from './recommendation-table';
 
 
 function DashboardHeader() {
@@ -269,6 +270,7 @@ export default function AppointmentPage() {
              </div>
              <FollowUpTable onNewAppointment={handleOpenDialog} />
              <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
+             <RecommendationTable />
           </main>
         </SidebarInset>
       </SidebarProvider>
