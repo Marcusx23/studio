@@ -184,7 +184,11 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
             <Badge variant={isDraft ? 'destructive' : 'default'} className={isDraft ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}>{consultation.status}</Badge>
           </div>
           <DialogDescription>
-            Viewing consultation for {consultation.clientName} on {consultationDate}.
+            Viewing consultation on {consultationDate}.
+             <div className="mt-2">
+                <p className="text-xl font-semibold text-green-600">{consultation.clientName}</p>
+                {clientData?.studentNo && <p className="text-sm text-muted-foreground">LRN/Student No: {clientData.studentNo}</p>}
+            </div>
           </DialogDescription>
         </DialogHeader>
         
