@@ -172,7 +172,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
       .sort((a, b) => (b.dateTime?.seconds || 0) - (a.dateTime?.seconds || 0));
   }, [allConsultations, consultation.clientId]);
 
-  const canApprove = currentUserProfile && (currentUserProfile.role === 'Admin' || currentUserProfile.role === 'Doctor');
+  const canApprove = currentUserProfile && (currentUserProfile.role === 'Admin' || currentUserProfile.role === 'Doctor' || currentUserProfile.role === 'Nurse');
   const isDraft = consultation.status === 'draft';
 
   return (

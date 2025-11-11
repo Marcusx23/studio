@@ -268,10 +268,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         updatedAt: serverTimestamp()
     };
 
-    if (userProfile?.role === 'Doctor' || userProfile?.role === 'Admin') {
+    if (userProfile?.role === 'Doctor' || userProfile?.role === 'Admin' || userProfile?.role === 'Nurse') {
         consultationData.status = draft ? 'draft' : 'approved';
-    } else if (userProfile?.role === 'Nurse') {
-        consultationData.status = 'draft';
     }
 
 
@@ -326,7 +324,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     forceClose();
   };
 
-  const isNurse = userProfile?.role === 'Nurse';
+  const canSaveAsDraft = userProfile?.role === 'Doctor' || userProfile?.role === 'Admin' || userProfile?.role === 'Nurse';
   const isSaveDisabled = !selectedClient;
 
   return (
@@ -511,7 +509,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="referral">Referred to hospital?</Label>
-                         <Select onValueChange={setReferredToHospital} value={referredToHospital} disabled={isNurse}>
+                         <Select onValueChange={setReferredToHospital} value={referredToHospital}>
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
@@ -532,11 +530,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
-           {isNurse ? (
-                <Button type="button" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>
-            ) : (
-                <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save Consultation"}</Button>
-            )}
+           {canSaveAsDraft && <Button type="button" variant="outline" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>}
+           <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save & Approve"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
