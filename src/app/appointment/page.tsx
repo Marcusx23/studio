@@ -40,9 +40,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuth, useUser as useAuthUser, useUserProfile } from '@/firebase';
+import { useAuth, useUser as useAuthUser, useUserProfile, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useInventoryStatus } from '@/hooks/use-inventory-status';
 import { cn } from '@/lib/utils';
@@ -52,6 +52,8 @@ import { NewAppointmentDialog } from './new-appointment-dialog';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { RecommendationTable } from './recommendation-table';
 import { PrescriptionDialog } from './prescription-dialog';
+import { collection, query, where } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 
 function DashboardHeader() {
@@ -118,6 +120,7 @@ export default function AppointmentPage() {
   const { user, isUserLoading } = useAuthUser();
   const { userProfile } = useUserProfile();
   const router = useRouter();
+  const firestore = useFirestore();
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
@@ -126,6 +129,31 @@ export default function AppointmentPage() {
   const [appointmentsForRecommendation, setAppointmentsForRecommendation] = useState<any[]>([]);
   const [isPrescriptionOpen, setPrescriptionOpen] = useState(false);
   const [appointmentForPrescription, setAppointmentForPrescription] = useState(null);
+
+  // Fetch appointments that have a `recommendation` field but it's empty
+  const recommendationQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+        collection(firestore, 'appointments'),
+        where('recommendation', '==', '')
+    );
+  }, [firestore, user]);
+
+  const { data: initialRecommendationData } = useCollection(recommendationQuery);
+
+  // Merge Firestore data with local state
+  const allAppointmentsForRecommendation = useMemo(() => {
+    const combined = [...appointmentsForRecommendation];
+    if (initialRecommendationData) {
+        initialRecommendationData.forEach(firestoreAppt => {
+            if (!combined.some(localAppt => localAppt.id === firestoreAppt.id)) {
+                combined.push(firestoreAppt);
+            }
+        });
+    }
+    return combined;
+  }, [appointmentsForRecommendation, initialRecommendationData]);
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -299,10 +327,10 @@ export default function AppointmentPage() {
                 onReschedule={handleOpenDialog} 
                 onAddToRecommendation={handleAddToRecommendation}
                 onAddConsultation={handleOpenConsultationDialog}
-                appointmentsForRecommendation={appointmentsForRecommendation}
+                appointmentsForRecommendation={allAppointmentsForRecommendation}
              />
              <RecommendationTable 
-                appointments={appointmentsForRecommendation}
+                appointments={allAppointmentsForRecommendation}
                 onOpenPrescription={handleOpenPrescription}
              />
           </main>

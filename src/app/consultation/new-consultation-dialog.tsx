@@ -337,10 +337,26 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         }
     }
     
-    // 4. Mark appointment as completed if applicable
-    if (isForAppointment && consultation.id) {
-        const appointmentDocRef = doc(firestore, 'appointments', consultation.id);
-        updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
+    // 4. Mark appointment as completed if it came from an appointment OR create a new one
+    if (isForAppointment && consultationData.status !== 'draft') {
+        if (isEditMode && consultation?.appointmentDate) {
+            // It's an existing appointment being fulfilled by this consultation
+            const appointmentDocRef = doc(firestore, 'appointments', consultation.id);
+            updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
+        } else if (!isEditMode) {
+            // It's a new consultation that should also be an appointment
+            addDocumentNonBlocking(collection(firestore, 'appointments'), {
+                clientId: selectedClient.id,
+                clientName: `${selectedClient.firstName} ${selectedClient.lastName}`,
+                appointmentDate: dateTime,
+                reason: remarks || `Consultation for ${diagnosis}`,
+                status: 'completed', // Mark as completed since the consultation is happening now
+                createdBy: userProfile?.name || 'Unknown User',
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+                recommendation: '' // Add to recommendation table
+            });
+        }
     }
 
     forceClose();
@@ -542,7 +558,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                         </Select>
                     </div>
                      <div className="flex items-center space-x-2">
-                        <Switch id="for-appointment" checked={isForAppointment} onCheckedChange={setIsForAppointment} disabled={!consultation?.appointmentDate && isEditMode}/>
+                        <Switch id="for-appointment" checked={isForAppointment} onCheckedChange={setIsForAppointment} disabled={!!consultation?.appointmentDate && isEditMode}/>
                         <Label htmlFor="for-appointment">Is for Appointment?</Label>
                     </div>
                 </div>
