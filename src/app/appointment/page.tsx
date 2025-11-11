@@ -132,11 +132,6 @@ export default function AppointmentPage() {
     setNewAppointmentOpen(true);
   };
   
-  const handleAddConsultation = (appointment) => {
-    setConsultationFromAppointment(appointment);
-    setNewConsultationOpen(true);
-  };
-
   if (isUserLoading || !user) {
     return (
         <div className="flex items-center justify-center min-h-screen">
@@ -271,7 +266,7 @@ export default function AppointmentPage() {
                   <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
              </div>
              <FollowUpTable onNewAppointment={handleOpenDialog} />
-             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} onAddConsultation={handleAddConsultation} />
+             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
           </main>
         </SidebarInset>
       </SidebarProvider>

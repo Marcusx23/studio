@@ -34,7 +34,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
@@ -176,10 +176,6 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => onAddConsultation(item)}>
-                          <Stethoscope className="mr-2 h-4 w-4" />
-                          Add Consultation
-                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleStatusUpdate(item, 'completed')}>
                           <CheckCircle2 className="mr-2 h-4 w-4" />
                           Mark as Done
