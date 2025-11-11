@@ -94,9 +94,9 @@ export function AppointmentTable({ onNewAppointment, onReschedule }) {
     const getStatusVariant = (status: string) => {
         switch (status) {
             case 'scheduled':
-                return 'default';
-            case 'completed':
                 return 'secondary';
+            case 'completed':
+                return 'default';
             case 'cancelled':
                 return 'destructive';
             default:
