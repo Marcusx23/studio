@@ -31,7 +31,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
   }, [appointment]);
   
   const handleOpenCompleteConfirm = () => {
-    handleSave(false);
+    handleSave(true);
     setCompleteConfirmationOpen(true);
   }
   
@@ -92,7 +92,6 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
             <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
-            <Button onClick={() => handleSave(false)}>Save</Button>
             <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>
           </DialogFooter>
         </DialogContent>
