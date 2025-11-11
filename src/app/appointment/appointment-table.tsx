@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function AppointmentTable({ onNewAppointment, onReschedule }) {
     const firestore = useFirestore();
@@ -91,16 +92,16 @@ export function AppointmentTable({ onNewAppointment, onReschedule }) {
     };
 
 
-    const getStatusVariant = (status: string) => {
+    const getStatusClasses = (status: string) => {
         switch (status) {
             case 'scheduled':
-                return 'secondary';
+                return 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-100';
             case 'completed':
-                return 'default';
+                return 'bg-green-100 text-green-800 border-green-200 hover:bg-green-100';
             case 'cancelled':
-                return 'destructive';
+                return 'bg-red-100 text-red-800 border-red-200 hover:bg-red-100';
             default:
-                return 'outline';
+                return 'bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-100';
         }
     }
 
@@ -158,7 +159,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule }) {
                 <TableCell>{item.appointmentDate ? format(item.appointmentDate.toDate(), 'PPP p') : 'N/A'}</TableCell>
                 <TableCell>{item.reason}</TableCell>
                 <TableCell>
-                  <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                  <Badge variant="outline" className={cn(getStatusClasses(item.status))}>{item.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right">
                     <DropdownMenu>
