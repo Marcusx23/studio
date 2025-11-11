@@ -34,7 +34,7 @@ import {
 } from '@/components/ui/card';
 import { AddMedicineDialog } from './add-medicine-dialog';
 import { AddStockDialog } from './add-stock-dialog';
-import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -55,9 +55,10 @@ export function InventoryTable() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const firestore = useFirestore();
+  const { user } = useUser();
   const inventoryQuery = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'inventory') : null),
-    [firestore]
+    () => (firestore && user ? collection(firestore, 'inventory') : null),
+    [firestore, user]
   );
   const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
   
@@ -250,3 +251,5 @@ export function InventoryTable() {
     </>
   );
 }
+
+    

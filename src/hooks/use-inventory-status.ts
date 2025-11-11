@@ -1,14 +1,15 @@
 'use client';
 import { useMemo } from 'react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { differenceInDays } from 'date-fns';
 
 export function useInventoryStatus() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const inventoryQuery = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'inventory') : null),
-    [firestore]
+    () => (firestore && user ? collection(firestore, 'inventory') : null),
+    [firestore, user]
   );
   const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
 
@@ -29,3 +30,5 @@ export function useInventoryStatus() {
 
   return { inventoryNeedsAttention, isLoading };
 }
+
+    

@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, X, CalendarIcon, Search, User } from 'lucide-react';
-import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, useUserProfile } from '@/firebase';
+import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, useUserProfile, useUser } from '@/firebase';
 import { collection, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { analyzeSymptoms } from '@/ai/flows/symptom-analyzer-flow';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +29,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { userProfile } = useUserProfile();
+  const { user } = useUser();
 
   const isEditMode = !!consultation?.id;
 
@@ -61,7 +62,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     ).slice(0, 10);
   }, [clients, clientSearch, selectedClient]);
   
-  const inventoryQuery = useMemoFirebase(() => firestore ? collection(firestore, 'inventory') : null, [firestore]);
+  const inventoryQuery = useMemoFirebase(() => (firestore && user ? collection(firestore, 'inventory') : null), [firestore, user]);
   const { data: inventory, isLoading: inventoryLoading } = useCollection(inventoryQuery);
   
   const getFormState = () => ({
@@ -557,3 +558,5 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     </>
   );
 }
+
+    

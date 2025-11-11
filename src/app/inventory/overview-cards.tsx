@@ -2,16 +2,17 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AlertTriangle, TrendingDown, PackageCheck } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { differenceInDays, isFuture } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function OverviewCards() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const inventoryQuery = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'inventory') : null),
-    [firestore]
+    () => (firestore && user ? collection(firestore, 'inventory') : null),
+    [firestore, user]
   );
   const { data: inventoryData, isLoading } = useCollection(inventoryQuery);
 
@@ -120,3 +121,5 @@ export function OverviewCards() {
     </div>
   );
 }
+
+    
