@@ -1,0 +1,72 @@
+'use client';
+import { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+
+export function PrescriptionDialog({ open, onOpenChange, appointment }) {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [recommendation, setRecommendation] = useState('');
+
+  useEffect(() => {
+    if (appointment) {
+      setRecommendation(appointment.recommendation || '');
+    }
+  }, [appointment]);
+
+  const handleSave = async () => {
+    if (!firestore || !appointment?.id) return;
+
+    const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+    updateDocumentNonBlocking(appointmentDocRef, { recommendation });
+
+    toast({
+      title: 'Recommendation Saved',
+      description: `Recommendation for ${appointment.clientName} has been saved.`,
+    });
+    onOpenChange(false);
+  };
+
+  if (!appointment) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add/Edit Recommendation</DialogTitle>
+          <DialogDescription>
+            Add a recommendation or prescription for {appointment.clientName}.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4 space-y-2">
+          <Label htmlFor="recommendation">Recommendation</Label>
+          <Textarea
+            id="recommendation"
+            value={recommendation}
+            onChange={(e) => setRecommendation(e.target.value)}
+            placeholder="Enter recommendation, prescription, or notes here..."
+            className="h-40"
+          />
+        </div>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave}>Save Recommendation</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

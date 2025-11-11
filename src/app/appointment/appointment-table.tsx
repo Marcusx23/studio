@@ -21,7 +21,7 @@ import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   DropdownMenu,
@@ -35,7 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation, onAddRecommendation }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
@@ -180,6 +180,10 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           Reschedule
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAddRecommendation(item)}>
+                          <FileText className="mr-2 h-4 w-4" />
+                          Add Recommendation
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item)}>
