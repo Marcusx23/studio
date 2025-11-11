@@ -26,15 +26,26 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
     }
   }, [appointment]);
 
-  const handleSave = async () => {
+  const handleSave = async (complete = false) => {
     if (!firestore || !appointment?.id) return;
 
     const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
-    updateDocumentNonBlocking(appointmentDocRef, { recommendation });
+    const dataToUpdate: { recommendation: string; status?: string } = { recommendation };
+    
+    let toastTitle = 'Recommendation Saved';
+    let toastDescription = `Recommendation for ${appointment.clientName} has been saved.`;
+
+    if (complete) {
+      dataToUpdate.status = 'completed';
+      toastTitle = 'Appointment Completed';
+      toastDescription = `The appointment for ${appointment.clientName} has been marked as complete.`;
+    }
+
+    updateDocumentNonBlocking(appointmentDocRef, dataToUpdate);
 
     toast({
-      title: 'Recommendation Saved',
-      description: `Recommendation for ${appointment.clientName} has been saved.`,
+      title: toastTitle,
+      description: toastDescription,
     });
     onOpenChange(false);
   };
@@ -66,7 +77,8 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save Recommendation</Button>
+          <Button variant="outline" onClick={() => handleSave(false)}>Save Recommendation</Button>
+          <Button onClick={() => handleSave(true)}>Save &amp; Complete</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
