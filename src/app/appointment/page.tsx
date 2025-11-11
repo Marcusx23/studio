@@ -49,6 +49,7 @@ import { cn } from '@/lib/utils';
 import { FollowUpTable } from './follow-up-table';
 import { AppointmentTable } from './appointment-table';
 import { NewAppointmentDialog } from './new-appointment-dialog';
+import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -116,7 +117,9 @@ export default function AppointmentPage() {
   const router = useRouter();
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
+  const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
+  const [consultationFromAppointment, setConsultationFromAppointment] = useState(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -127,6 +130,11 @@ export default function AppointmentPage() {
   const handleOpenDialog = (client = null) => {
     setSelectedClient(client);
     setNewAppointmentOpen(true);
+  };
+  
+  const handleAddConsultation = (appointment) => {
+    setConsultationFromAppointment(appointment);
+    setNewConsultationOpen(true);
   };
 
   if (isUserLoading || !user) {
@@ -263,7 +271,7 @@ export default function AppointmentPage() {
                   <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
              </div>
              <FollowUpTable onNewAppointment={handleOpenDialog} />
-             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
+             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} onAddConsultation={handleAddConsultation} />
           </main>
         </SidebarInset>
       </SidebarProvider>
@@ -271,6 +279,11 @@ export default function AppointmentPage() {
         open={isNewAppointmentOpen}
         onOpenChange={setNewAppointmentOpen}
         client={selectedClient}
+      />
+      <NewConsultationDialog
+        open={isNewConsultationOpen}
+        onOpenChange={setNewConsultationOpen}
+        consultation={consultationFromAppointment}
       />
     </>
   );

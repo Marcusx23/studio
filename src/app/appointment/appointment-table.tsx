@@ -21,7 +21,7 @@ import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2 } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   DropdownMenu,
@@ -34,7 +34,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-export function AppointmentTable({ onNewAppointment, onReschedule }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
@@ -176,9 +176,13 @@ export function AppointmentTable({ onNewAppointment, onReschedule }) {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => onAddConsultation(item)}>
+                          <Stethoscope className="mr-2 h-4 w-4" />
+                          Add Consultation
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleStatusUpdate(item, 'completed')}>
                           <CheckCircle2 className="mr-2 h-4 w-4" />
-                          Done
+                          Mark as Done
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />

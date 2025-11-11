@@ -30,7 +30,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const { toast } = useToast();
   const { userProfile } = useUserProfile();
 
-  const isEditMode = !!consultation;
+  const isEditMode = !!consultation?.id;
 
   const [selectedClient, setSelectedClient] = useState(null);
   const [symptoms, setSymptoms] = useState<string[]>([]);
@@ -78,22 +78,29 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
 
   useEffect(() => {
     if (open) {
-        if (isEditMode && consultation && clients) {
-            const clientData = clients.find(c => c.id === consultation.clientId);
+        if (consultation && clients) {
+            const clientData = clients.find(c => c.id === (consultation.clientId || consultation.id));
             const initialClient = clientData || null;
             const initialSymptoms = consultation.symptoms || [];
             const initialDiagnosis = consultation.diagnosis || '';
             const initialMedicine = consultation.medicineGiven?.id || '';
             const initialQuantity = consultation.medicineGiven?.quantity?.toString() || '';
             const initialReferred = consultation.referredToHospital ? 'Yes' : 'No';
-            const initialRemarks = consultation.remarks || '';
+            const initialRemarks = consultation.remarks || consultation.reason || '';
             let initialDateTime;
-            if (consultation.dateTime instanceof Timestamp) {
+             if (consultation.appointmentDate instanceof Timestamp) {
+                initialDateTime = consultation.appointmentDate.toDate();
+            } else if (typeof consultation.appointmentDate === 'string') {
+                initialDateTime = new Date(consultation.appointmentDate);
+            } else if (consultation.dateTime instanceof Timestamp) {
                 initialDateTime = consultation.dateTime.toDate();
             } else if (typeof consultation.dateTime === 'string') {
                 initialDateTime = new Date(consultation.dateTime);
+            } else {
+                initialDateTime = new Date();
             }
-            const clientName = clientData ? `${clientData.firstName} ${clientData.lastName}` : '';
+
+            const clientName = clientData ? `${clientData.firstName} ${clientData.lastName}` : (consultation.clientName || '');
             
             setSelectedClient(initialClient);
             setClientSearch(clientName);
@@ -120,7 +127,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
             resetForm(true);
         }
     }
-  }, [isEditMode, consultation, open, clients]);
+}, [consultation, open, clients]);
 
   const hasUnsavedChanges = JSON.stringify(getFormState()) !== JSON.stringify(initialState);
 
@@ -216,7 +223,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     }
   };
 
-  const handleSave = async (draft = false) => {
+  const handleSave = async (draft = false, markAppointmentComplete = false) => {
     if (!selectedClient || !diagnosis) {
         toast({
             variant: 'destructive',
@@ -321,6 +328,12 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         }
     }
     
+    // 4. Mark appointment as completed if applicable
+    if (markAppointmentComplete && consultation.id) {
+        const appointmentDocRef = doc(firestore, 'appointments', consultation.id);
+        updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
+    }
+
     forceClose();
   };
 
@@ -359,14 +372,14 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                             value={clientSearch || ''}
                             onChange={(e) => {
                                 setClientSearch(e.target.value);
-                                if (!isEditMode) setSelectedClient(null);
+                                if (!consultation?.id) setSelectedClient(null);
                             }}
                             onFocus={() => setClientSearchOpen(true)}
                             className="pl-8"
-                            disabled={clientsLoading || isEditMode}
+                            disabled={clientsLoading || !!consultation?.id}
                         />
                     </div>
-                    {isClientSearchOpen && !isEditMode && (
+                    {isClientSearchOpen && !consultation?.id && (
                         <div className="absolute z-10 w-full mt-1 bg-background border rounded-md shadow-lg">
                             <div className="h-auto max-h-48 overflow-y-auto">
                                 <div className="p-2">
@@ -532,6 +545,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
            {canSaveAsDraft && <Button type="button" variant="outline" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>}
            <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save & Approve"}</Button>
+           {consultation?.id && <Button type="button" onClick={() => handleSave(false, true)} disabled={isSaveDisabled}>Mark as Completed</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
