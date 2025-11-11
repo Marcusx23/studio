@@ -50,7 +50,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   
   const [initialState, setInitialState] = useState({});
   const [isConfirmationOpen, setConfirmationOpen] = useState(false);
-  const [isForAppointment, setIsForAppointment] = useState(false);
+  const [isForRecommendation, setIsForRecommendation] = useState(false);
 
   const clientsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'clients') : null, [firestore]);
   const { data: clients, isLoading: clientsLoading } = useCollection(clientsQuery);
@@ -77,7 +77,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     referredToHospital,
     dateTime: dateTime ? dateTime.toISOString() : undefined,
     clientSearch,
-    isForAppointment,
+    isForRecommendation,
   });
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
             setReferredToHospital(initialReferred);
             setRemarks(initialRemarks);
             setDateTime(initialDateTime);
-            setIsForAppointment(!!consultation.appointmentDate); // This indicates it came from an appointment
+            setIsForRecommendation(!!consultation.appointmentDate); // This indicates it came from an appointment
 
             setInitialState({
                 selectedClient: initialClient,
@@ -127,7 +127,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 referredToHospital: initialReferred,
                 dateTime: initialDateTime ? initialDateTime.toISOString() : undefined,
                 clientSearch: clientName,
-                isForAppointment: !!consultation.appointmentDate
+                isForRecommendation: !!consultation.appointmentDate
             });
         } else {
             resetForm(true);
@@ -196,7 +196,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     setDateTime(new Date());
     setClientSearch('');
     setClientSearchOpen(false);
-    setIsForAppointment(false);
+    setIsForRecommendation(false);
 
     if(setInitial){
         setInitialState({
@@ -209,7 +209,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
             referredToHospital: 'No',
             dateTime: new Date().toISOString(),
             clientSearch: '',
-            isForAppointment: false,
+            isForRecommendation: false,
         });
     }
   };
@@ -337,20 +337,20 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         }
     }
     
-    // 4. Mark appointment as completed if it came from an appointment OR create a new one
-    if (isForAppointment && consultationData.status !== 'draft') {
+    // 4. Mark appointment as completed if it came from an appointment OR create a new one for recommendation
+    if (isForRecommendation && consultationData.status !== 'draft') {
         if (isEditMode && consultation?.appointmentDate) {
             // It's an existing appointment being fulfilled by this consultation
             const appointmentDocRef = doc(firestore, 'appointments', consultation.id);
             updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
         } else if (!isEditMode) {
-            // It's a new consultation that should also be an appointment
+            // It's a new consultation that should also be an appointment for recommendation
             addDocumentNonBlocking(collection(firestore, 'appointments'), {
                 clientId: selectedClient.id,
                 clientName: `${selectedClient.firstName} ${selectedClient.lastName}`,
                 appointmentDate: dateTime,
                 reason: remarks || `Consultation for ${diagnosis}`,
-                status: 'completed', // Mark as completed since the consultation is happening now
+                status: 'scheduled', 
                 createdBy: userProfile?.name || 'Unknown User',
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
@@ -420,7 +420,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                                             setClientSearchOpen(false);
                                         }}
                                     >
-                                        <p className="font-medium">{client.firstName} {client.lastName}</p>
+                                        <p className="font-medium">{client.firstName} ${client.lastName}</p>
                                         <p className="text-xs text-muted-foreground">{client.studentNo || client.subCategory}</p>
                                     </div>
                                 ))}
@@ -558,8 +558,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                         </Select>
                     </div>
                      <div className="flex items-center space-x-2">
-                        <Switch id="for-appointment" checked={isForAppointment} onCheckedChange={setIsForAppointment} disabled={!!consultation?.appointmentDate && isEditMode}/>
-                        <Label htmlFor="for-appointment">Is for Appointment?</Label>
+                        <Switch id="for-recommendation" checked={isForRecommendation} onCheckedChange={setIsForRecommendation} disabled={!!consultation?.appointmentDate && isEditMode}/>
+                        <Label htmlFor="for-recommendation">For Recommendation</Label>
                     </div>
                 </div>
                  <div className="space-y-2">
