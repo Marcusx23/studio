@@ -33,6 +33,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 const modules = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'client-management', label: 'Client Management' },
+    { id: 'appointment', label: 'Appointment' },
     { id: 'consultation', label: 'Consultation' },
     { id: 'medicine-inventory', label: 'Medicine Inventory' },
     { id: 'reports', label: 'Reports' },
@@ -43,9 +44,9 @@ const modules = [
 ];
 
 const rolePermissions = {
-    'Admin': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'account-management', 'notification', 'settings'],
-    'Doctor': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification'],
-    'Nurse': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification'],
+    'Admin': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'account-management', 'notification', 'settings', 'appointment'],
+    'Doctor': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification', 'appointment'],
+    'Nurse': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification', 'appointment'],
 };
 
 const formSchema = z.object({
