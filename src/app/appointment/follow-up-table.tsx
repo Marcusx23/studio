@@ -27,8 +27,9 @@ export function FollowUpTable() {
 
     const consultationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
+        // This query is more efficient for grouping by client first.
         return query(
-            collection(firestore, 'consultations'), 
+            collection(firestore, 'consultations'),
             orderBy('clientId'), 
             orderBy('dateTime', 'desc')
         );
@@ -37,72 +38,35 @@ export function FollowUpTable() {
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
 
     const followUpList = useMemo(() => {
-        if (!consultationData) return [];
-
-        const clients: { [key: string]: any[] } = {};
-        consultationData.forEach(c => {
-            if (!clients[c.clientId]) {
-                clients[c.clientId] = [];
-            }
-            clients[c.clientId].push(c);
-        });
+        if (!consultationData || consultationData.length < 2) return [];
 
         const followUps: any[] = [];
+        // The data is pre-sorted by clientId, then by date descending.
+        // We can iterate through it and compare adjacent records.
+        for (let i = 0; i < consultationData.length - 1; i++) {
+            const currentConsultation = consultationData[i];
+            const nextConsultation = consultationData[i + 1];
 
-        for (const clientId in clients) {
-            const clientConsultations = clients[clientId];
-            if (clientConsultations.length < 2) continue;
-
-            let consecutiveCount = 1;
-            let previousConsultation = clientConsultations[0];
-
-            for (let i = 1; i < clientConsultations.length; i++) {
-                const currentConsultation = clientConsultations[i];
-                
-                // Stringify symptoms array for consistent comparison
+            // Check if they are for the same client
+            if (currentConsultation.clientId === nextConsultation.clientId) {
                 const currentSymptoms = JSON.stringify(currentConsultation.symptoms?.sort());
-                const previousSymptoms = JSON.stringify(previousConsultation.symptoms?.sort());
+                const previousSymptoms = JSON.stringify(nextConsultation.symptoms?.sort());
 
-                if (
-                    currentConsultation.diagnosis === previousConsultation.diagnosis &&
-                    currentSymptoms === previousSymptoms
-                ) {
-                    consecutiveCount++;
-                } else {
-                    // Reset if the streak is broken
-                    if (consecutiveCount >= 2) {
-                         // End of a streak of 2 or more, push the previous one
+                // Check for same diagnosis and symptoms
+                if (currentConsultation.diagnosis === nextConsultation.diagnosis && currentSymptoms === previousSymptoms) {
+                    
+                    // Check if this client is already in the follow-up list to avoid duplicates
+                    if (!followUps.some(f => f.clientId === currentConsultation.clientId)) {
                         followUps.push({
-                            ...previousConsultation,
-                            consecutiveCount: consecutiveCount,
+                            ...currentConsultation, // Push the most recent of the two
+                            consecutiveCount: 2, // We've found at least 2 consecutive
                         });
                     }
-                    consecutiveCount = 1;
                 }
-                previousConsultation = currentConsultation;
-            }
-            
-            // Check for a streak at the very end of the list
-            if (consecutiveCount >= 2) {
-                 followUps.push({
-                    ...previousConsultation,
-                    consecutiveCount: consecutiveCount,
-                });
             }
         }
 
-        // Since we might add the same client multiple times if they have multiple streaks,
-        // we should probably deduplicate, keeping the highest streak count
-        const uniqueFollowUps = new Map();
-        followUps.forEach(f => {
-            const existing = uniqueFollowUps.get(f.clientId);
-            if (!existing || f.consecutiveCount > existing.consecutiveCount) {
-                uniqueFollowUps.set(f.clientId, f);
-            }
-        });
-
-
-        return Array.from(uniqueFollowUps.values());
+        return followUps;
     }, [consultationData]);
 
 
