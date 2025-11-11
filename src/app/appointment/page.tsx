@@ -136,12 +136,12 @@ export default function AppointmentPage() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<any | null>(null);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
-  // Fetch appointments that have a `recommendation` field but it's empty
+  // Fetch appointments that should be in the recommendation table
   const recommendationQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
         collection(firestore, 'appointments'),
-        where('recommendation', '==', '')
+        where('status', 'in', ['completed', 'for_recommendation'])
     );
   }, [firestore, user]);
 
@@ -180,14 +180,20 @@ export default function AppointmentPage() {
   const handleAddToRecommendation = (appointment) => {
     setAppointmentsForRecommendation(prev => {
         if (prev.find(a => a.id === appointment.id)) return prev;
-        return [...prev, appointment];
+        
+        if (firestore) {
+            const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+            updateDocumentNonBlocking(appointmentDocRef, { status: 'for_recommendation' });
+        }
+
+        return [...prev, {...appointment, status: 'for_recommendation'}];
     });
   }
 
   const handleOpenPrescription = (appointment, mode: 'view' | 'edit' = 'edit') => {
-    if (mode === 'edit' && firestore) {
+    if (mode === 'edit' && firestore && appointment.status !== 'for_recommendation') {
         const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
-        updateDocumentNonBlocking(appointmentDocRef, { status: 'scheduled' });
+        updateDocumentNonBlocking(appointmentDocRef, { status: 'for_recommendation' });
     }
     setAppointmentForPrescription(appointment);
     setPrescriptionDialogMode(mode);

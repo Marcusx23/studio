@@ -57,7 +57,9 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecomm
         if (!appointmentData) return [];
         const recommendationIds = new Set(appointmentsForRecommendation.map(a => a.id));
 
-        let filtered = appointmentData.filter(appointment => !recommendationIds.has(appointment.id));
+        let filtered = appointmentData.filter(appointment => 
+            !recommendationIds.has(appointment.id) && appointment.status !== 'completed'
+        );
 
         if (!searchTerm) return filtered;
 
@@ -201,7 +203,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecomm
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onAddToRecommendation(item)}>
                             <PlusCircle className="mr-2 h-4 w-4" />
-                            Add
+                            Add to Recommendation
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item)}>
