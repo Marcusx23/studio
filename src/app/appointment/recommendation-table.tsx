@@ -18,7 +18,15 @@ import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export function RecommendationTable({ appointments, onOpenPrescription }) {
     
@@ -67,10 +75,31 @@ export function RecommendationTable({ appointments, onOpenPrescription }) {
                         <Badge variant="outline" className={cn(getStatusClasses(item.status))}>{item.status}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                           <Button variant="outline" size="sm" onClick={() => onOpenPrescription(item)}>
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add Recommendation
-                           </Button>
+                           <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  aria-haspopup="true"
+                                  size="icon"
+                                  variant="ghost"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                  <span className="sr-only">Toggle menu</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
+                                  View
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
+                                  Edit
+                                </DropdownMenuItem>
+                                 <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
+                                  Add Recommendation
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                         </TableCell>
                     </TableRow>
                 ))
