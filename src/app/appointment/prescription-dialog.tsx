@@ -11,15 +11,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, updateDocumentNonBlocking, useUserProfile } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { CompleteAppointmentDialog } from './complete-appointment-dialog';
-import { Printer } from 'lucide-react';
+import { Printer, HeartPulse } from 'lucide-react';
 
 export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete }) {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { userProfile } = useUserProfile();
   const [recommendation, setRecommendation] = useState('');
   const [isCompleteConfirmationOpen, setCompleteConfirmationOpen] = useState(false);
 
@@ -66,28 +67,62 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
   };
   
   const handlePrint = () => {
-    const printWindow = window.open('', '_blank', 'height=600,width=800');
+    const printWindow = window.open('', '_blank', 'height=800,width=600');
     if (printWindow) {
-      printWindow.document.write('<html><head><title>Print Recommendation</title>');
+      printWindow.document.write('<html><head><title>Print Prescription</title>');
       printWindow.document.write(`
         <style>
-          body { font-family: sans-serif; }
-          .container { padding: 2rem; }
-          h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-          h2 { font-size: 1.2rem; color: #333; margin-bottom: 1rem; }
-          pre { white-space: pre-wrap; font-family: sans-serif; font-size: 1rem; border: 1px solid #ccc; padding: 1rem; border-radius: 0.5rem; }
+          body { font-family: 'Times New Roman', Times, serif; margin: 0; padding: 0; }
+          .prescription-container { width: 90%; margin: auto; padding: 2rem; }
+          .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 1rem; margin-bottom: 2rem; }
+          .doctor-name { font-size: 1.5rem; font-weight: bold; margin: 0; }
+          .doctor-role { font-size: 1rem; color: #555; margin: 0.25rem 0; }
+          .clinic-name { font-size: 1.2rem; font-weight: bold; }
+          .patient-info { display: flex; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #ccc; }
+          .patient-info div { font-size: 1rem; }
+          .rx-symbol { font-size: 3rem; font-weight: bold; float: left; margin-right: 1rem; }
+          .recommendation-body { margin-top: 1rem; font-size: 1rem; white-space: pre-wrap; line-height: 1.6; min-height: 200px; }
+          .signature-line { border-top: 1px solid #000; width: 60%; margin-top: 4rem; text-align: center; padding-top: 0.5rem; font-size: 0.9rem; color: #333; }
         </style>
       `);
       printWindow.document.write('</head><body>');
-      printWindow.document.write('<div class="container">');
-      printWindow.document.write(`<h1>Recommendation for ${appointment.clientName}</h1>`);
-      printWindow.document.write(`<h2>Date: ${new Date().toLocaleDateString()}</h2>`);
-      printWindow.document.write(`<pre>${recommendation}</pre>`);
+      printWindow.document.write('<div class="prescription-container">');
+      
+      printWindow.document.write('<div class="header">');
+      printWindow.document.write(`<div class="doctor-name">${userProfile?.name || 'MediPredict Clinic'}</div>`);
+      printWindow.document.write(`<div class="doctor-role">${userProfile?.role || 'Healthcare Provider'}</div>`);
+      if(userProfile?.licenseNumber) {
+        printWindow.document.write(`<div class="doctor-role">License No: ${userProfile.licenseNumber}</div>`);
+      }
+      printWindow.document.write('</div>');
+
+      printWindow.document.write('<div class="patient-info">');
+      printWindow.document.write(`<div><strong>Patient:</strong> ${appointment.clientName}</div>`);
+      printWindow.document.write(`<div><strong>Date:</strong> ${new Date().toLocaleDateString()}</div>`);
+      printWindow.document.write('</div>');
+
+      printWindow.document.write('<div>');
+      printWindow.document.write('<div class="rx-symbol">Rx</div>');
+      printWindow.document.write('<div class="recommendation-body">');
+      printWindow.document.write(recommendation);
+      printWindow.document.write('</div>');
+      printWindow.document.write('</div>');
+
+      printWindow.document.write('<div style="display: flex; justify-content: flex-end;">');
+      printWindow.document.write('<div class="signature-line">');
+      printWindow.document.write('Signature over Printed Name');
+      printWindow.document.write('</div>');
+      printWindow.document.write('</div>');
+
       printWindow.document.write('</div>');
       printWindow.document.write('</body></html>');
       printWindow.document.close();
       printWindow.focus();
-      printWindow.print();
+      // Delay print to ensure content is rendered
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 250);
     }
   };
 
