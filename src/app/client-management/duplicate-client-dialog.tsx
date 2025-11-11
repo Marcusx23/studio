@@ -17,7 +17,7 @@ export function DuplicateClientDialog({ open, onOpenChange, onConfirm, clientInf
         <AlertDialogHeader>
           <AlertDialogTitle>Duplicate Client Found</AlertDialogTitle>
           <AlertDialogDescription>
-            A client with the LRN/Student No. <span className="font-semibold">{clientInfo?.studentNo}</span> already exists:
+            A client with the Control No. <span className="font-semibold">{clientInfo?.studentNo}</span> already exists:
              <br />
             <span className="font-semibold text-lg my-2 inline-block uppercase text-destructive">{clientInfo?.name}</span>
             <br />
@@ -34,5 +34,3 @@ export function DuplicateClientDialog({ open, onOpenChange, onConfirm, clientInf
     </AlertDialog>
   );
 }
-
-    

@@ -49,7 +49,7 @@ export function ViewClientDialog({ client, open, onOpenChange }) {
               <InfoField label="Last Name" value={client.lastName} />
               <InfoField label="Category" value={client.category} />
               {isStudent ? (
-                <InfoField label="LRN / Student No." value={client.studentNo} />
+                <InfoField label="Control No." value={client.studentNo} />
               ) : (
                 <InfoField label="Sub-Category" value={client.subCategory} />
               )}
