@@ -394,7 +394,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                         <Input
                             id="client-search"
                             placeholder="Search by name or ID..."
-                            value={clientSearch || ''}
+                            value={clientSearch}
                             onChange={(e) => {
                                 setClientSearch(e.target.value);
                                 if (!consultation?.id) setSelectedClient(null);
@@ -420,7 +420,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                                             setClientSearchOpen(false);
                                         }}
                                     >
-                                        <p className="font-medium">{client.firstName} ${client.lastName}</p>
+                                        <p className="font-medium">{client.firstName} {client.lastName}</p>
                                         <p className="text-xs text-muted-foreground">{client.studentNo || client.subCategory}</p>
                                     </div>
                                 ))}
