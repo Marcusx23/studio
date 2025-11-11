@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -25,6 +26,8 @@ import { format } from 'date-fns';
 
 export function AppointmentTable({ onNewAppointment }) {
     const firestore = useFirestore();
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
 
     const appointmentsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -35,6 +38,26 @@ export function AppointmentTable({ onNewAppointment }) {
     }, [firestore]);
 
     const { data: appointmentData, isLoading } = useCollection(appointmentsQuery);
+
+    const paginatedAppointments = useMemo(() => {
+        if (!appointmentData) return [];
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return appointmentData.slice(startIndex, startIndex + itemsPerPage);
+    }, [appointmentData, currentPage, itemsPerPage]);
+
+    const totalPages = Math.ceil((appointmentData?.length || 0) / itemsPerPage);
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
 
     const getStatusVariant = (status: string) => {
         switch (status) {
@@ -90,14 +113,14 @@ export function AppointmentTable({ onNewAppointment }) {
                 </TableRow>
               ))
             )}
-            {!isLoading && (!appointmentData || appointmentData.length === 0) && (
+            {!isLoading && (!paginatedAppointments || paginatedAppointments.length === 0) && (
                 <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground">
                         No appointments scheduled.
                     </TableCell>
                 </TableRow>
             )}
-            {!isLoading && appointmentData?.map((item) => (
+            {!isLoading && paginatedAppointments?.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="font-medium">{item.clientName}</TableCell>
                 <TableCell>{item.appointmentDate ? format(item.appointmentDate.toDate(), 'PPP p') : 'N/A'}</TableCell>
@@ -115,6 +138,20 @@ export function AppointmentTable({ onNewAppointment }) {
           </TableBody>
         </Table>
       </CardContent>
+      <CardFooter>
+          <div className="text-xs text-muted-foreground">
+            Showing{' '}
+            <strong>
+                {paginatedAppointments.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
+                {Math.min(currentPage * itemsPerPage, appointmentData?.length || 0)}
+            </strong>{' '}
+            of <strong>{appointmentData?.length || 0}</strong> appointments
+          </div>
+          <div className="ml-auto">
+            <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+            <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+          </div>
+      </CardFooter>
     </Card>
   );
 }
