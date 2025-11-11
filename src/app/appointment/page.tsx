@@ -47,6 +47,7 @@ import Link from 'next/link';
 import { useInventoryStatus } from '@/hooks/use-inventory-status';
 import { cn } from '@/lib/utils';
 import { FollowUpTable } from './follow-up-table';
+import { AppointmentTable } from './appointment-table';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -247,12 +248,13 @@ export default function AppointmentPage() {
       </Sidebar>
       <SidebarInset>
         <DashboardHeader />
-        <main className="flex-1 p-4 sm:p-6 bg-muted/40">
+        <main className="flex-1 p-4 sm:p-6 bg-muted/40 space-y-6">
            <div className="mb-6">
                 <h1 className="text-2xl font-semibold">Appointment Management</h1>
-                <p className="text-muted-foreground">Identify clients who may require a follow-up based on consultation history.</p>
+                <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
            </div>
            <FollowUpTable />
+           <AppointmentTable />
         </main>
       </SidebarInset>
     </SidebarProvider>
