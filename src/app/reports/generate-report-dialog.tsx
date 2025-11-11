@@ -90,6 +90,65 @@ export function GenerateReportDialog({ open, onOpenChange, reportType, onReportG
                     totalGroups: Object.keys(groupedData).length,
                     totalConsultations: consultations.length,
                 };
+            } else if (reportType === 'Medicine Dispensation & Usage') {
+                 const groupedData = consultations.reduce((acc, c) => {
+                    if (!c.medicineGiven) return acc;
+
+                    const details = c.clientDetails;
+                    let groupKey = 'Other';
+
+                     if (c.clientType === 'student' && details) {
+                        const { schoolLevel, gradeLevel, strand, course } = details;
+                        switch (schoolLevel) {
+                            case 'College':
+                                groupKey = `${course || 'N/A'} - ${gradeLevel || 'N/A'}`;
+                                break;
+                            case 'Senior High':
+                                groupKey = `${strand || 'N/A'} - ${gradeLevel || 'N/A'}`;
+                                break;
+                            case 'Junior High':
+                            case 'Elementary':
+                                groupKey = `${schoolLevel} - ${gradeLevel || 'N/A'}`;
+                                break;
+                            default:
+                                groupKey = schoolLevel || 'Unknown Student';
+                        }
+                    } else if (c.clientType === 'other' && details) {
+                        groupKey = details.subCategory || 'Other';
+                    }
+                    
+                    if (!acc[groupKey]) {
+                        acc[groupKey] = {};
+                    }
+                    
+                    const medicineName = c.medicineGiven.name;
+                    const quantity = c.medicineGiven.quantity;
+
+                    acc[groupKey][medicineName] = (acc[groupKey][medicineName] || 0) + quantity;
+
+                    return acc;
+                }, {});
+
+                records = Object.entries(groupedData).flatMap(([group, medicines]: [string, any]) => 
+                    Object.entries(medicines).map(([medicineName, quantity]: [string, any]) => ({
+                        group,
+                        medicineName,
+                        quantity
+                    }))
+                );
+
+                const medicineCounts = consultations.filter(c => c.medicineGiven).reduce((acc, c) => {
+                    const name = c.medicineGiven.name;
+                    acc[name] = (acc[name] || 0) + c.medicineGiven.quantity;
+                    return acc;
+                }, {});
+
+                 summary = {
+                    totalConsultations: consultations.length,
+                    mostUsedMedicine: Object.keys(medicineCounts).length > 0 ? Object.keys(medicineCounts).reduce((a, b) => medicineCounts[a] > medicineCounts[b] ? a : b) : 'N/A',
+                    totalDispensed: Object.values(medicineCounts).reduce((sum: number, count: any) => sum + count, 0),
+                };
+
             } else {
                  summary = {
                     totalConsultations: consultations.length,
@@ -98,7 +157,7 @@ export function GenerateReportDialog({ open, onOpenChange, reportType, onReportG
                     referredToHospital: consultations.filter(c => c.referredToHospital).length
                 };
 
-                const symptomCounts = consultations.flatMap(c => c.symptoms).reduce((acc, symptom) => {
+                const symptomCounts = consultations.flatMap(c => c.symptoms || []).reduce((acc, symptom) => {
                     acc[symptom] = (acc[symptom] || 0) + 1;
                     return acc;
                 }, {});

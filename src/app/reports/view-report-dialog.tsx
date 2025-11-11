@@ -35,6 +35,27 @@ const AcademicGroupHealthReport = ({ records }) => (
     </Table>
 );
 
+const MedicineDispensationReport = ({ records }) => (
+    <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>Academic Group</TableHead>
+                <TableHead>Medicine</TableHead>
+                <TableHead>Quantity Dispensed</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {records.map((record, index) => (
+                <TableRow key={index}>
+                    <TableCell>{record.group}</TableCell>
+                    <TableCell>{record.medicineName}</TableCell>
+                    <TableCell>{record.quantity}</TableCell>
+                </TableRow>
+            ))}
+        </TableBody>
+    </Table>
+);
+
 
 const DefaultReport = ({ records }) => (
      <Table>
@@ -52,7 +73,7 @@ const DefaultReport = ({ records }) => (
         <TableBody>
             {records.map((record) => (
             <TableRow key={record.id}>
-                <TableCell>{format(record.dateTime.toDate(), 'PP')}</TableCell>
+                <TableCell>{record.dateTime.toDate ? format(record.dateTime.toDate(), 'PP') : 'N/A'}</TableCell>
                 <TableCell>{record.clientName}</TableCell>
                 <TableCell>{record.clientDetails?.gradeLevel || record.clientDetails?.subCategory}</TableCell>
                 <TableCell>{record.symptoms?.join(', ')}</TableCell>
@@ -69,6 +90,8 @@ const ReportContent = ({ reportData }) => {
     switch (reportData.type) {
         case 'Academic Group Health':
             return <AcademicGroupHealthReport records={reportData.records} />;
+        case 'Medicine Dispensation & Usage':
+            return <MedicineDispensationReport records={reportData.records} />;
         default:
             return <DefaultReport records={reportData.records} />;
     }
@@ -83,6 +106,66 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
   };
 
   const isAcademicReport = reportData.type === 'Academic Group Health';
+  const isMedicineReport = reportData.type === 'Medicine Dispensation & Usage';
+
+  const renderSummaryCards = () => {
+    if (isAcademicReport) {
+        return (
+            <>
+                 <Card>
+                    <CardHeader><CardTitle>{reportData.summary.totalGroups}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Total Groups</p></CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+                </Card>
+            </>
+        )
+    }
+     if (isMedicineReport) {
+        return (
+            <>
+                <Card>
+                    <CardHeader><CardTitle>{reportData.summary.totalDispensed}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Total Items Dispensed</p></CardContent>
+                </Card>
+                <Card>
+                    <CardHeader><CardTitle>{reportData.summary.mostUsedMedicine}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Most Used Medicine</p></CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+                </Card>
+            </>
+        )
+    }
+
+    return (
+        <>
+            <Card>
+                <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle>{reportData.summary.mostCommonSymptom}</CardTitle></CardHeader>
+                <CardContent><p className="text-sm text-muted-foreground">Most Common Symptom</p></CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle>{reportData.summary.mostUsedMedicine}</CardTitle></CardHeader>
+                <CardContent><p className="text-sm text-muted-foreground">Most Used Medicine</p></CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle>{reportData.summary.referredToHospital}</CardTitle></CardHeader>
+                <CardContent><p className="text-sm text-muted-foreground">Referred to Hospital</p></CardContent>
+            </Card>
+        </>
+    )
+  }
+
+  const gridCols = isAcademicReport ? 'grid-cols-2' : isMedicineReport ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -107,38 +190,8 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
                 </p>
              </div>
 
-            <div className={`grid ${isAcademicReport ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'} gap-4 text-center`}>
-                {isAcademicReport ? (
-                    <>
-                         <Card>
-                            <CardHeader><CardTitle>{reportData.summary.totalGroups}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Total Groups</p></CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
-                        </Card>
-                    </>
-                ) : (
-                    <>
-                        <Card>
-                            <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader><CardTitle>{reportData.summary.mostCommonSymptom}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Most Common Symptom</p></CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader><CardTitle>{reportData.summary.mostUsedMedicine}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Most Used Medicine</p></CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader><CardTitle>{reportData.summary.referredToHospital}</CardTitle></CardHeader>
-                            <CardContent><p className="text-sm text-muted-foreground">Referred to Hospital</p></CardContent>
-                        </Card>
-                    </>
-                )}
+            <div className={`grid ${gridCols} gap-4 text-center`}>
+                {renderSummaryCards()}
             </div>
             
             <ScrollArea className="h-[40vh] border rounded-md">
