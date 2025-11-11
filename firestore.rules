@@ -51,7 +51,7 @@ service cloud.firestore {
        * @allow (read, write) - Allows any signed-in user to read or write to the consultations collection.
        * @principle Restricts all access to consultations to authenticated users.
        */
-    match /consultations/{document=**} {
+    match /consultations/{document} {
       allow read, write: if request.auth != null;
     }
 
