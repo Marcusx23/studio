@@ -46,19 +46,16 @@ service cloud.firestore {
     }
 
       /**
-       * @description Allows public read access to consultation data, but requires authentication for write operations.
+       * @description Allows authenticated users to read and write consultation data.
        * @path /databases/{database}/documents/consultations/{document}
-       * @allow (get, list) - Allows anyone to read consultation data.
-       * @allow (create, update, delete) - Allows only authenticated users to create, update, or delete consultation data.
-       * @deny (create, update, delete) - Denies unauthenticated users from creating, updating, or deleting consultation data.
-       * @principle Provides open read access while restricting writes to authenticated users.
+       * @allow (read, write) - Allows any signed-in user to read or write to the consultations collection.
+       * @principle Restricts all access to consultations to authenticated users.
        */
     match /consultations/{document=**} {
       function isSignedIn() {
         return request.auth != null;
       }
-      allow read: if true;
-      allow write: if isSignedIn();
+      allow read, write: if isSignedIn();
     }
 
       /**
