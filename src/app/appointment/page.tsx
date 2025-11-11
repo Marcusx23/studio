@@ -116,7 +116,7 @@ export default function AppointmentPage() {
   const router = useRouter();
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
-  const [selectedFollowUpClient, setSelectedFollowUpClient] = useState(null);
+  const [selectedClient, setSelectedClient] = useState(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -124,8 +124,8 @@ export default function AppointmentPage() {
     }
   }, [user, isUserLoading, router]);
   
-  const handleNewAppointment = (client = null) => {
-    setSelectedFollowUpClient(client);
+  const handleOpenDialog = (client = null) => {
+    setSelectedClient(client);
     setNewAppointmentOpen(true);
   };
 
@@ -262,15 +262,15 @@ export default function AppointmentPage() {
                   <h1 className="text-2xl font-semibold">Appointment Management</h1>
                   <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
              </div>
-             <FollowUpTable onNewAppointment={handleNewAppointment} />
-             <AppointmentTable onNewAppointment={() => handleNewAppointment()} />
+             <FollowUpTable onNewAppointment={handleOpenDialog} />
+             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
           </main>
         </SidebarInset>
       </SidebarProvider>
       <NewAppointmentDialog
         open={isNewAppointmentOpen}
         onOpenChange={setNewAppointmentOpen}
-        client={selectedFollowUpClient}
+        client={selectedClient}
       />
     </>
   );

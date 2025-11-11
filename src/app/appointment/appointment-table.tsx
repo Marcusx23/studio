@@ -17,15 +17,25 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2 } from 'lucide-react';
 import { format } from 'date-fns';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
-export function AppointmentTable({ onNewAppointment }) {
+export function AppointmentTable({ onNewAppointment, onReschedule }) {
     const firestore = useFirestore();
+    const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
@@ -59,6 +69,28 @@ export function AppointmentTable({ onNewAppointment }) {
         }
     };
 
+    const handleStatusUpdate = (appointment, status: 'completed' | 'cancelled') => {
+        if (!firestore) return;
+        const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+        updateDocumentNonBlocking(appointmentDocRef, { status: status });
+        toast({
+            title: `Appointment ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+            description: `Appointment for ${appointment.clientName} has been marked as ${status}.`
+        });
+    };
+
+    const handleDelete = (appointment) => {
+        if (!firestore) return;
+        const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+        deleteDocumentNonBlocking(appointmentDocRef);
+        toast({
+            title: 'Appointment Deleted',
+            description: `Appointment for ${appointment.clientName} has been deleted.`,
+            variant: 'destructive',
+        });
+    };
+
+
     const getStatusVariant = (status: string) => {
         switch (status) {
             case 'scheduled':
@@ -82,7 +114,7 @@ export function AppointmentTable({ onNewAppointment }) {
                 A list of all scheduled appointments.
                 </CardDescription>
             </div>
-            <Button size="sm" className="h-8 gap-1" onClick={onNewAppointment}>
+            <Button size="sm" className="h-8 gap-1" onClick={() => onNewAppointment()}>
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 New Appointment
@@ -129,9 +161,35 @@ export function AppointmentTable({ onNewAppointment }) {
                   <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          aria-haspopup="true"
+                          size="icon"
+                          variant="ghost"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleStatusUpdate(item, 'completed')}>
+                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                          Done
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onReschedule(item)}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Reschedule
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item)}>
+                          <Trash className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                 </TableCell>
               </TableRow>
             ))}

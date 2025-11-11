@@ -13,8 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { CalendarIcon, Search } from 'lucide-react';
-import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, useUserProfile } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, useUserProfile, updateDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Calendar } from "@/components/ui/calendar";
@@ -25,6 +25,7 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { userProfile } = useUserProfile();
+  const isEditMode = !!client?.id;
 
   const [selectedClient, setSelectedClient] = useState(null);
   const [appointmentDate, setAppointmentDate] = useState<Date | undefined>(new Date());
@@ -39,15 +40,24 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
   useEffect(() => {
     if (open) {
       if (client) {
-        const fullClientData = clients?.find(c => c.id === client.clientId);
-        setSelectedClient(fullClientData);
-        setClientSearch(client.clientName);
-        setReason(`Follow-up for ${client.diagnosis}`);
+         if(isEditMode) { // Rescheduling an existing appointment
+            const fullClientData = clients?.find(c => c.id === client.clientId);
+            setSelectedClient(fullClientData);
+            setClientSearch(client.clientName);
+            setReason(client.reason);
+            setAppointmentDate(client.appointmentDate?.toDate());
+         } else { // New appointment from follow-up
+            const fullClientData = clients?.find(c => c.id === client.clientId);
+            setSelectedClient(fullClientData);
+            setClientSearch(client.clientName);
+            setReason(`Follow-up for ${client.diagnosis}`);
+            setAppointmentDate(new Date());
+         }
       } else {
         resetForm();
       }
     }
-  }, [client, open, clients]);
+  }, [client, open, clients, isEditMode]);
 
   const filteredClients = useMemo(() => {
     if (!clients) return [];
@@ -93,15 +103,26 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
       reason,
       status: 'scheduled',
       createdBy: userProfile?.name || 'Unknown User',
-      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     };
 
-    await addDocumentNonBlocking(collection(firestore, 'appointments'), appointmentData);
-
-    toast({
-      title: 'Appointment Scheduled',
-      description: `An appointment for ${selectedClient.firstName} has been scheduled.`,
-    });
+    if (isEditMode) {
+      const appointmentDocRef = doc(firestore, 'appointments', client.id);
+      updateDocumentNonBlocking(appointmentDocRef, appointmentData);
+      toast({
+        title: 'Appointment Rescheduled',
+        description: `An appointment for ${selectedClient.firstName} has been rescheduled.`,
+      });
+    } else {
+      addDocumentNonBlocking(collection(firestore, 'appointments'), {
+        ...appointmentData,
+        createdAt: serverTimestamp(),
+      });
+      toast({
+        title: 'Appointment Scheduled',
+        description: `An appointment for ${selectedClient.firstName} has been scheduled.`,
+      });
+    }
     
     onOpenChange(false);
     resetForm();
@@ -111,8 +132,8 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New Appointment</DialogTitle>
-          <DialogDescription>Schedule a new appointment for a client.</DialogDescription>
+          <DialogTitle>{isEditMode ? 'Reschedule Appointment' : 'New Appointment'}</DialogTitle>
+          <DialogDescription>{isEditMode ? 'Change the date or reason for this appointment.' : 'Schedule a new appointment for a client.'}</DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4 py-4">
@@ -213,7 +234,7 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="button" onClick={handleSave}>Schedule Appointment</Button>
+          <Button type="button" onClick={handleSave}>{isEditMode ? 'Save Changes' : 'Schedule Appointment'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
