@@ -21,7 +21,7 @@ import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope, FileText } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope, FileText, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   DropdownMenu,
@@ -34,12 +34,14 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
+import { Input } from '@/components/ui/input';
 
 export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation, onAddRecommendation }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+    const [searchTerm, setSearchTerm] = useState('');
 
     const appointmentsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -50,14 +52,23 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
     }, [firestore]);
 
     const { data: appointmentData, isLoading } = useCollection(appointmentsQuery);
+    
+    const filteredAppointments = useMemo(() => {
+        if (!appointmentData) return [];
+        if (!searchTerm) return appointmentData;
+
+        return appointmentData.filter(appointment => 
+            appointment.clientName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            appointment.reason?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [appointmentData, searchTerm]);
 
     const paginatedAppointments = useMemo(() => {
-        if (!appointmentData) return [];
         const startIndex = (currentPage - 1) * itemsPerPage;
-        return appointmentData.slice(startIndex, startIndex + itemsPerPage);
-    }, [appointmentData, currentPage, itemsPerPage]);
+        return filteredAppointments.slice(startIndex, startIndex + itemsPerPage);
+    }, [filteredAppointments, currentPage, itemsPerPage]);
 
-    const totalPages = Math.ceil((appointmentData?.length || 0) / itemsPerPage);
+    const totalPages = Math.ceil((filteredAppointments?.length || 0) / itemsPerPage);
 
     const handleNextPage = () => {
         if (currentPage < totalPages) {
@@ -109,7 +120,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
   return (
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-start">
             <div>
                 <CardTitle>Upcoming Appointments</CardTitle>
                 <CardDescription>
@@ -122,6 +133,19 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                 New Appointment
               </span>
             </Button>
+        </div>
+         <div className="relative mt-4">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by client name or reason..."
+                className="w-full pl-8 sm:w-[300px]"
+                value={searchTerm}
+                onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1); // Reset to first page on search
+                }}
+            />
         </div>
       </CardHeader>
       <CardContent>
@@ -150,7 +174,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
             {!isLoading && (!paginatedAppointments || paginatedAppointments.length === 0) && (
                 <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        No appointments scheduled.
+                        No appointments found.
                     </TableCell>
                 </TableRow>
             )}
@@ -203,9 +227,9 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
             Showing{' '}
             <strong>
                 {paginatedAppointments.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
-                {Math.min(currentPage * itemsPerPage, appointmentData?.length || 0)}
+                {Math.min(currentPage * itemsPerPage, filteredAppointments?.length || 0)}
             </strong>{' '}
-            of <strong>{appointmentData?.length || 0}</strong> appointments
+            of <strong>{filteredAppointments?.length || 0}</strong> appointments
           </div>
           <div className="ml-auto">
             <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
