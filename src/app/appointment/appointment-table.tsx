@@ -18,10 +18,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, useUser } from '@/firebase';
-import { collection, query, orderBy, doc } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, MoreHorizontal, Pencil, Trash, CheckCircle2, Stethoscope, FileText, Search } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Pencil, Trash, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   DropdownMenu,
@@ -33,10 +33,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { Input } from '@/components/ui/input';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecommendation, appointmentsForRecommendation }) {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     const { toast } = useToast();
@@ -56,13 +55,17 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
     
     const filteredAppointments = useMemo(() => {
         if (!appointmentData) return [];
-        if (!searchTerm) return appointmentData;
+        const recommendationIds = new Set(appointmentsForRecommendation.map(a => a.id));
 
-        return appointmentData.filter(appointment => 
+        let filtered = appointmentData.filter(appointment => !recommendationIds.has(appointment.id));
+
+        if (!searchTerm) return filtered;
+
+        return filtered.filter(appointment => 
             appointment.clientName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             appointment.reason?.toLowerCase().includes(searchTerm.toLowerCase())
         );
-    }, [appointmentData, searchTerm]);
+    }, [appointmentData, searchTerm, appointmentsForRecommendation]);
 
     const paginatedAppointments = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
@@ -81,16 +84,6 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
         if (currentPage > 1) {
             setCurrentPage(currentPage - 1);
         }
-    };
-
-    const handleStatusUpdate = (appointment, status: 'completed' | 'cancelled') => {
-        if (!firestore) return;
-        const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
-        updateDocumentNonBlocking(appointmentDocRef, { status: status });
-        toast({
-            title: `Appointment ${status.charAt(0).toUpperCase() + status.slice(1)}`,
-            description: `Appointment for ${appointment.clientName} has been marked as ${status}.`
-        });
     };
 
     const handleDelete = (appointment) => {
@@ -206,7 +199,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onAddToRecommendation(item)}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add
                         </DropdownMenuItem>

@@ -51,6 +51,7 @@ import { AppointmentTable } from './appointment-table';
 import { NewAppointmentDialog } from './new-appointment-dialog';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { RecommendationTable } from './recommendation-table';
+import { PrescriptionDialog } from './prescription-dialog';
 
 
 function DashboardHeader() {
@@ -122,6 +123,9 @@ export default function AppointmentPage() {
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [consultationFromAppointment, setConsultationFromAppointment] = useState(null);
+  const [appointmentsForRecommendation, setAppointmentsForRecommendation] = useState<any[]>([]);
+  const [isPrescriptionOpen, setPrescriptionOpen] = useState(false);
+  const [appointmentForPrescription, setAppointmentForPrescription] = useState(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -134,6 +138,22 @@ export default function AppointmentPage() {
     setNewAppointmentOpen(true);
   };
   
+  const handleAddToRecommendation = (appointment) => {
+    setAppointmentsForRecommendation(prev => {
+        if (prev.find(a => a.id === appointment.id)) return prev;
+        return [...prev, appointment];
+    });
+  }
+
+  const handleOpenPrescription = (appointment) => {
+    setAppointmentForPrescription(appointment);
+    setPrescriptionOpen(true);
+  }
+
+  const handleRecommendationComplete = (appointmentId: string) => {
+    setAppointmentsForRecommendation(prev => prev.filter(a => a.id !== appointmentId));
+  }
+
 
   if (isUserLoading || !user) {
     return (
@@ -269,8 +289,16 @@ export default function AppointmentPage() {
                   <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
              </div>
              <FollowUpTable onNewAppointment={handleOpenDialog} />
-             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
-             <RecommendationTable />
+             <AppointmentTable 
+                onNewAppointment={handleOpenDialog} 
+                onReschedule={handleOpenDialog} 
+                onAddToRecommendation={handleAddToRecommendation}
+                appointmentsForRecommendation={appointmentsForRecommendation}
+             />
+             <RecommendationTable 
+                appointments={appointmentsForRecommendation}
+                onOpenPrescription={handleOpenPrescription}
+             />
           </main>
         </SidebarInset>
       </SidebarProvider>
@@ -284,6 +312,12 @@ export default function AppointmentPage() {
         onOpenChange={setNewConsultationOpen}
         consultation={consultationFromAppointment}
       />
+       <PrescriptionDialog
+        open={isPrescriptionOpen}
+        onOpenChange={setPrescriptionOpen}
+        appointment={appointmentForPrescription}
+        onComplete={handleRecommendationComplete}
+       />
     </>
   );
 }
