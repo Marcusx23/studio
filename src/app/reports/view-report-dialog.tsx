@@ -210,7 +210,7 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl print:max-w-full print:border-0 print:shadow-none">
+      <DialogContent className="sm:max-w-6xl print:max-w-full print:border-0 print:shadow-none">
         <div id="print-content" className="space-y-6">
             <DialogHeader className="print:hidden">
               <DialogTitle>Generated Report: {reportData.type}</DialogTitle>
