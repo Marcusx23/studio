@@ -82,10 +82,10 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     const role = form.watch('role');
 
     useEffect(() => {
-        if (role && !isEditMode) { // Only auto-set permissions if role changes AND it's not edit mode or user is being created
+        if (role) {
             form.setValue('permissions', rolePermissions[role] || []);
         }
-    }, [role, form, isEditMode]);
+    }, [role, form]);
 
     useEffect(() => {
         if (open) {
@@ -402,7 +402,3 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     </Dialog>
   );
 }
-
-    
-
-    
