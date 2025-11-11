@@ -40,7 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuth, useUser as useAuthUser, useUserProfile, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser as useAuthUser, useUserProfile, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
@@ -185,6 +185,10 @@ export default function AppointmentPage() {
   }
 
   const handleOpenPrescription = (appointment, mode: 'view' | 'edit' = 'edit') => {
+    if (mode === 'edit' && firestore) {
+        const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+        updateDocumentNonBlocking(appointmentDocRef, { status: 'scheduled' });
+    }
     setAppointmentForPrescription(appointment);
     setPrescriptionDialogMode(mode);
     setPrescriptionOpen(true);
