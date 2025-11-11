@@ -126,6 +126,9 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
       printWindow.document.write('<div style="display: flex; justify-content: flex-end; clear: both;">');
       printWindow.document.write('<div class="signature-line">');
       printWindow.document.write(`${userProfile?.name || 'Attending Doctor/Admin'}<br>`);
+      if (userProfile?.licenseNumber) {
+        printWindow.document.write(`License No: ${userProfile.licenseNumber}<br>`);
+      }
       printWindow.document.write('Signature over Printed Name');
       printWindow.document.write('</div>');
       printWindow.document.write('</div>');
