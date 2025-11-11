@@ -33,8 +33,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 
-export function AppointmentTable({ onNewAppointment, onReschedule }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
@@ -176,10 +177,6 @@ export function AppointmentTable({ onNewAppointment, onReschedule }) {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => handleStatusUpdate(item, 'completed')}>
-                          <CheckCircle2 className="mr-2 h-4 w-4" />
-                          Mark as Done
-                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           Reschedule
