@@ -20,14 +20,13 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, PlusCircle } from 'lucide-react';
 
-export function FollowUpTable() {
+export function FollowUpTable({ onNewAppointment }) {
     const firestore = useFirestore();
 
     const consultationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        // Simplified query to order only by dateTime
         return query(
             collection(firestore, 'consultations'),
             orderBy('dateTime', 'desc')
@@ -40,12 +39,10 @@ export function FollowUpTable() {
         if (!consultationData) return [];
 
         const clients: { [key: string]: any[] } = {};
-        // The data is already sorted by date desc, so we can process it directly.
         consultationData.forEach(c => {
             if (!clients[c.clientId]) {
                 clients[c.clientId] = [];
             }
-            // Add to the end to maintain descending order (most recent first)
             clients[c.clientId].push(c);
         });
 
@@ -58,7 +55,6 @@ export function FollowUpTable() {
             const clientConsultations = clients[clientId];
             if (clientConsultations.length < 2) continue;
             
-            // Because we're sorted by date desc, we can iterate forwards.
             for (let i = 0; i < clientConsultations.length - 1; i++) {
                 const currentConsultation = clientConsultations[i];
                 const previousConsultation = clientConsultations[i + 1];
@@ -72,10 +68,10 @@ export function FollowUpTable() {
                 if (currentConsultation.diagnosis === previousConsultation.diagnosis && areSymptomsSame) {
                     followUps.push({
                         ...currentConsultation,
-                        consecutiveCount: 2, // We can enhance this later to count more than 2
+                        consecutiveCount: 2,
                     });
-                    flaggedClientIds.add(clientId); // Flag client to avoid duplicate entries
-                    break; // Move to the next client once a match is found
+                    flaggedClientIds.add(clientId);
+                    break;
                 }
             }
         }
@@ -103,13 +99,14 @@ export function FollowUpTable() {
               <TableHead>Recurring Diagnosis</TableHead>
               <TableHead>Last Visit</TableHead>
               <TableHead>Consecutive Visits</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading && (
               Array.from({ length: 3 }).map((_, index) => (
                 <TableRow key={index}>
-                  <TableCell colSpan={4}>
+                  <TableCell colSpan={5}>
                     <Skeleton className="h-8" />
                   </TableCell>
                 </TableRow>
@@ -117,7 +114,7 @@ export function FollowUpTable() {
             )}
             {!isLoading && followUpList.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground">
+                    <TableCell colSpan={5} className="text-center text-muted-foreground">
                         No clients currently require a follow-up.
                     </TableCell>
                 </TableRow>
@@ -131,6 +128,12 @@ export function FollowUpTable() {
                 </TableCell>
                 <TableCell>
                   <Badge variant="destructive">{item.consecutiveCount}</Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                    <Button variant="outline" size="sm" onClick={() => onNewAppointment(item)}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Set Appointment
+                    </Button>
                 </TableCell>
               </TableRow>
             ))}

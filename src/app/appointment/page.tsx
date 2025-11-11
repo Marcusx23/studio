@@ -42,12 +42,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth, useUser as useAuthUser, useUserProfile } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useInventoryStatus } from '@/hooks/use-inventory-status';
 import { cn } from '@/lib/utils';
 import { FollowUpTable } from './follow-up-table';
 import { AppointmentTable } from './appointment-table';
+import { NewAppointmentDialog } from './new-appointment-dialog';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -114,12 +115,19 @@ export default function AppointmentPage() {
   const { userProfile } = useUserProfile();
   const router = useRouter();
   const { inventoryNeedsAttention } = useInventoryStatus();
+  const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
+  const [selectedFollowUpClient, setSelectedFollowUpClient] = useState(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+  
+  const handleNewAppointment = (client = null) => {
+    setSelectedFollowUpClient(client);
+    setNewAppointmentOpen(true);
+  };
 
   if (isUserLoading || !user) {
     return (
@@ -130,133 +138,140 @@ export default function AppointmentPage() {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar side="left" variant="sidebar" collapsible="icon">
-        <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
-            <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-              <HeartPulse className="w-8 h-8 text-primary" />
-               <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
-                <span className="text-lg">MediPredict</span>
-                <span className="text-xs text-muted-foreground">Proactive School Health</span>
-              </div>
-            </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {userProfile?.permissions?.includes('dashboard') && (
-            <SidebarMenuItem>
-               <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/dashboard">
-                  <Home />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('client-management') && (
-            <SidebarMenuItem>
-               <SidebarMenuButton asChild tooltip="Client Management">
-                 <Link href="/client-management">
-                    <Users />
-                    <span>Client Management</span>
-                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('appointment') && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Appointment" isActive>
-                 <Link href="/appointment">
-                    <CalendarPlus />
-                    <span>Appointment</span>
-                 </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('consultation') && (
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Consultation">
-                <Link href="/consultation">
-                    <Stethoscope />
-                    <span>Consultation</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('medicine-inventory') && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Medicine Inventory">
-                <Link href="/inventory">
-                  <Pill className={cn(inventoryNeedsAttention && 'text-foreground')} />
-                  <span className={cn(inventoryNeedsAttention && 'text-foreground')}>Medicine Inventory</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('reports') && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Reports">
-                <Link href="/reports">
-                    <BarChart />
-                    <span>Reports</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('analytics') && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Analytics">
-                <Link href="/analytics">
-                    <LineChart />
-                    <span>Analytics</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-           <SidebarMenu>
-            {userProfile?.permissions?.includes('account-management') && (
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Account Management" asChild>
-                <Link href="/account-management">
-                  <User />
-                  <span>Account Management</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('notification') && (
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Notifications">
-                <BellDot />
-                <span>Notifications</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-            {userProfile?.permissions?.includes('settings') && (
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Settings">
-                <Settings />
-                <span>Settings</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            )}
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <DashboardHeader />
-        <main className="flex-1 p-4 sm:p-6 bg-muted/40 space-y-6">
-           <div className="mb-6">
-                <h1 className="text-2xl font-semibold">Appointment Management</h1>
-                <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
-           </div>
-           <FollowUpTable />
-           <AppointmentTable />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <SidebarProvider>
+        <Sidebar side="left" variant="sidebar" collapsible="icon">
+          <SidebarHeader className="h-14 lg:h-[60px] flex items-center justify-center">
+              <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+                <HeartPulse className="w-8 h-8 text-primary" />
+                 <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
+                  <span className="text-lg">MediPredict</span>
+                  <span className="text-xs text-muted-foreground">Proactive School Health</span>
+                </div>
+              </Link>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {userProfile?.permissions?.includes('dashboard') && (
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild tooltip="Dashboard">
+                  <Link href="/dashboard">
+                    <Home />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('client-management') && (
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild tooltip="Client Management">
+                   <Link href="/client-management">
+                      <Users />
+                      <span>Client Management</span>
+                   </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('appointment') && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Appointment" isActive>
+                   <Link href="/appointment">
+                      <CalendarPlus />
+                      <span>Appointment</span>
+                   </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('consultation') && (
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Consultation">
+                  <Link href="/consultation">
+                      <Stethoscope />
+                      <span>Consultation</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('medicine-inventory') && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Medicine Inventory">
+                  <Link href="/inventory">
+                    <Pill className={cn(inventoryNeedsAttention && 'text-foreground')} />
+                    <span className={cn(inventoryNeedsAttention && 'text-foreground')}>Medicine Inventory</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('reports') && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Reports">
+                  <Link href="/reports">
+                      <BarChart />
+                      <span>Reports</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('analytics') && (
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Analytics">
+                  <Link href="/analytics">
+                      <LineChart />
+                      <span>Analytics</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+             <SidebarMenu>
+              {userProfile?.permissions?.includes('account-management') && (
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Account Management" asChild>
+                  <Link href="/account-management">
+                    <User />
+                    <span>Account Management</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('notification') && (
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Notifications">
+                  <BellDot />
+                  <span>Notifications</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+              {userProfile?.permissions?.includes('settings') && (
+               <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Settings">
+                  <Settings />
+                  <span>Settings</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <DashboardHeader />
+          <main className="flex-1 p-4 sm:p-6 bg-muted/40 space-y-6">
+             <div className="mb-6">
+                  <h1 className="text-2xl font-semibold">Appointment Management</h1>
+                  <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
+             </div>
+             <FollowUpTable onNewAppointment={handleNewAppointment} />
+             <AppointmentTable onNewAppointment={() => handleNewAppointment()} />
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+      <NewAppointmentDialog
+        open={isNewAppointmentOpen}
+        onOpenChange={setNewAppointmentOpen}
+        client={selectedFollowUpClient}
+      />
+    </>
   );
 }

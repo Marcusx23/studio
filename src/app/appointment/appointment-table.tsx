@@ -23,7 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import { format } from 'date-fns';
 
-export function AppointmentTable() {
+export function AppointmentTable({ onNewAppointment }) {
     const firestore = useFirestore();
 
     const appointmentsQuery = useMemoFirebase(() => {
@@ -59,7 +59,7 @@ export function AppointmentTable() {
                 A list of all scheduled appointments.
                 </CardDescription>
             </div>
-            <Button size="sm" className="h-8 gap-1">
+            <Button size="sm" className="h-8 gap-1" onClick={onNewAppointment}>
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 New Appointment
