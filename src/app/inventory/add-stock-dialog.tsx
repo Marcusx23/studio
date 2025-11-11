@@ -12,13 +12,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking, useUserProfile } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 
 export function AddStockDialog({ open, onOpenChange, medicine }) {
     const firestore = useFirestore();
     const { toast } = useToast();
+    const { userProfile } = useUserProfile();
     const [quantity, setQuantity] = useState('');
     
     if (!medicine) return null;
@@ -44,7 +45,7 @@ export function AddStockDialog({ open, onOpenChange, medicine }) {
             medicineName: medicine.medicineName,
             quantityChange: `+${quantityToAdd}`,
             newTotalStock: newStock,
-            user: "Admin User", // Placeholder for actual user
+            user: userProfile?.name || "Admin User",
             date: serverTimestamp(),
             type: 'stock-in'
         });

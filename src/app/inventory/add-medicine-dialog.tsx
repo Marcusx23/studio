@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, setDocumentNonBlocking, useUserProfile } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
@@ -27,6 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 export function AddMedicineDialog({ open, onOpenChange, medicine }) {
     const firestore = useFirestore();
     const { toast } = useToast();
+    const { userProfile } = useUserProfile();
     const [medicineName, setMedicineName] = useState('');
     const [stock, setStock] = useState('');
     const [type, setType] = useState('');
@@ -55,7 +56,7 @@ export function AddMedicineDialog({ open, onOpenChange, medicine }) {
         setExpiryDate('');
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!firestore || !medicineName || !stock || !expiryDate) {
             toast({
                 variant: 'destructive',
@@ -83,10 +84,23 @@ export function AddMedicineDialog({ open, onOpenChange, medicine }) {
             });
         } else {
              const inventoryCollection = collection(firestore, 'inventory');
-             addDocumentNonBlocking(inventoryCollection, {
+             const newMedDocRef = await addDocumentNonBlocking(inventoryCollection, {
                 ...medicineData,
                 createdAt: serverTimestamp(),
             });
+
+            if (newMedDocRef) {
+                addDocumentNonBlocking(collection(firestore, 'stock_history'), {
+                    medicineId: newMedDocRef.id,
+                    medicineName: medicineData.medicineName,
+                    quantityChange: `+${medicineData.stock}`,
+                    newTotalStock: medicineData.stock,
+                    user: userProfile?.name || "Admin User",
+                    date: serverTimestamp(),
+                    type: 'stock-in'
+                });
+            }
+
             toast({
                 title: 'Medicine Added',
                 description: `${medicineName} has been added to the inventory.`,
