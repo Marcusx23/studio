@@ -36,12 +36,10 @@ export function OverviewCards() {
     const nearlyExpired = expiringSoon.length > 0 ? expiringSoon[0] : null;
 
     // --- Low Stock Logic ---
-    // Find items with stock < 10
-    const runningLow = inventoryData
-      .filter(item => item.stock > 0 && item.stock < 10)
-      .sort((a, b) => a.stock - b.stock);
-
-    const lowStock = runningLow.length > 0 ? runningLow[0] : null;
+    // Find items with stock < 10 but > 0, or the lowest stock item if all are above 10
+    const sortedByStock = [...inventoryData].sort((a,b) => a.stock - b.stock);
+    const runningLow = sortedByStock.find(item => item.stock > 0 && item.stock < 10);
+    const lowStock = runningLow || (sortedByStock.length > 0 && sortedByStock[0].stock >= 10 ? sortedByStock[0] : null);
 
 
     // --- Well Stocked Logic ---
@@ -92,7 +90,7 @@ export function OverviewCards() {
                 <p className="text-xs text-muted-foreground">{lowStock.stock} left</p>
                 </>
             ) : (
-                <p className="text-sm text-muted-foreground pt-2">All items well-stocked.</p>
+                <p className="text-sm text-muted-foreground pt-2">No items in stock.</p>
             )}
         </CardContent>
       </Card>
