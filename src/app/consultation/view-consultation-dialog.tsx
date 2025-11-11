@@ -185,11 +185,11 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
           </div>
           <DialogDescription>
             Viewing consultation on {consultationDate}.
-            </DialogDescription>
             <div className="mt-2">
-                <div className="text-xl font-semibold text-green-600">{consultation.clientName}</div>
+                <div className="text-xl font-semibold text-green-600">{consultation.clientName?.toUpperCase()}</div>
                 {clientData?.studentNo && <div className="text-sm text-muted-foreground">LRN/Student No: {clientData.studentNo}</div>}
             </div>
+          </DialogDescription>
         </DialogHeader>
         
         <Tabs defaultValue="details">
@@ -212,7 +212,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
                         Client Information
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-                      <InfoField label="Client Name" value={consultation.clientName} />
+                      <InfoField label="Client Name" value={consultation.clientName?.toUpperCase()} />
                       <InfoField label="Client Type" value={consultation.clientType} />
                       {consultation.clientDetails?.schoolLevel && <InfoField label="School Level" value={consultation.clientDetails.schoolLevel} />}
                       {consultation.clientDetails?.gradeLevel && <InfoField label="Grade/Year" value={consultation.clientDetails.gradeLevel} />}
@@ -314,7 +314,7 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
              </TabsContent>
         </Tabs>
 
-        <DialogFooter>
+        <DialogFooter className="print:hidden">
           {canApprove && isDraft && (
             <Button onClick={handleApprove} className="bg-green-600 hover:bg-green-700">
                 <CheckCircle className="mr-2 h-4 w-4" />
