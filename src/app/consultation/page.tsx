@@ -181,8 +181,8 @@ export default function ConsultationPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Medicine Inventory">
                 <Link href="/inventory">
-                  <Pill className={cn(inventoryNeedsAttention && 'text-primary')} />
-                  <span className={cn(inventoryNeedsAttention && 'text-primary')}>Medicine Inventory</span>
+                  <Pill className={cn(inventoryNeedsAttention && 'text-foreground')} />
+                  <span className={cn(inventoryNeedsAttention && 'text-foreground')}>Medicine Inventory</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
