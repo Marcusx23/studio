@@ -206,6 +206,9 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
+                        <DropdownMenuItem>
+                            Add
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item)}>
                           <Trash className="mr-2 h-4 w-4" />
