@@ -52,8 +52,10 @@ import { NewAppointmentDialog } from './new-appointment-dialog';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { RecommendationTable } from './recommendation-table';
 import { PrescriptionDialog } from './prescription-dialog';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { DeleteClientDialog } from '../client-management/delete-client-dialog';
 
 
 function DashboardHeader() {
@@ -121,6 +123,7 @@ export default function AppointmentPage() {
   const { userProfile } = useUserProfile();
   const router = useRouter();
   const firestore = useFirestore();
+  const { toast } = useToast();
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
@@ -129,6 +132,9 @@ export default function AppointmentPage() {
   const [appointmentsForRecommendation, setAppointmentsForRecommendation] = useState<any[]>([]);
   const [isPrescriptionOpen, setPrescriptionOpen] = useState(false);
   const [appointmentForPrescription, setAppointmentForPrescription] = useState(null);
+  const [prescriptionDialogMode, setPrescriptionDialogMode] = useState<'view' | 'edit'>('edit');
+  const [appointmentToDelete, setAppointmentToDelete] = useState<any | null>(null);
+  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   // Fetch appointments that have a `recommendation` field but it's empty
   const recommendationQuery = useMemoFirebase(() => {
@@ -178,14 +184,41 @@ export default function AppointmentPage() {
     });
   }
 
-  const handleOpenPrescription = (appointment) => {
+  const handleOpenPrescription = (appointment, mode: 'view' | 'edit' = 'edit') => {
     setAppointmentForPrescription(appointment);
+    setPrescriptionDialogMode(mode);
     setPrescriptionOpen(true);
   }
 
   const handleRecommendationComplete = (appointmentId: string) => {
     setAppointmentsForRecommendation(prev => prev.filter(a => a.id !== appointmentId));
   }
+
+  const handleDeleteAppointment = (appointment: any) => {
+    setAppointmentToDelete(appointment);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDeleteAppointment = async () => {
+    if (!firestore || !appointmentToDelete) return;
+    try {
+        await deleteDoc(doc(firestore, 'appointments', appointmentToDelete.id));
+        toast({
+            title: 'Appointment Deleted',
+            description: `The appointment for ${appointmentToDelete.clientName} has been deleted.`,
+        });
+        setAppointmentsForRecommendation(prev => prev.filter(a => a.id !== appointmentToDelete.id));
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error Deleting',
+            description: 'There was a problem deleting the appointment.'
+        });
+    } finally {
+        setDeleteConfirmOpen(false);
+        setAppointmentToDelete(null);
+    }
+  };
 
 
   if (isUserLoading || !user) {
@@ -331,6 +364,7 @@ export default function AppointmentPage() {
              <RecommendationTable 
                 appointments={allAppointmentsForRecommendation}
                 onOpenPrescription={handleOpenPrescription}
+                onDeleteAppointment={handleDeleteAppointment}
              />
           </main>
         </SidebarInset>
@@ -350,7 +384,14 @@ export default function AppointmentPage() {
         onOpenChange={setPrescriptionOpen}
         appointment={appointmentForPrescription}
         onComplete={handleRecommendationComplete}
+        mode={prescriptionDialogMode}
        />
+        <DeleteClientDialog
+            open={isDeleteConfirmOpen}
+            onOpenChange={setDeleteConfirmOpen}
+            onConfirm={confirmDeleteAppointment}
+            clientName={appointmentToDelete?.clientName}
+        />
     </>
   );
 }

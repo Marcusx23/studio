@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Trash, Eye, Pencil } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export function RecommendationTable({ appointments, onOpenPrescription }) {
+export function RecommendationTable({ appointments, onOpenPrescription, onDeleteAppointment }) {
     
     const getStatusClasses = (status: string) => {
         switch (status) {
@@ -89,14 +89,27 @@ export function RecommendationTable({ appointments, onOpenPrescription }) {
                               <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
-                                  View
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
-                                  Edit
-                                </DropdownMenuItem>
-                                 <DropdownMenuItem onClick={() => onOpenPrescription(item)}>
-                                  Add Recommendation
+                                {item.status === 'completed' ? (
+                                    <>
+                                        <DropdownMenuItem onClick={() => onOpenPrescription(item, 'view')}>
+                                            <Eye className="mr-2 h-4 w-4" />
+                                            View
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
+                                            <Pencil className="mr-2 h-4 w-4" />
+                                            Edit
+                                        </DropdownMenuItem>
+                                    </>
+                                ) : (
+                                    <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Add Recommendation
+                                    </DropdownMenuItem>
+                                )}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-destructive" onClick={() => onDeleteAppointment(item)}>
+                                    <Trash className="mr-2 h-4 w-4" />
+                                    Delete
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

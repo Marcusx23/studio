@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { CompleteAppointmentDialog } from './complete-appointment-dialog';
 import { Printer, HeartPulse } from 'lucide-react';
 
-export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete }) {
+export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete, mode = 'edit' }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { userProfile } = useUserProfile();
@@ -146,15 +146,16 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
   };
 
   if (!appointment) return null;
+  const isViewMode = mode === 'view';
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add/Edit Recommendation</DialogTitle>
+            <DialogTitle>{isViewMode ? 'View' : 'Add/Edit'} Recommendation</DialogTitle>
             <DialogDescription>
-              Add a recommendation or prescription for
+              {isViewMode ? 'Viewing' : 'Add a'} recommendation or prescription for
               <br />
               <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
             </DialogDescription>
@@ -167,6 +168,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
               onChange={(e) => setRecommendation(e.target.value)}
               placeholder="Enter recommendation, prescription, or notes here..."
               className="h-40"
+              readOnly={isViewMode}
             />
           </div>
           <DialogFooter>
@@ -178,7 +180,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
             <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
-            <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>
+            {!isViewMode && <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
