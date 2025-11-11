@@ -96,7 +96,7 @@ export function AppointmentTable({ onNewAppointment }) {
             <TableRow>
               <TableHead>Client Name</TableHead>
               <TableHead>Date & Time</TableHead>
-              <TableHead>Reason</TableHead>
+              <TableHead>Remarks</TableHead>
               <TableHead>Status</TableHead>
                <TableHead>
                   <span className="sr-only">Actions</span>
