@@ -7,11 +7,13 @@ import { BrainCircuit, AlertTriangle, Loader2, Lightbulb, ClipboardCheck } from 
 import { analyzeSymptoms, type SymptomAnalysisInput, type SymptomAnalysisOutput } from '@/ai/flows/symptom-analyzer-flow';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
 
 export function SymptomAnalyzer() {
     const [symptoms, setSymptoms] = useState('');
     const [prediction, setPrediction] = useState<SymptomAnalysisOutput | null>(null);
     const [loading, setLoading] = useState(false);
+    const { toast } = useToast();
 
     const handleAnalyze = async () => {
         if (!symptoms.trim()) return;
@@ -21,9 +23,13 @@ export function SymptomAnalyzer() {
             const input: SymptomAnalysisInput = { symptoms };
             const result = await analyzeSymptoms(input);
             setPrediction(result);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error analyzing symptoms:", error);
-            // Handling error state if needed
+            toast({
+                variant: 'destructive',
+                title: 'Analysis Failed',
+                description: 'The AI model is currently unavailable. Please try again in a few moments.',
+            });
         }
         setLoading(false);
     };
