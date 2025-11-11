@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Activity, CalendarDays, Calendar } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { startOfDay, startOfWeek, startOfMonth } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,11 +26,12 @@ const StatCard = ({ title, value, isLoading, icon: Icon, colorClass, iconColorCl
 
 export function ConsultationStatCards() {
     const firestore = useFirestore();
+    const { user } = useUser();
 
     const consultationsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return collection(firestore, 'consultations');
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
 

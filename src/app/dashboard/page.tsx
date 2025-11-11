@@ -145,30 +145,30 @@ const StatCard = ({ title, value, isLoading, icon: Icon, description }) => (
 );
 
 export default function DashboardPage() {
-  const { isUserLoading } = useAuthUser();
-  const { user, userProfile } = useUserProfile();
+  const { user, isUserLoading } = useAuthUser();
+  const { userProfile } = useUserProfile();
   const router = useRouter();
   const firestore = useFirestore();
   const { inventoryNeedsAttention } = useInventoryStatus();
 
   const clientsQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, 'clients') : null
-  , [firestore]);
+    firestore && user ? collection(firestore, 'clients') : null
+  , [firestore, user]);
   const { data: clientsData, isLoading: clientsLoading } = useCollection(clientsQuery);
 
   const consultationsQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, 'consultations'), where('dateTime', '>=', startOfMonth(new Date()))) : null
-  , [firestore]);
+    firestore && user ? query(collection(firestore, 'consultations'), where('dateTime', '>=', startOfMonth(new Date()))) : null
+  , [firestore, user]);
   const { data: monthlyConsultations, isLoading: consultationsLoading } = useCollection(consultationsQuery);
 
   const inventoryQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, 'inventory') : null
-  , [firestore]);
+    firestore && user ? collection(firestore, 'inventory') : null
+  , [firestore, user]);
   const { data: inventoryData, isLoading: inventoryLoading } = useCollection(inventoryQuery);
 
   const recentConsultationsQuery = useMemoFirebase(() =>
-    firestore ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
-  , [firestore]);
+    firestore && user ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
+  , [firestore, user]);
   const { data: recentConsultations, isLoading: recentConsultationsLoading } = useCollection(recentConsultationsQuery);
 
   const studentStats = useMemo(() => {

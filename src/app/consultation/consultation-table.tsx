@@ -33,7 +33,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, useUserProfile } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, useUserProfile, useUser } from '@/firebase';
 import { collection, query, orderBy, where, serverTimestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
@@ -43,6 +43,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function ConsultationTable({ onNewConsultation }) {
     const firestore = useFirestore();
+    const { user } = useUser();
     const { toast } = useToast();
     const { userProfile } = useUserProfile();
     const [currentPage, setCurrentPage] = useState(1);
@@ -55,9 +56,9 @@ export default function ConsultationTable({ onNewConsultation }) {
 
 
     const consultationsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
 
@@ -420,5 +421,6 @@ export default function ConsultationTable({ onNewConsultation }) {
     
 
     
+
 
 

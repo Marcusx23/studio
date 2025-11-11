@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase, useUserProfile } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUserProfile, useUser } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
@@ -19,22 +19,23 @@ import { ViewConsultationDialog } from '../consultation/view-consultation-dialog
 
 export function DraftConsultationsCard() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { userProfile } = useUserProfile();
   const [isViewOpen, setViewOpen] = useState(false);
   const [selectedConsultation, setSelectedConsultation] = useState(null);
 
   const draftConsultationsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'consultations'), where('status', '==', 'draft'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: draftConsultations, isLoading } = useCollection(draftConsultationsQuery);
 
   // We need all consultations for the history tab in the view dialog
   const allConsultationsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return collection(firestore, 'consultations');
-  }, [firestore]);
+  }, [firestore, user]);
   const { data: allConsultationsData } = useCollection(allConsultationsQuery);
 
   const handleViewConsultation = (consultation) => {

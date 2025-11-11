@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -25,27 +25,28 @@ import { AlertCircle, PlusCircle } from 'lucide-react';
 
 export function FollowUpTable({ onNewAppointment }) {
     const firestore = useFirestore();
+    const { user, isUserLoading: isUserLoadingAuth } = useUser();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
     const consultationsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(
             collection(firestore, 'consultations'),
             orderBy('dateTime', 'desc')
         );
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: consultationData, isLoading: isLoadingConsultations } = useCollection(consultationsQuery);
     
     const appointmentsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(collection(firestore, 'appointments'));
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: appointmentData, isLoading: isLoadingAppointments } = useCollection(appointmentsQuery);
 
-    const isLoading = isLoadingConsultations || isLoadingAppointments;
+    const isLoading = isUserLoadingAuth || isLoadingConsultations || isLoadingAppointments;
 
     const followUpList = useMemo(() => {
         if (!consultationData || !appointmentData) return [];
