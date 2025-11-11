@@ -172,10 +172,6 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={handlePrint}>
-              <Printer className="mr-2 h-4 w-4" />
-              Print
-            </Button>
             <div className='flex-grow' />
             <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
