@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, PlusCircle } from 'lucide-react';
@@ -36,10 +36,19 @@ export function FollowUpTable({ onNewAppointment }) {
         );
     }, [firestore]);
 
-    const { data: consultationData, isLoading } = useCollection(consultationsQuery);
+    const { data: consultationData, isLoading: isLoadingConsultations } = useCollection(consultationsQuery);
+    
+    const appointmentsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'appointments'));
+    }, [firestore]);
+
+    const { data: appointmentData, isLoading: isLoadingAppointments } = useCollection(appointmentsQuery);
+
+    const isLoading = isLoadingConsultations || isLoadingAppointments;
 
     const followUpList = useMemo(() => {
-        if (!consultationData) return [];
+        if (!consultationData || !appointmentData) return [];
 
         const clients: { [key: string]: any[] } = {};
         consultationData.forEach(c => {
@@ -78,9 +87,14 @@ export function FollowUpTable({ onNewAppointment }) {
                 }
             }
         }
+        
+        const completedAppointmentClientIds = new Set(
+            appointmentData.filter(a => a.status === 'completed').map(a => a.clientId)
+        );
 
-        return followUps;
-    }, [consultationData]);
+        return followUps.filter(followUp => !completedAppointmentClientIds.has(followUp.clientId));
+
+    }, [consultationData, appointmentData]);
 
     const paginatedFollowUps = useMemo(() => {
       const startIndex = (currentPage - 1) * itemsPerPage;
