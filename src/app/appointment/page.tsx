@@ -137,6 +137,11 @@ export default function AppointmentPage() {
     setSelectedClient(client);
     setNewAppointmentOpen(true);
   };
+
+  const handleOpenConsultationDialog = (appointment) => {
+    setConsultationFromAppointment(appointment);
+    setNewConsultationOpen(true);
+  };
   
   const handleAddToRecommendation = (appointment) => {
     setAppointmentsForRecommendation(prev => {
@@ -293,6 +298,7 @@ export default function AppointmentPage() {
                 onNewAppointment={handleOpenDialog} 
                 onReschedule={handleOpenDialog} 
                 onAddToRecommendation={handleAddToRecommendation}
+                onAddConsultation={handleOpenConsultationDialog}
                 appointmentsForRecommendation={appointmentsForRecommendation}
              />
              <RecommendationTable 

@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, useUser } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, where, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, MoreHorizontal, Pencil, Trash, Search } from 'lucide-react';
@@ -35,7 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecommendation, appointmentsForRecommendation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecommendation, onAddConsultation, appointmentsForRecommendation }) {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     const { toast } = useToast();
@@ -195,6 +195,10 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddToRecomm
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                         <DropdownMenuItem onClick={() => onAddConsultation(item)}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Consultation
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit

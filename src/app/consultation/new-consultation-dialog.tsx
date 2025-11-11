@@ -24,6 +24,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { UnsavedChangesDialog } from './unsaved-changes-dialog';
+import { Switch } from '@/components/ui/switch';
 
 export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   const firestore = useFirestore();
@@ -49,6 +50,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
   
   const [initialState, setInitialState] = useState({});
   const [isConfirmationOpen, setConfirmationOpen] = useState(false);
+  const [isForAppointment, setIsForAppointment] = useState(false);
 
   const clientsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'clients') : null, [firestore]);
   const { data: clients, isLoading: clientsLoading } = useCollection(clientsQuery);
@@ -74,7 +76,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     remarks,
     referredToHospital,
     dateTime: dateTime ? dateTime.toISOString() : undefined,
-    clientSearch
+    clientSearch,
+    isForAppointment,
   });
 
   useEffect(() => {
@@ -112,6 +115,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
             setReferredToHospital(initialReferred);
             setRemarks(initialRemarks);
             setDateTime(initialDateTime);
+            setIsForAppointment(!!consultation.appointmentDate); // This indicates it came from an appointment
 
             setInitialState({
                 selectedClient: initialClient,
@@ -122,7 +126,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                 remarks: initialRemarks,
                 referredToHospital: initialReferred,
                 dateTime: initialDateTime ? initialDateTime.toISOString() : undefined,
-                clientSearch: clientName
+                clientSearch: clientName,
+                isForAppointment: !!consultation.appointmentDate
             });
         } else {
             resetForm(true);
@@ -191,6 +196,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     setDateTime(new Date());
     setClientSearch('');
     setClientSearchOpen(false);
+    setIsForAppointment(false);
+
     if(setInitial){
         setInitialState({
             selectedClient: null,
@@ -201,7 +208,8 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
             remarks: '',
             referredToHospital: 'No',
             dateTime: new Date().toISOString(),
-            clientSearch: ''
+            clientSearch: '',
+            isForAppointment: false,
         });
     }
   };
@@ -224,7 +232,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     }
   };
 
-  const handleSave = async (draft = false, markAppointmentComplete = false) => {
+  const handleSave = async (draft = false) => {
     if (!selectedClient || !diagnosis) {
         toast({
             variant: 'destructive',
@@ -330,7 +338,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     }
     
     // 4. Mark appointment as completed if applicable
-    if (markAppointmentComplete && consultation.id) {
+    if (isForAppointment && consultation.id) {
         const appointmentDocRef = doc(firestore, 'appointments', consultation.id);
         updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
     }
@@ -533,6 +541,10 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
                             </SelectContent>
                         </Select>
                     </div>
+                     <div className="flex items-center space-x-2">
+                        <Switch id="for-appointment" checked={isForAppointment} onCheckedChange={setIsForAppointment} disabled={!consultation?.appointmentDate && isEditMode}/>
+                        <Label htmlFor="for-appointment">Is for Appointment?</Label>
+                    </div>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="remarks">Remarks (Doctor’s Notes)</Label>
@@ -546,7 +558,6 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
           <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)} className="hover:bg-red-700 hover:text-white">Cancel</Button>
            {canSaveAsDraft && <Button type="button" variant="outline" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>}
            <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save & Approve"}</Button>
-           {consultation?.id && <Button type="button" onClick={() => handleSave(false, true)} disabled={isSaveDisabled}>Mark as Completed</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
