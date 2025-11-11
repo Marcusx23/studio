@@ -50,7 +50,8 @@ import { FollowUpTable } from './follow-up-table';
 import { AppointmentTable } from './appointment-table';
 import { NewAppointmentDialog } from './new-appointment-dialog';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
-import { PrescriptionDialog } from './prescription-dialog';
+import { RecommendationTable } from './recommendation-table';
+
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -119,7 +120,6 @@ export default function AppointmentPage() {
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [isNewAppointmentOpen, setNewAppointmentOpen] = useState(false);
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
-  const [isPrescriptionOpen, setPrescriptionOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [consultationFromAppointment, setConsultationFromAppointment] = useState(null);
 
@@ -134,10 +134,6 @@ export default function AppointmentPage() {
     setNewAppointmentOpen(true);
   };
   
-  const handleAddRecommendation = (appointment) => {
-    setSelectedClient(appointment);
-    setPrescriptionOpen(true);
-  };
 
   if (isUserLoading || !user) {
     return (
@@ -273,7 +269,8 @@ export default function AppointmentPage() {
                   <p className="text-muted-foreground">Identify clients who may require a follow-up and manage appointments.</p>
              </div>
              <FollowUpTable onNewAppointment={handleOpenDialog} />
-             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} onAddRecommendation={handleAddRecommendation} />
+             <AppointmentTable onNewAppointment={handleOpenDialog} onReschedule={handleOpenDialog} />
+             <RecommendationTable />
           </main>
         </SidebarInset>
       </SidebarProvider>
@@ -287,13 +284,6 @@ export default function AppointmentPage() {
         onOpenChange={setNewConsultationOpen}
         consultation={consultationFromAppointment}
       />
-       {selectedClient && (
-        <PrescriptionDialog
-          open={isPrescriptionOpen}
-          onOpenChange={setPrescriptionOpen}
-          appointment={selectedClient}
-        />
-      )}
     </>
   );
 }

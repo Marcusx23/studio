@@ -36,21 +36,21 @@ import { cn } from '@/lib/utils';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { Input } from '@/components/ui/input';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddRecommendation, onAddConsultation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation }) {
     const firestore = useFirestore();
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
     const [searchTerm, setSearchTerm] = useState('');
 
     const appointmentsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
+        if (!firestore || !user || isUserLoading) return null;
         return query(
             collection(firestore, 'appointments'),
             orderBy('appointmentDate', 'asc')
         );
-    }, [firestore, user]);
+    }, [firestore, user, isUserLoading]);
 
     const { data: appointmentData, isLoading } = useCollection(appointmentsQuery);
     
@@ -205,10 +205,6 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddRecommen
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onAddRecommendation(item)}>
-                          <FileText className="mr-2 h-4 w-4" />
-                          Add Recommendation
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item)}>
