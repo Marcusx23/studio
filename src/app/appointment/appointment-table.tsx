@@ -36,7 +36,7 @@ import { cn } from '@/lib/utils';
 import { NewConsultationDialog } from '../consultation/new-consultation-dialog';
 import { Input } from '@/components/ui/input';
 
-export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation, onAddRecommendation }) {
+export function AppointmentTable({ onNewAppointment, onReschedule, onAddRecommendation, onAddConsultation }) {
     const firestore = useFirestore();
     const { user } = useUser();
     const { toast } = useToast();
@@ -204,7 +204,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => onReschedule(item)}>
                           <Pencil className="mr-2 h-4 w-4" />
-                          Reschedule
+                          Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onAddRecommendation(item)}>
                           <FileText className="mr-2 h-4 w-4" />

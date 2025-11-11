@@ -109,8 +109,8 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
       const appointmentDocRef = doc(firestore, 'appointments', client.id);
       setDocumentNonBlocking(appointmentDocRef, { ...appointmentData, updatedAt: new Date() }, { merge: true });
       toast({
-        title: 'Appointment Rescheduled',
-        description: `An appointment for ${selectedClient.firstName} has been rescheduled.`,
+        title: 'Appointment Updated',
+        description: `An appointment for ${selectedClient.firstName} has been updated.`,
       });
     } else {
       addDocumentNonBlocking(collection(firestore, 'appointments'), {
@@ -132,7 +132,7 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Reschedule Appointment' : 'New Appointment'}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Appointment' : 'New Appointment'}</DialogTitle>
           <DialogDescription>{isEditMode ? 'Change the date or reason for this appointment.' : 'Schedule a new appointment for a client.'}</DialogDescription>
         </DialogHeader>
         
