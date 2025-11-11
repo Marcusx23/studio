@@ -56,6 +56,25 @@ const MedicineDispensationReport = ({ records }) => (
     </Table>
 );
 
+const ConsultationTrendsReport = ({ records }) => (
+    <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Number of Consultations</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {records.map((record, index) => (
+                <TableRow key={index}>
+                    <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
+                    <TableCell>{record.count}</TableCell>
+                </TableRow>
+            ))}
+        </TableBody>
+    </Table>
+);
+
 
 const DefaultReport = ({ records }) => (
      <Table>
@@ -92,6 +111,8 @@ const ReportContent = ({ reportData }) => {
             return <AcademicGroupHealthReport records={reportData.records} />;
         case 'Medicine Dispensation & Usage':
             return <MedicineDispensationReport records={reportData.records} />;
+        case 'Consultation Trends':
+            return <ConsultationTrendsReport records={reportData.records} />;
         default:
             return <DefaultReport records={reportData.records} />;
     }
@@ -107,6 +128,7 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
 
   const isAcademicReport = reportData.type === 'Academic Group Health';
   const isMedicineReport = reportData.type === 'Medicine Dispensation & Usage';
+  const isTrendsReport = reportData.type === 'Consultation Trends';
 
   const renderSummaryCards = () => {
     if (isAcademicReport) {
@@ -141,6 +163,25 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
             </>
         )
     }
+    if (isTrendsReport) {
+        return (
+            <>
+                <Card>
+                    <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+                </Card>
+                <Card>
+                    <CardHeader><CardTitle>{reportData.summary.averagePerDay}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Average per Day</p></CardContent>
+                </Card>
+                <Card>
+                    <CardHeader><CardTitle>{reportData.summary.busiestDay}</CardTitle></CardHeader>
+                    <CardContent><p className="text-sm text-muted-foreground">Busiest Day</p></CardContent>
+                </Card>
+            </>
+        )
+    }
+
 
     return (
         <>
@@ -164,7 +205,7 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
     )
   }
 
-  const gridCols = isAcademicReport ? 'grid-cols-2' : isMedicineReport ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+  const gridCols = isAcademicReport ? 'grid-cols-2' : (isMedicineReport || isTrendsReport) ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
 
 
   return (

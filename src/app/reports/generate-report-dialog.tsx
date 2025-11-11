@@ -14,7 +14,7 @@ import { DatePickerWithRange } from './date-picker-with-range';
 import { useFirestore } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { subDays } from 'date-fns';
+import { subDays, format } from 'date-fns';
 
 export function GenerateReportDialog({ open, onOpenChange, reportType, onReportGenerated }) {
     const firestore = useFirestore();
@@ -147,6 +147,33 @@ export function GenerateReportDialog({ open, onOpenChange, reportType, onReportG
                     totalConsultations: consultations.length,
                     mostUsedMedicine: Object.keys(medicineCounts).length > 0 ? Object.keys(medicineCounts).reduce((a, b) => medicineCounts[a] > medicineCounts[b] ? a : b) : 'N/A',
                     totalDispensed: Object.values(medicineCounts).reduce((sum: number, count: any) => sum + count, 0),
+                };
+
+            } else if (reportType === 'Consultation Trends') {
+                const dailyCounts = consultations.reduce((acc, c) => {
+                    const date = format(c.dateTime.toDate(), 'yyyy-MM-dd');
+                    acc[date] = (acc[date] || 0) + 1;
+                    return acc;
+                }, {});
+
+                records = Object.entries(dailyCounts).map(([date, count]) => ({
+                    date,
+                    count
+                })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                
+                const totalConsultations = consultations.length;
+                const totalDaysWithConsultations = Object.keys(dailyCounts).length;
+                
+                let busiestDay = { date: 'N/A', count: 0 };
+                if (records.length > 0) {
+                    const topDay = records.reduce((max, day) => day.count > max.count ? day : max, records[0]);
+                    busiestDay = { date: format(new Date(topDay.date), 'PPP'), count: topDay.count };
+                }
+
+                summary = {
+                    totalConsultations,
+                    averagePerDay: totalDaysWithConsultations > 0 ? (totalConsultations / totalDaysWithConsultations).toFixed(2) : 0,
+                    busiestDay: `${busiestDay.date} (${busiestDay.count} visits)`,
                 };
 
             } else {
