@@ -17,7 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -38,18 +38,19 @@ import { Input } from '@/components/ui/input';
 
 export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsultation, onAddRecommendation }) {
     const firestore = useFirestore();
+    const { user } = useUser();
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
     const [searchTerm, setSearchTerm] = useState('');
 
     const appointmentsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null;
         return query(
             collection(firestore, 'appointments'),
             orderBy('appointmentDate', 'asc')
         );
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: appointmentData, isLoading } = useCollection(appointmentsQuery);
     
