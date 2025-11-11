@@ -326,7 +326,6 @@ export default function AppointmentPage() {
                 onNewAppointment={handleOpenDialog} 
                 onReschedule={handleOpenDialog} 
                 onAddToRecommendation={handleAddToRecommendation}
-                onAddConsultation={handleOpenConsultationDialog}
                 appointmentsForRecommendation={allAppointmentsForRecommendation}
              />
              <RecommendationTable 
