@@ -49,7 +49,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
           <DialogDescription>
             Add a recommendation or prescription for
             <br />
-            <span className="font-semibold text-primary">{appointment.clientName}</span>
+            <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-2">
