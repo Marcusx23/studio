@@ -27,10 +27,9 @@ export function FollowUpTable() {
 
     const consultationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        // This query is more efficient for grouping by client first.
+        // Simplified query to order only by dateTime
         return query(
             collection(firestore, 'consultations'),
-            orderBy('clientId'), 
             orderBy('dateTime', 'desc')
         );
     }, [firestore]);
@@ -38,30 +37,40 @@ export function FollowUpTable() {
     const { data: consultationData, isLoading } = useCollection(consultationsQuery);
 
     const followUpList = useMemo(() => {
-        if (!consultationData || consultationData.length < 2) return [];
+        if (!consultationData) return [];
+
+        const clients: { [key: string]: any[] } = {};
+        // The data is already sorted by date desc, so we can process it directly.
+        consultationData.forEach(c => {
+            if (!clients[c.clientId]) {
+                clients[c.clientId] = [];
+            }
+            // Add to the end to maintain descending order (most recent first)
+            clients[c.clientId].push(c);
+        });
 
         const followUps: any[] = [];
-        // The data is pre-sorted by clientId, then by date descending.
-        // We can iterate through it and compare adjacent records.
-        for (let i = 0; i < consultationData.length - 1; i++) {
-            const currentConsultation = consultationData[i];
-            const nextConsultation = consultationData[i + 1];
 
-            // Check if they are for the same client
-            if (currentConsultation.clientId === nextConsultation.clientId) {
+        for (const clientId in clients) {
+            const clientConsultations = clients[clientId];
+            if (clientConsultations.length < 2) continue;
+            
+            // Because we're sorted by date desc, we can iterate forwards.
+            for (let i = 0; i < clientConsultations.length - 1; i++) {
+                const currentConsultation = clientConsultations[i];
+                const previousConsultation = clientConsultations[i + 1];
+
                 const currentSymptoms = JSON.stringify(currentConsultation.symptoms?.sort());
-                const previousSymptoms = JSON.stringify(nextConsultation.symptoms?.sort());
+                const previousSymptoms = JSON.stringify(previousConsultation.symptoms?.sort());
 
-                // Check for same diagnosis and symptoms
-                if (currentConsultation.diagnosis === nextConsultation.diagnosis && currentSymptoms === previousSymptoms) {
-                    
-                    // Check if this client is already in the follow-up list to avoid duplicates
-                    if (!followUps.some(f => f.clientId === currentConsultation.clientId)) {
-                        followUps.push({
-                            ...currentConsultation, // Push the most recent of the two
-                            consecutiveCount: 2, // We've found at least 2 consecutive
-                        });
-                    }
+                if (currentConsultation.diagnosis === previousConsultation.diagnosis && currentSymptoms === previousSymptoms) {
+                     // Found a consecutive match. Add the most recent one to the list and break.
+                     // We only want to flag the client once.
+                    followUps.push({
+                        ...currentConsultation,
+                        consecutiveCount: 2, // We can enhance this later to count more than 2
+                    });
+                    break; 
                 }
             }
         }
