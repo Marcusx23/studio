@@ -207,6 +207,7 @@ export function AppointmentTable({ onNewAppointment, onReschedule, onAddConsulta
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem>
+                            <PlusCircle className="mr-2 h-4 w-4" />
                             Add
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
