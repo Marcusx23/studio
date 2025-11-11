@@ -89,6 +89,10 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
                               <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Create
+                                </DropdownMenuItem>
                                 {item.status === 'completed' ? (
                                     <>
                                         <DropdownMenuItem onClick={() => onOpenPrescription(item, 'view')}>
