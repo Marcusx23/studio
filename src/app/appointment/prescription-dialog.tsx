@@ -15,6 +15,7 @@ import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { CompleteAppointmentDialog } from './complete-appointment-dialog';
+import { Printer } from 'lucide-react';
 
 export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete }) {
   const firestore = useFirestore();
@@ -63,6 +64,32 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
         });
     }
   };
+  
+  const handlePrint = () => {
+    const printWindow = window.open('', '_blank', 'height=600,width=800');
+    if (printWindow) {
+      printWindow.document.write('<html><head><title>Print Recommendation</title>');
+      printWindow.document.write(`
+        <style>
+          body { font-family: sans-serif; }
+          .container { padding: 2rem; }
+          h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+          h2 { font-size: 1.2rem; color: #333; margin-bottom: 1rem; }
+          pre { white-space: pre-wrap; font-family: sans-serif; font-size: 1rem; border: 1px solid #ccc; padding: 1rem; border-radius: 0.5rem; }
+        </style>
+      `);
+      printWindow.document.write('</head><body>');
+      printWindow.document.write('<div class="container">');
+      printWindow.document.write(`<h1>Recommendation for ${appointment.clientName}</h1>`);
+      printWindow.document.write(`<h2>Date: ${new Date().toLocaleDateString()}</h2>`);
+      printWindow.document.write(`<pre>${recommendation}</pre>`);
+      printWindow.document.write('</div>');
+      printWindow.document.write('</body></html>');
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+    }
+  };
 
   if (!appointment) return null;
 
@@ -89,6 +116,11 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
             />
           </div>
           <DialogFooter>
+            <Button variant="outline" onClick={handlePrint}>
+              <Printer className="mr-2 h-4 w-4" />
+              Print
+            </Button>
+            <div className='flex-grow' />
             <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
