@@ -104,22 +104,9 @@
   .print\:hidden {
     display: none;
   }
-  /* Ensure dialog content is visible and takes up the full page */
-  .print\:max-w-full {
-    max-width: 100% !important;
-  }
-  .print\:border-0 {
-    border-width: 0 !important;
-  }
-  .print\:shadow-none {
-    box-shadow: none !important;
-  }
 
-  body.printing .print-section {
-    display: block;
-  }
-
-  body.printing > *:not(.print-section) {
-      display: none;
+  @page {
+    size: auto;
+    margin: 0.5in;
   }
 }

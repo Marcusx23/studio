@@ -210,9 +210,9 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-6xl print:max-w-full print:border-0 print:shadow-none">
+      <DialogContent className="sm:max-w-6xl print:max-w-full print:border-0 print:shadow-none print:sm:max-w-full">
         <div id="print-content" className="space-y-6">
-            <DialogHeader className="print:hidden">
+            <DialogHeader className="print-hidden">
               <DialogTitle>Generated Report: {reportData.type}</DialogTitle>
               <DialogDescription>
                 Report from {format(reportData.dateRange.from, 'PPP')} to {format(reportData.dateRange.to, 'PPP')}.
@@ -235,11 +235,11 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
                 {renderSummaryCards()}
             </div>
             
-            <ScrollArea className="h-[40vh] border rounded-md">
+            <ScrollArea className="h-[40vh] border rounded-md print:h-auto print:overflow-visible print:border-0">
                 <ReportContent reportData={reportData} />
             </ScrollArea>
         </div>
-        <DialogFooter className="print:hidden">
+        <DialogFooter className="print-hidden">
           <Button type="button" variant="outline" onClick={handlePrint}>Print Report</Button>
           <Button type="button" onClick={() => onOpenChange(false)}>Close</Button>
         </DialogFooter>
