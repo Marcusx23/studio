@@ -370,7 +370,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
                 </Card>
             </div>
             <DialogFooter>
-                 <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>
+                 <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)} className="hover:bg-red-700 hover:text-white">
                     Cancel
                 </Button>
             </DialogFooter>

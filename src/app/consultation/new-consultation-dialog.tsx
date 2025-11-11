@@ -543,7 +543,7 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)} className="hover:bg-red-700 hover:text-white">Cancel</Button>
            {canSaveAsDraft && <Button type="button" variant="outline" onClick={() => handleSave(true)} disabled={isSaveDisabled}>Save as Draft</Button>}
            <Button type="button" onClick={() => handleSave(false)} disabled={isSaveDisabled}>{isEditMode ? "Save Changes" : "Save & Approve"}</Button>
            {consultation?.id && <Button type="button" onClick={() => handleSave(false, true)} disabled={isSaveDisabled}>Mark as Completed</Button>}
@@ -558,5 +558,3 @@ export function NewConsultationDialog({ open, onOpenChange, consultation }) {
     </>
   );
 }
-
-    

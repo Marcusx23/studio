@@ -235,7 +235,7 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">Cancel</Button>
           <Button type="button" onClick={handleSave}>{isEditMode ? 'Save Changes' : 'Schedule Appointment'}</Button>
         </DialogFooter>
       </DialogContent>

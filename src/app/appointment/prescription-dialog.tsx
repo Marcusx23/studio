@@ -103,7 +103,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
             />
           </div>
           <DialogFooter>
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
             <Button variant="outline" onClick={handleJustSave}>Save Recommendation</Button>

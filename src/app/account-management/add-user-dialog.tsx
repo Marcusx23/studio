@@ -391,7 +391,7 @@ export function AddUserDialog({ open, onOpenChange, user }) {
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button type="button" variant="secondary" disabled={isLoading}>
+                    <Button type="button" variant="secondary" disabled={isLoading} className="hover:bg-red-700 hover:text-white">
                       Cancel
                     </Button>
                   </DialogClose>

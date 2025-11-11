@@ -171,7 +171,7 @@ export function AddMedicineDialog({ open, onOpenChange, medicine }) {
         </div>
         <DialogFooter>
           <DialogClose asChild>
-            <Button type="button" variant="secondary">
+            <Button type="button" variant="secondary" className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
           </DialogClose>
