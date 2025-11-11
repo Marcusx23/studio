@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -24,6 +25,8 @@ import { AlertCircle, PlusCircle } from 'lucide-react';
 
 export function FollowUpTable({ onNewAppointment }) {
     const firestore = useFirestore();
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
 
     const consultationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -79,6 +82,25 @@ export function FollowUpTable({ onNewAppointment }) {
         return followUps;
     }, [consultationData]);
 
+    const paginatedFollowUps = useMemo(() => {
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      return followUpList.slice(startIndex, startIndex + itemsPerPage);
+    }, [followUpList, currentPage, itemsPerPage]);
+
+    const totalPages = Math.ceil(followUpList.length / itemsPerPage);
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
+
 
   return (
     <Card>
@@ -112,14 +134,14 @@ export function FollowUpTable({ onNewAppointment }) {
                 </TableRow>
               ))
             )}
-            {!isLoading && followUpList.length === 0 && (
+            {!isLoading && paginatedFollowUps.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground">
                         No clients currently require a follow-up.
                     </TableCell>
                 </TableRow>
             )}
-            {!isLoading && followUpList.map((item) => (
+            {!isLoading && paginatedFollowUps.map((item) => (
               <TableRow key={item.id} className="bg-destructive/5 hover:bg-destructive/10">
                 <TableCell className="font-medium">{item.clientName}</TableCell>
                 <TableCell>{item.diagnosis}</TableCell>
@@ -140,6 +162,20 @@ export function FollowUpTable({ onNewAppointment }) {
           </TableBody>
         </Table>
       </CardContent>
+      <CardFooter>
+          <div className="text-xs text-muted-foreground">
+            Showing{' '}
+            <strong>
+                {paginatedFollowUps.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
+                {Math.min(currentPage * itemsPerPage, followUpList.length)}
+            </strong>{' '}
+            of <strong>{followUpList.length}</strong> clients
+          </div>
+          <div className="ml-auto">
+            <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+            <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+          </div>
+      </CardFooter>
     </Card>
   );
 }
