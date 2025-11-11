@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { CalendarIcon, Search } from 'lucide-react';
-import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, useUserProfile, updateDocumentNonBlocking } from '@/firebase';
+import { addDocumentNonBlocking, useCollection, useFirestore, useMemoFirebase, useUserProfile, setDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -103,12 +103,12 @@ export function NewAppointmentDialog({ open, onOpenChange, client }) {
       reason,
       status: 'scheduled',
       createdBy: userProfile?.name || 'Unknown User',
-      updatedAt: serverTimestamp(),
+      updatedAt: new Date(),
     };
 
     if (isEditMode) {
       const appointmentDocRef = doc(firestore, 'appointments', client.id);
-      updateDocumentNonBlocking(appointmentDocRef, appointmentData);
+      setDocumentNonBlocking(appointmentDocRef, appointmentData, { merge: true });
       toast({
         title: 'Appointment Rescheduled',
         description: `An appointment for ${selectedClient.firstName} has been rescheduled.`,
