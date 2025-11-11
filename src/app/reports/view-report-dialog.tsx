@@ -14,12 +14,75 @@ import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { HeartPulse } from 'lucide-react';
 
+const AcademicGroupHealthReport = ({ records }) => (
+    <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>Academic Group</TableHead>
+                <TableHead>Total Consultations</TableHead>
+                <TableHead>Top Diagnosis</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {records.map((record, index) => (
+                <TableRow key={index}>
+                    <TableCell>{record.group}</TableCell>
+                    <TableCell>{record.totalConsultations}</TableCell>
+                    <TableCell>{record.topDiagnosis}</TableCell>
+                </TableRow>
+            ))}
+        </TableBody>
+    </Table>
+);
+
+
+const DefaultReport = ({ records }) => (
+     <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Client Name</TableHead>
+                <TableHead>Section</TableHead>
+                <TableHead>Symptoms</TableHead>
+                <TableHead>Diagnosis</TableHead>
+                <TableHead>Medicine</TableHead>
+                <TableHead>Quantity</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {records.map((record) => (
+            <TableRow key={record.id}>
+                <TableCell>{format(record.dateTime.toDate(), 'PP')}</TableCell>
+                <TableCell>{record.clientName}</TableCell>
+                <TableCell>{record.clientDetails?.gradeLevel || record.clientDetails?.subCategory}</TableCell>
+                <TableCell>{record.symptoms?.join(', ')}</TableCell>
+                <TableCell>{record.diagnosis}</TableCell>
+                <TableCell>{record.medicineGiven?.name || 'N/A'}</TableCell>
+                <TableCell>{record.medicineGiven?.quantity || 'N/A'}</TableCell>
+            </TableRow>
+            ))}
+        </TableBody>
+    </Table>
+);
+
+const ReportContent = ({ reportData }) => {
+    switch (reportData.type) {
+        case 'Academic Group Health':
+            return <AcademicGroupHealthReport records={reportData.records} />;
+        default:
+            return <DefaultReport records={reportData.records} />;
+    }
+}
+
+
 export function ViewReportDialog({ open, onOpenChange, reportData }) {
   if (!reportData) return null;
 
   const handlePrint = () => {
     window.print();
   };
+
+  const isAcademicReport = reportData.type === 'Academic Group Health';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,52 +107,42 @@ export function ViewReportDialog({ open, onOpenChange, reportData }) {
                 </p>
              </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                <Card>
-                    <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
-                </Card>
-                <Card>
-                    <CardHeader><CardTitle>{reportData.summary.mostCommonSymptom}</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Most Common Symptom</p></CardContent>
-                </Card>
-                <Card>
-                    <CardHeader><CardTitle>{reportData.summary.mostUsedMedicine}</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Most Used Medicine</p></CardContent>
-                </Card>
-                <Card>
-                    <CardHeader><CardTitle>{reportData.summary.referredToHospital}</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Referred to Hospital</p></CardContent>
-                </Card>
+            <div className={`grid ${isAcademicReport ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'} gap-4 text-center`}>
+                {isAcademicReport ? (
+                    <>
+                         <Card>
+                            <CardHeader><CardTitle>{reportData.summary.totalGroups}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Total Groups</p></CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+                        </Card>
+                    </>
+                ) : (
+                    <>
+                        <Card>
+                            <CardHeader><CardTitle>{reportData.summary.totalConsultations}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Total Consultations</p></CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader><CardTitle>{reportData.summary.mostCommonSymptom}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Most Common Symptom</p></CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader><CardTitle>{reportData.summary.mostUsedMedicine}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Most Used Medicine</p></CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader><CardTitle>{reportData.summary.referredToHospital}</CardTitle></CardHeader>
+                            <CardContent><p className="text-sm text-muted-foreground">Referred to Hospital</p></CardContent>
+                        </Card>
+                    </>
+                )}
             </div>
             
             <ScrollArea className="h-[40vh] border rounded-md">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Client Name</TableHead>
-                            <TableHead>Section</TableHead>
-                            <TableHead>Symptoms</TableHead>
-                            <TableHead>Diagnosis</TableHead>
-                            <TableHead>Medicine</TableHead>
-                            <TableHead>Quantity</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {reportData.records.map((record) => (
-                        <TableRow key={record.id}>
-                            <TableCell>{format(record.dateTime.toDate(), 'PP')}</TableCell>
-                            <TableCell>{record.clientName}</TableCell>
-                            <TableCell>{record.clientDetails?.gradeLevel || record.clientDetails?.subCategory}</TableCell>
-                            <TableCell>{record.symptoms?.join(', ')}</TableCell>
-                            <TableCell>{record.diagnosis}</TableCell>
-                            <TableCell>{record.medicineGiven?.name || 'N/A'}</TableCell>
-                            <TableCell>{record.medicineGiven?.quantity || 'N/A'}</TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                <ReportContent reportData={reportData} />
             </ScrollArea>
         </div>
         <DialogFooter className="print:hidden">
