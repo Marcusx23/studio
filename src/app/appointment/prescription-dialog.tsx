@@ -28,10 +28,6 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
     }
   }, [appointment]);
   
-  const handleJustSave = () => {
-    handleSave(false);
-  }
-
   const handleOpenCompleteConfirm = () => {
     handleSave(false, true); // Save recommendation first silently
     setCompleteConfirmationOpen(true);
@@ -73,7 +69,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
         });
     }
 
-    if (!complete) {
+    if (complete) { // Only close if we are also completing
         onOpenChange(false);
     }
   };
@@ -106,7 +102,6 @@ export function PrescriptionDialog({ open, onOpenChange, appointment }) {
             <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
               Cancel
             </Button>
-            <Button variant="outline" onClick={handleJustSave}>Save Recommendation</Button>
             <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>
           </DialogFooter>
         </DialogContent>
