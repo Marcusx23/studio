@@ -45,7 +45,7 @@ const modules = [
 const rolePermissions = {
     'Admin': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'account-management', 'notification', 'settings'],
     'Doctor': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification'],
-    'Nurse': ['dashboard', 'client-management', 'consultation', 'reports', 'analytics', 'notification'],
+    'Nurse': ['dashboard', 'client-management', 'consultation', 'medicine-inventory', 'reports', 'analytics', 'notification'],
 };
 
 const formSchema = z.object({
@@ -402,3 +402,5 @@ export function AddUserDialog({ open, onOpenChange, user }) {
     </Dialog>
   );
 }
+
+    
