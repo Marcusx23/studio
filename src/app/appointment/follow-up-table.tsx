@@ -50,8 +50,11 @@ export function FollowUpTable() {
         });
 
         const followUps: any[] = [];
+        const flaggedClientIds = new Set<string>();
 
         for (const clientId in clients) {
+            if (flaggedClientIds.has(clientId)) continue;
+
             const clientConsultations = clients[clientId];
             if (clientConsultations.length < 2) continue;
             
@@ -60,17 +63,19 @@ export function FollowUpTable() {
                 const currentConsultation = clientConsultations[i];
                 const previousConsultation = clientConsultations[i + 1];
 
-                const currentSymptoms = JSON.stringify(currentConsultation.symptoms?.sort());
-                const previousSymptoms = JSON.stringify(previousConsultation.symptoms?.sort());
+                const currentSymptoms = currentConsultation.symptoms?.slice().sort() || [];
+                const previousSymptoms = previousConsultation.symptoms?.slice().sort() || [];
 
-                if (currentConsultation.diagnosis === previousConsultation.diagnosis && currentSymptoms === previousSymptoms) {
-                     // Found a consecutive match. Add the most recent one to the list and break.
-                     // We only want to flag the client once.
+                const areSymptomsSame = currentSymptoms.length === previousSymptoms.length &&
+                                        currentSymptoms.every((value, index) => value === previousSymptoms[index]);
+
+                if (currentConsultation.diagnosis === previousConsultation.diagnosis && areSymptomsSame) {
                     followUps.push({
                         ...currentConsultation,
                         consecutiveCount: 2, // We can enhance this later to count more than 2
                     });
-                    break; 
+                    flaggedClientIds.add(clientId); // Flag client to avoid duplicate entries
+                    break; // Move to the next client once a match is found
                 }
             }
         }
