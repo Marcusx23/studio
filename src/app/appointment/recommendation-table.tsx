@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { MoreHorizontal, PlusCircle, Trash, Eye, Pencil } from 'lucide-react';
+import { MoreHorizontal, Trash, Eye, Pencil } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +38,8 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
                 return 'bg-green-100 text-green-800 border-green-200 hover:bg-green-100';
             case 'cancelled':
                 return 'bg-red-100 text-red-800 border-red-200 hover:bg-red-100';
+            case 'for_recommendation':
+                return 'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100';
             default:
                 return 'bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-100';
         }
@@ -48,7 +50,7 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
       <CardHeader>
         <CardTitle>Recommendation</CardTitle>
         <CardDescription>
-          Appointments awaiting recommendation.
+          Appointments awaiting recommendation or with completed recommendations.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,7 +74,7 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
                         <TableCell>{item.appointmentDate ? format(item.appointmentDate.toDate(), 'PPP p') : 'N/A'}</TableCell>
                         <TableCell>{item.reason}</TableCell>
                         <TableCell>
-                        <Badge variant="outline" className={cn(getStatusClasses(item.status))}>{item.status}</Badge>
+                          <Badge variant="outline" className={cn(getStatusClasses(item.status))}>{item.status === 'for_recommendation' ? 'For Recommendation' : item.status}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
                            <DropdownMenu>
@@ -89,27 +91,14 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
                               <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Create
+                                <DropdownMenuItem onClick={() => onOpenPrescription(item, 'view')}>
+                                    <Eye className="mr-2 h-4 w-4" />
+                                    View
                                 </DropdownMenuItem>
-                                {item.status === 'completed' ? (
-                                    <>
-                                        <DropdownMenuItem onClick={() => onOpenPrescription(item, 'view')}>
-                                            <Eye className="mr-2 h-4 w-4" />
-                                            View
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
-                                            <Pencil className="mr-2 h-4 w-4" />
-                                            Edit
-                                        </DropdownMenuItem>
-                                    </>
-                                ) : (
-                                    <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Add Recommendation
-                                    </DropdownMenuItem>
-                                )}
+                                <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    Edit
+                                </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem className="text-destructive" onClick={() => onDeleteAppointment(item)}>
                                     <Trash className="mr-2 h-4 w-4" />

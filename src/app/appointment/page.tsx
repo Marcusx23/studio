@@ -129,7 +129,6 @@ export default function AppointmentPage() {
   const [isNewConsultationOpen, setNewConsultationOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [consultationFromAppointment, setConsultationFromAppointment] = useState(null);
-  const [appointmentsForRecommendation, setAppointmentsForRecommendation] = useState<any[]>([]);
   const [isPrescriptionOpen, setPrescriptionOpen] = useState(false);
   const [appointmentForPrescription, setAppointmentForPrescription] = useState(null);
   const [prescriptionDialogMode, setPrescriptionDialogMode] = useState<'view' | 'edit'>('edit');
@@ -145,20 +144,7 @@ export default function AppointmentPage() {
     );
   }, [firestore, user]);
 
-  const { data: initialRecommendationData } = useCollection(recommendationQuery);
-
-  // Merge Firestore data with local state
-  const allAppointmentsForRecommendation = useMemo(() => {
-    const combined = [...appointmentsForRecommendation];
-    if (initialRecommendationData) {
-        initialRecommendationData.forEach(firestoreAppt => {
-            if (!combined.some(localAppt => localAppt.id === firestoreAppt.id)) {
-                combined.push(firestoreAppt);
-            }
-        });
-    }
-    return combined;
-  }, [appointmentsForRecommendation, initialRecommendationData]);
+  const { data: allAppointmentsForRecommendation, isLoading: isLoadingRecommendations } = useCollection(recommendationQuery);
 
 
   useEffect(() => {
@@ -178,20 +164,14 @@ export default function AppointmentPage() {
   };
   
   const handleAddToRecommendation = (appointment) => {
-    setAppointmentsForRecommendation(prev => {
-        if (prev.find(a => a.id === appointment.id)) return prev;
-        
-        if (firestore) {
-            const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
-            updateDocumentNonBlocking(appointmentDocRef, { status: 'for_recommendation' });
-        }
-
-        return [...prev, {...appointment, status: 'for_recommendation'}];
-    });
+    if (firestore) {
+        const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
+        updateDocumentNonBlocking(appointmentDocRef, { status: 'for_recommendation' });
+    }
   }
 
   const handleOpenPrescription = (appointment, mode: 'view' | 'edit' = 'edit') => {
-    if (mode === 'edit' && firestore && appointment.status !== 'for_recommendation') {
+    if (mode === 'edit' && firestore && appointment.status === 'completed') {
         const appointmentDocRef = doc(firestore, 'appointments', appointment.id);
         updateDocumentNonBlocking(appointmentDocRef, { status: 'for_recommendation' });
     }
@@ -201,7 +181,10 @@ export default function AppointmentPage() {
   }
 
   const handleRecommendationComplete = (appointmentId: string) => {
-    setAppointmentsForRecommendation(prev => prev.filter(a => a.id !== appointmentId));
+     if (firestore) {
+      const appointmentDocRef = doc(firestore, 'appointments', appointmentId);
+      updateDocumentNonBlocking(appointmentDocRef, { status: 'completed' });
+    }
   }
 
   const handleDeleteAppointment = (appointment: any) => {
@@ -217,7 +200,6 @@ export default function AppointmentPage() {
             title: 'Appointment Deleted',
             description: `The appointment for ${appointmentToDelete.clientName} has been deleted.`,
         });
-        setAppointmentsForRecommendation(prev => prev.filter(a => a.id !== appointmentToDelete.id));
     } catch (error) {
         toast({
             variant: 'destructive',
@@ -369,10 +351,10 @@ export default function AppointmentPage() {
                 onNewAppointment={handleOpenDialog} 
                 onReschedule={handleOpenDialog} 
                 onAddToRecommendation={handleAddToRecommendation}
-                appointmentsForRecommendation={allAppointmentsForRecommendation}
+                appointmentsForRecommendation={allAppointmentsForRecommendation ?? []}
              />
              <RecommendationTable 
-                appointments={allAppointmentsForRecommendation}
+                appointments={allAppointmentsForRecommendation ?? []}
                 onOpenPrescription={handleOpenPrescription}
                 onDeleteAppointment={handleDeleteAppointment}
              />
