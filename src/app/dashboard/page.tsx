@@ -15,6 +15,7 @@ import {
   Laptop,
   HeartPulse,
   MoreVertical,
+  CalendarPlus,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -230,6 +231,16 @@ export default function DashboardPage() {
                  <Link href="/client-management">
                     <Users />
                     <span>Client Management</span>
+                 </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            )}
+            {userProfile?.permissions?.includes('appointment') && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Appointment">
+                 <Link href="#">
+                    <CalendarPlus />
+                    <span>Appointment</span>
                  </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
