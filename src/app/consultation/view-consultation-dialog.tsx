@@ -185,11 +185,11 @@ export function ViewConsultationDialog({ consultation, open, onOpenChange, total
           </div>
           <DialogDescription>
             Viewing consultation on {consultationDate}.
-            <div className="mt-2">
-                <div className="text-xl font-semibold text-green-600">{consultation.clientName?.toUpperCase()}</div>
-                {clientData?.studentNo && <div className="text-sm text-muted-foreground">LRN/Student No: {clientData.studentNo}</div>}
-            </div>
           </DialogDescription>
+          <div className="pt-2">
+              <div className="text-xl font-semibold text-green-600">{consultation.clientName?.toUpperCase()}</div>
+              {clientData?.studentNo && <div className="text-sm text-muted-foreground">LRN/Student No: {clientData.studentNo}</div>}
+          </div>
         </DialogHeader>
         
         <Tabs defaultValue="details">
