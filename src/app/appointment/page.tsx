@@ -46,7 +46,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useInventoryStatus } from '@/hooks/use-inventory-status';
 import { cn } from '@/lib/utils';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { FollowUpTable } from './follow-up-table';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -250,20 +250,9 @@ export default function AppointmentPage() {
         <main className="flex-1 p-4 sm:p-6 bg-muted/40">
            <div className="mb-6">
                 <h1 className="text-2xl font-semibold">Appointment Management</h1>
-                <p className="text-muted-foreground">Manage schedules and appointments.</p>
+                <p className="text-muted-foreground">Identify clients who may require a follow-up based on consultation history.</p>
            </div>
-           <Card>
-                <CardHeader>
-                    <CardTitle>Coming Soon</CardTitle>
-                    <CardDescription>This feature is currently under development.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
-                        <CalendarPlus className="w-16 h-16 text-muted-foreground mb-4" />
-                        <p className="text-muted-foreground">Appointment scheduling and management will be available here.</p>
-                    </div>
-                </CardContent>
-            </Card>
+           <FollowUpTable />
         </main>
       </SidebarInset>
     </SidebarProvider>
