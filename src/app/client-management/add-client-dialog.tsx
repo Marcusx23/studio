@@ -29,7 +29,7 @@ import { isValidPhilippineContact } from '@/lib/validators';
 
 
 type ClientType = 'student' | 'other' | null;
-type SchoolLevel = 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
+type SchoolLevel = 'Kinder' | 'Elementary' | 'Junior High' | 'Senior High' | 'College' | '';
 
 const calculateAge = (birthday: string) => {
     if (!birthday) return '';
@@ -44,6 +44,7 @@ const calculateAge = (birthday: string) => {
 };
 
 const gradeLevels = {
+    'Kinder': ['Kinder 1', 'Kinder 2'],
     'Elementary': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'],
     'Junior High': ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'],
     'Senior High': ['Grade 11', 'Grade 12'],
@@ -501,6 +502,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
                         <SelectValue placeholder="Select school level" />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="Kinder">Kinder</SelectItem>
                         <SelectItem value="Elementary">Elementary</SelectItem>
                         <SelectItem value="Junior High">Junior High</SelectItem>
                         <SelectItem value="Senior High">Senior High</SelectItem>
