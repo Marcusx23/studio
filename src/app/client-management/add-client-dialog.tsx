@@ -425,7 +425,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
                 <Input id="firstName" placeholder="Juan" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
              <div className="space-y-2">
-                <Label htmlFor="middleName">Middle Name</Label>
+                <Label htmlFor="middleName">Middle Name (Optional)</Label>
                 <Input id="middleName" placeholder="Dela" value={formData.middleName || ''} onChange={handleInputChange} />
             </div>
             <div className="space-y-2">
@@ -601,7 +601,7 @@ export function AddClientDialog({ open, onOpenChange, client, allClients }) {
                 <Input id="firstName" placeholder="John" required value={formData.firstName || ''} onChange={handleInputChange} />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="middleName">Middle Name</Label>
+                <Label htmlFor="middleName">Middle Name (Optional)</Label>
                 <Input id="middleName" placeholder="Smith" value={formData.middleName || ''} onChange={handleInputChange} />
             </div>
             <div className="space-y-2">
