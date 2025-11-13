@@ -216,7 +216,7 @@ export default function ClientTable() {
     });
 
     clientsWithRelatedData.forEach((client, index) => {
-      const clientRowData = {
+      const clientRowData: {[key: string]: any} = {
           clientId: client.id,
           lastName: client.lastName,
           firstName: client.firstName,
@@ -326,6 +326,7 @@ export default function ClientTable() {
         }
         
         if (!recordsByClientId[clientId].client && record.lastName) {
+           const createdAtDate = record.createdAt ? new Date(record.createdAt) : serverTimestamp();
            const clientData = {
               lastName: record.lastName || null,
               firstName: record.firstName || null,
@@ -354,28 +355,34 @@ export default function ClientTable() {
                 guardianContact: record.guardianContact || null,
               },
               status: 'active',
-              createdAt: record.createdAt ? new Date(record.createdAt) : serverTimestamp(),
+              createdAt: isNaN(createdAtDate.getTime()) ? serverTimestamp() : createdAtDate,
               updatedAt: serverTimestamp(),
           };
           recordsByClientId[clientId].client = clientData;
         }
 
         if (record.appointmentDate) {
-          recordsByClientId[clientId].appointments.push({
-            appointmentDate: new Date(record.appointmentDate),
-            reason: record.appointmentReason || null,
-            status: record.appointmentStatus || 'completed',
-          });
+          const appointmentDate = new Date(record.appointmentDate);
+          if (!isNaN(appointmentDate.getTime())) {
+            recordsByClientId[clientId].appointments.push({
+              appointmentDate: appointmentDate,
+              reason: record.appointmentReason || null,
+              status: record.appointmentStatus || 'completed',
+            });
+          }
         }
 
         if (record.consultationDate) {
-          recordsByClientId[clientId].consultations.push({
-            dateTime: new Date(record.consultationDate),
-            diagnosis: record.consultationDiagnosis || null,
-            symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
-            medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
-            remarks: record.consultationRemarks || null,
-          });
+          const consultationDate = new Date(record.consultationDate);
+           if (!isNaN(consultationDate.getTime())) {
+              recordsByClientId[clientId].consultations.push({
+                dateTime: consultationDate,
+                diagnosis: record.consultationDiagnosis || null,
+                symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
+                medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
+                remarks: record.consultationRemarks || null,
+              });
+           }
         }
       }
       
@@ -638,11 +645,3 @@ export default function ClientTable() {
     </>
   );
 }
-
-    
-
-    
-
-
-
-    
