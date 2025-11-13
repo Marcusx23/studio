@@ -89,11 +89,11 @@ export function FollowUpTable({ onNewAppointment }) {
             }
         }
         
-        const completedAppointmentClientIds = new Set(
-            appointmentData.filter(a => a.status === 'completed').map(a => a.clientId)
+        const scheduledOrCompletedAppointmentClientIds = new Set(
+            appointmentData.filter(a => a.status === 'completed' || a.status === 'scheduled').map(a => a.clientId)
         );
 
-        return followUps.filter(followUp => !completedAppointmentClientIds.has(followUp.clientId));
+        return followUps.filter(followUp => !scheduledOrCompletedAppointmentClientIds.has(followUp.clientId));
 
     }, [consultationData, appointmentData]);
 
