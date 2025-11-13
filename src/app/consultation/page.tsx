@@ -49,6 +49,7 @@ import { NewConsultationDialog } from './new-consultation-dialog';
 import { ConsultationStatCards } from './consultation-stat-cards';
 import { useInventoryStatus } from '@/hooks/use-inventory-status';
 import { cn } from '@/lib/utils';
+import { ConsultationHistoryTable } from './consultation-history-table';
 
 function DashboardHeader() {
   const { toggleSidebar } = useSidebar();
@@ -253,15 +254,14 @@ export default function ConsultationPage() {
       </Sidebar>
       <SidebarInset>
         <DashboardHeader />
-        <main className="flex-1 p-4 sm:p-6 bg-muted/40">
+        <main className="flex-1 p-4 sm:p-6 bg-muted/40 space-y-6">
            <div className="mb-6">
                 <h1 className="text-2xl font-semibold">Consultation</h1>
                 <p className="text-muted-foreground">Record and view client health consultations and see analytics.</p>
            </div>
            <ConsultationStatCards />
-           <div className="mt-6">
-            <ConsultationTable onNewConsultation={() => setNewConsultationOpen(true)} />
-           </div>
+           <ConsultationTable onNewConsultation={() => setNewConsultationOpen(true)} />
+           <ConsultationHistoryTable />
         </main>
       </SidebarInset>
     </SidebarProvider>
