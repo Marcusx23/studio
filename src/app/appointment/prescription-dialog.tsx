@@ -186,7 +186,7 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
                     <div className="text-center w-2/3">
                         <div className="border-t border-black pt-2">
                              <p className="font-semibold">{userProfile?.name || 'Attending Doctor/Admin'}</p>
-                            {userProfile?.licenseNumber && <p className="text-xs">License No: {userProfile.licenseNumber}</p>}
+                            {userProfile?.licenseNumber && <p className="text-xs">License No: ${userProfile.licenseNumber}</p>}
                             <p className="text-xs text-gray-500">Signature over Printed Name</p>
                         </div>
                     </div>
@@ -204,6 +204,11 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
                     Add a recommendation or prescription for
                     <br />
                     <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
+                     {clientData && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                            Age: {clientData.age} | LRN/ID: {clientData.studentNo || 'N/A'} | Contact: {clientData.contactNumber || 'N/A'}
+                        </div>
+                    )}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-2">
