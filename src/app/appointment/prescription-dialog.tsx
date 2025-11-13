@@ -16,6 +16,8 @@ import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { CompleteAppointmentDialog } from './complete-appointment-dialog';
 import { Printer, HeartPulse } from 'lucide-react';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+
 
 export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete, mode = 'edit' }) {
   const firestore = useFirestore();
@@ -154,6 +156,12 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
         <DialogContent className="sm:max-w-2xl">
           {isViewMode ? (
              <div className="p-6 font-serif">
+                <VisuallyHidden>
+                  <DialogTitle>View Recommendation</DialogTitle>
+                  <DialogDescription>
+                    Viewing recommendation or prescription for {appointment.clientName}.
+                  </DialogDescription>
+                </VisuallyHidden>
                 <div className="text-center border-b-2 border-black pb-4 mb-8">
                     <div className="flex items-center justify-center gap-2">
                          <HeartPulse className="h-8 w-8 text-primary" />
