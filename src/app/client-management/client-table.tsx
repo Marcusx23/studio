@@ -326,39 +326,41 @@ export default function ClientTable() {
         }
         
         if (!recordsByClientId[clientId].client && record.lastName) {
-           const createdAtDate = record.createdAt ? new Date(record.createdAt) : serverTimestamp();
-           const clientData = {
-              lastName: record.lastName || null,
-              firstName: record.firstName || null,
-              middleName: record.middleName || null,
-              category: record.category || null,
-              studentNo: record.studentNo || null,
-              birthday: record.birthday || null,
-              age: record.age ? Number(record.age) : null,
-              height: record.height ? Number(record.height) : null,
-              weight: record.weight ? Number(record.weight) : null,
-              contactNumber: record.contactNumber || null,
-              lastVisit: record.lastVisit || null,
-              academics: {
-                schoolLevel: record.schoolLevel || null,
-                gradeLevel: record.gradeLevel || null,
-                strand: record.strand || null,
-                course: record.course || null,
-                section: record.section || null,
-              },
-              parents: {
-                fatherName: record.fatherName || null,
-                fatherContact: record.fatherContact || null,
-                motherName: record.motherName || null,
-                motherContact: record.motherContact || null,
-                guardianName: record.guardianName || null,
-                guardianContact: record.guardianContact || null,
-              },
-              status: 'active',
-              createdAt: isNaN(createdAtDate.getTime()) ? serverTimestamp() : createdAtDate,
-              updatedAt: serverTimestamp(),
-          };
-          recordsByClientId[clientId].client = clientData;
+            const createdAtDate = record.createdAt ? new Date(record.createdAt) : new Date();
+            const finalCreatedAt = !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp();
+
+            const clientData = {
+                lastName: record.lastName || null,
+                firstName: record.firstName || null,
+                middleName: record.middleName || null,
+                category: record.category || null,
+                studentNo: record.studentNo || null,
+                birthday: record.birthday || null,
+                age: record.age ? Number(record.age) : null,
+                height: record.height ? Number(record.height) : null,
+                weight: record.weight ? Number(record.weight) : null,
+                contactNumber: record.contactNumber || null,
+                lastVisit: record.lastVisit || null,
+                academics: {
+                    schoolLevel: record.schoolLevel || null,
+                    gradeLevel: record.gradeLevel || null,
+                    strand: record.strand || null,
+                    course: record.course || null,
+                    section: record.section || null,
+                },
+                parents: {
+                    fatherName: record.fatherName || null,
+                    fatherContact: record.fatherContact || null,
+                    motherName: record.motherName || null,
+                    motherContact: record.motherContact || null,
+                    guardianName: record.guardianName || null,
+                    guardianContact: record.guardianContact || null,
+                },
+                status: 'active',
+                createdAt: finalCreatedAt,
+                updatedAt: serverTimestamp(),
+            };
+            recordsByClientId[clientId].client = clientData;
         }
 
         if (record.appointmentDate) {
