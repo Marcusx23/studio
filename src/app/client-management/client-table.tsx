@@ -186,6 +186,15 @@ export default function ClientTable() {
   };
 
   const handleExportClick = () => {
+    if (isLoading || appointmentsLoading || consultationsLoading) {
+        toast({
+            variant: "default",
+            title: "Exporting...",
+            description: "Please wait while we gather all the data.",
+        });
+        return;
+    }
+
     if (!clientsData || clientsData.length === 0) {
       toast({
         variant: "destructive",
@@ -196,11 +205,12 @@ export default function ClientTable() {
     }
 
     const clientHeaders = [
-      "clientId", "lastName", "firstName", "middleName", "category", "studentNo", 
+      "clientId", "lastName", "firstName", "middleName", "category", "subCategory", "studentNo", 
       "gradeLevel", "strand", "section", "schoolLevel", "course",
-      "guardianName", "birthday", "age", "height", "weight", "contactNumber", 
-      "fatherName", "fatherContact", "motherName", "motherContact", "guardianContact",
-      "lastVisit", "createdAt"
+      "birthday", "age", "height", "weight", "contactNumber", 
+      "fatherName", "fatherContact", "motherName", "motherContact", "guardianName", "guardianContact",
+      "contactPerson1Name", "contactPerson1Number", "contactPerson2Name", "contactPerson2Number",
+      "lastVisit", "createdAt", "status"
     ];
 
     const appointmentHeaders = ["appointmentDate", "appointmentReason", "appointmentStatus"];
@@ -215,20 +225,20 @@ export default function ClientTable() {
       return { ...client, relatedAppointments, relatedConsultations };
     });
 
-    clientsWithRelatedData.forEach((client, index) => {
+    clientsWithRelatedData.forEach(client => {
       const clientRowData: {[key: string]: any} = {
           clientId: client.id,
           lastName: client.lastName,
           firstName: client.firstName,
           middleName: client.middleName,
           category: client.category,
+          subCategory: client.subCategory,
           studentNo: client.studentNo,
           gradeLevel: client.academics?.gradeLevel,
           strand: client.academics?.strand,
           section: client.academics?.section,
           schoolLevel: client.academics?.schoolLevel,
           course: client.academics?.course,
-          guardianName: client.parents?.guardianName,
           birthday: client.birthday,
           age: client.age,
           height: client.height,
@@ -238,9 +248,15 @@ export default function ClientTable() {
           fatherContact: client.parents?.fatherContact,
           motherName: client.parents?.motherName,
           motherContact: client.parents?.motherContact,
+          guardianName: client.parents?.guardianName,
           guardianContact: client.parents?.guardianContact,
+          contactPerson1Name: client.emergencyContacts?.contact1?.name,
+          contactPerson1Number: client.emergencyContacts?.contact1?.number,
+          contactPerson2Name: client.emergencyContacts?.contact2?.name,
+          contactPerson2Number: client.emergencyContacts?.contact2?.number,
           lastVisit: client.lastVisit,
-          createdAt: client.createdAt?.toDate ? client.createdAt.toDate().toLocaleDateString() : '',
+          createdAt: client.createdAt?.toDate ? client.createdAt.toDate().toISOString() : '',
+          status: client.status
       };
 
       const maxRows = Math.max(client.relatedAppointments.length, client.relatedConsultations.length, 1);
@@ -255,12 +271,12 @@ export default function ClientTable() {
                  value = clientRowData[header];
             } else if (appointment && appointmentHeaders.includes(header)) {
                  const key = header.replace('appointment', '').toLowerCase();
-                 if (key === 'date' && appointment.appointmentDate?.toDate) value = appointment.appointmentDate.toDate().toLocaleString();
+                 if (key === 'date' && appointment.appointmentDate?.toDate) value = appointment.appointmentDate.toDate().toISOString();
                  else if (key === 'reason') value = appointment.reason;
                  else if (key === 'status') value = appointment.status;
             } else if (consultation && consultationHeaders.includes(header)) {
                 const key = header.replace('consultation', '').toLowerCase();
-                if (key === 'date' && consultation.dateTime?.toDate) value = consultation.dateTime.toDate().toLocaleString();
+                if (key === 'date' && consultation.dateTime?.toDate) value = consultation.dateTime.toDate().toISOString();
                 else if (key === 'diagnosis') value = consultation.diagnosis;
                 else if (key === 'symptoms') value = consultation.symptoms?.join('; ');
                 else if (key === 'medicine') value = consultation.medicineGiven?.name;
@@ -327,20 +343,21 @@ export default function ClientTable() {
         
         if (!recordsByClientId[clientId].client && record.lastName) {
             const createdAtDate = record.createdAt ? new Date(record.createdAt) : new Date();
-            const finalCreatedAt = !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp();
-
+            const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
+            
             const clientData = {
                 lastName: record.lastName || null,
                 firstName: record.firstName || null,
                 middleName: record.middleName || null,
                 category: record.category || null,
+                subCategory: record.subCategory || null,
                 studentNo: record.studentNo || null,
                 birthday: record.birthday || null,
                 age: record.age ? Number(record.age) : null,
                 height: record.height ? Number(record.height) : null,
                 weight: record.weight ? Number(record.weight) : null,
                 contactNumber: record.contactNumber || null,
-                lastVisit: record.lastVisit || null,
+                lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
                 academics: {
                     schoolLevel: record.schoolLevel || null,
                     gradeLevel: record.gradeLevel || null,
@@ -356,8 +373,18 @@ export default function ClientTable() {
                     guardianName: record.guardianName || null,
                     guardianContact: record.guardianContact || null,
                 },
-                status: 'active',
-                createdAt: finalCreatedAt,
+                 emergencyContacts: {
+                    contact1: {
+                        name: record.contactPerson1Name || null,
+                        number: record.contactPerson1Number || null,
+                    },
+                    contact2: {
+                        name: record.contactPerson2Name || null,
+                        number: record.contactPerson2Number || null,
+                    }
+                },
+                status: record.status || 'active',
+                createdAt: !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
                 updatedAt: serverTimestamp(),
             };
             recordsByClientId[clientId].client = clientData;
