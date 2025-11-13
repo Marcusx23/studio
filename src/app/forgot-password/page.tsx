@@ -38,25 +38,23 @@ export default function ForgotPasswordPage() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    sendPasswordResetEmail(auth, values.email)
-        .then(() => {
-            toast({
-                title: "Password Reset Email Sent",
-                description: "Check your inbox for a link to reset your password.",
-            });
-        })
-        .catch((error: any) => {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: error.message,
-            });
-        })
-        .finally(() => {
-            setIsLoading(false);
+    try {
+        await sendPasswordResetEmail(auth, values.email);
+        toast({
+            title: "Password Reset Email Sent",
+            description: "Check your inbox for a link to reset your password.",
         });
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: error.message,
+        });
+    } finally {
+        setIsLoading(false);
+    }
   }
 
   return (
