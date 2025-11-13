@@ -308,168 +308,171 @@ export default function ClientTable() {
     });
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || !firestore) return;
 
     const reader = new FileReader();
     reader.onload = async (e) => {
-      const text = e.target?.result;
-      if (typeof text !== 'string' || !firestore) return;
-      
-      const lines = text.split(/\r\n|\n/).filter(line => line);
-      if (lines.length <= 1) {
-        toast({ variant: 'destructive', title: 'Import Failed', description: 'CSV file is empty or invalid.' });
-        return;
-      }
-      
-      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-      const recordsByClientId: { [key: string]: { client: any, appointments: any[], consultations: any[] } } = {};
-
-      for (let i = 1; i < lines.length; i++) {
-        const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
-        const record: any = {};
-        headers.forEach((header, index) => {
-          if (data[index]) {
-            record[header] = data[index];
-          }
-        });
-
-        const clientId = record.clientId || `new-${i}`;
-
-        if (!recordsByClientId[clientId]) {
-          recordsByClientId[clientId] = { client: null, appointments: [], consultations: [] };
+        const text = e.target?.result;
+        if (typeof text !== 'string') return;
+        
+        const lines = text.split(/\r\n|\n/).filter(line => line);
+        if (lines.length <= 1) {
+            toast({ variant: 'destructive', title: 'Import Failed', description: 'CSV file is empty or invalid.' });
+            return;
         }
         
-        if (!recordsByClientId[clientId].client && record.lastName) {
-            const createdAtDate = record.createdAt ? new Date(record.createdAt) : new Date();
-            const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
-            
-            const clientData = {
-                lastName: record.lastName || null,
-                firstName: record.firstName || null,
-                middleName: record.middleName || null,
-                category: record.category || null,
-                subCategory: record.subCategory || null,
-                studentNo: record.studentNo || null,
-                birthday: record.birthday || null,
-                age: record.age ? Number(record.age) : null,
-                height: record.height ? Number(record.height) : null,
-                weight: record.weight ? Number(record.weight) : null,
-                contactNumber: record.contactNumber || null,
-                lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
-                academics: {
-                    schoolLevel: record.schoolLevel || null,
-                    gradeLevel: record.gradeLevel || null,
-                    strand: record.strand || null,
-                    course: record.course || null,
-                    section: record.section || null,
-                },
-                parents: {
-                    fatherName: record.fatherName || null,
-                    fatherContact: record.fatherContact || null,
-                    motherName: record.motherName || null,
-                    motherContact: record.motherContact || null,
-                    guardianName: record.guardianName || null,
-                    guardianContact: record.guardianContact || null,
-                },
-                 emergencyContacts: {
-                    contact1: {
-                        name: record.contactPerson1Name || null,
-                        number: record.contactPerson1Number || null,
-                    },
-                    contact2: {
-                        name: record.contactPerson2Name || null,
-                        number: record.contactPerson2Number || null,
-                    }
-                },
-                status: record.status || 'active',
-                createdAt: !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
-                updatedAt: serverTimestamp(),
-            };
-            recordsByClientId[clientId].client = clientData;
-        }
+        const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+        const recordsByClientId: { [key: string]: { client: any, appointments: any[], consultations: any[] } } = {};
 
-        if (record.appointmentDate) {
-          const appointmentDate = new Date(record.appointmentDate);
-          if (!isNaN(appointmentDate.getTime())) {
-            recordsByClientId[clientId].appointments.push({
-              appointmentDate: appointmentDate,
-              reason: record.appointmentReason || null,
-              status: record.appointmentStatus || 'completed',
+        for (let i = 1; i < lines.length; i++) {
+            const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
+            const record: any = {};
+            headers.forEach((header, index) => {
+                if (data[index]) record[header] = data[index];
             });
-          }
-        }
 
-        if (record.consultationDate) {
-          const consultationDate = new Date(record.consultationDate);
-           if (!isNaN(consultationDate.getTime())) {
-              recordsByClientId[clientId].consultations.push({
-                dateTime: consultationDate,
-                diagnosis: record.consultationDiagnosis || null,
-                symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
-                medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
-                remarks: record.consultationRemarks || null,
-              });
-           }
-        }
-      }
-      
-      const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
-      let successCount = 0;
-      let errorCount = 0;
+            const clientId = record.clientId || `new-${i}`;
 
-      toast({
-          title: "Importing...",
-          description: `Processing records.`,
-      });
-      
-      const batch = writeBatch(firestore);
-
-      for(const clientId in recordsByClientId) {
-        const { client, appointments, consultations } = recordsByClientId[clientId];
-
-        if (client && (!client.studentNo || !existingStudentNos.has(client.studentNo))) {
-          try {
-            const newClientRef = doc(collection(firestore, 'clients'));
-            batch.set(newClientRef, client);
-
-            if(client.studentNo) existingStudentNos.add(client.studentNo);
+            if (!recordsByClientId[clientId]) {
+                recordsByClientId[clientId] = { client: null, appointments: [], consultations: [] };
+            }
             
-            for(const app of appointments) {
-                const newAppRef = doc(collection(firestore, 'appointments'));
-                batch.set(newAppRef, { ...app, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+            if (!recordsByClientId[clientId].client && record.lastName) {
+                const createdAtDate = record.createdAt ? new Date(record.createdAt) : null;
+                const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
+                
+                const clientData = {
+                    lastName: record.lastName || null,
+                    firstName: record.firstName || null,
+                    middleName: record.middleName || null,
+                    category: record.category || null,
+                    subCategory: record.subCategory || null,
+                    studentNo: record.studentNo || null,
+                    birthday: record.birthday || null,
+                    age: record.age ? Number(record.age) : null,
+                    height: record.height ? Number(record.height) : null,
+                    weight: record.weight ? Number(record.weight) : null,
+                    contactNumber: record.contactNumber || null,
+                    lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
+                    academics: {
+                        schoolLevel: record.schoolLevel || null,
+                        gradeLevel: record.gradeLevel || null,
+                        strand: record.strand || null,
+                        course: record.course || null,
+                        section: record.section || null,
+                    },
+                    parents: {
+                        fatherName: record.fatherName || null,
+                        fatherContact: record.fatherContact || null,
+                        motherName: record.motherName || null,
+                        motherContact: record.motherContact || null,
+                        guardianName: record.guardianName || null,
+                        guardianContact: record.guardianContact || null,
+                    },
+                     emergencyContacts: {
+                        contact1: {
+                            name: record.contactPerson1Name || null,
+                            number: record.contactPerson1Number || null,
+                        },
+                        contact2: {
+                            name: record.contactPerson2Name || null,
+                            number: record.contactPerson2Number || null,
+                        }
+                    },
+                    status: record.status || 'active',
+                    createdAt: createdAtDate && !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                };
+                recordsByClientId[clientId].client = clientData;
             }
-            for(const cons of consultations) {
-                const newConsRef = doc(collection(firestore, 'consultations'));
-                batch.set(newConsRef, { ...cons, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+
+            if (record.appointmentDate) {
+                const appointmentDate = new Date(record.appointmentDate);
+                if (!isNaN(appointmentDate.getTime())) {
+                    recordsByClientId[clientId].appointments.push({
+                        appointmentDate: appointmentDate,
+                        reason: record.appointmentReason || null,
+                        status: record.appointmentStatus || 'completed',
+                    });
+                }
             }
-            successCount++;
-          } catch (e) {
-             console.error("Failed to batch client record:", e);
-             errorCount++;
-          }
+
+            if (record.consultationDate) {
+                const consultationDate = new Date(record.consultationDate);
+                if (!isNaN(consultationDate.getTime())) {
+                    recordsByClientId[clientId].consultations.push({
+                        dateTime: consultationDate,
+                        diagnosis: record.consultationDiagnosis || null,
+                        symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
+                        medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
+                        remarks: record.consultationRemarks || null,
+                    });
+                }
+            }
         }
-      }
+        
+        const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
+        let successCount = 0;
+        let errorCount = 0;
+        let skippedCount = 0;
 
-      try {
-        await batch.commit();
         toast({
-            title: "Import Complete",
-            description: `${successCount} new clients and their records imported. ${errorCount} failed.`,
+            title: "Importing...",
+            description: `Processing records.`,
         });
-      } catch (e) {
-         toast({
-            variant: "destructive",
-            title: "Import Failed",
-            description: "An error occurred during the bulk import process.",
-        });
-      }
+        
+        const batch = writeBatch(firestore);
 
+        for(const clientId in recordsByClientId) {
+            const { client, appointments, consultations } = recordsByClientId[clientId];
 
+            if (client) {
+                if (client.studentNo && existingStudentNos.has(client.studentNo)) {
+                    skippedCount++;
+                    continue; // Skip existing client based on student number
+                }
+                
+                try {
+                    const newClientRef = doc(collection(firestore, 'clients'));
+                    batch.set(newClientRef, client);
+
+                    if(client.studentNo) existingStudentNos.add(client.studentNo);
+                    
+                    for(const app of appointments) {
+                        const newAppRef = doc(collection(firestore, 'appointments'));
+                        batch.set(newAppRef, { ...app, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+                    }
+                    for(const cons of consultations) {
+                        const newConsRef = doc(collection(firestore, 'consultations'));
+                        batch.set(newConsRef, { ...cons, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+                    }
+                    successCount++;
+                } catch (e) {
+                    console.error("Failed to batch client record:", e);
+                    errorCount++;
+                }
+            }
+        }
+
+        try {
+            await batch.commit();
+            toast({
+                title: "Import Complete",
+                description: `${successCount} new clients imported. ${skippedCount} duplicates skipped. ${errorCount} failed.`,
+            });
+        } catch (e) {
+            toast({
+                variant: "destructive",
+                title: "Import Failed",
+                description: "An error occurred during the bulk import process.",
+            });
+        } finally {
+            if(event.target) event.target.value = '';
+        }
     };
     reader.readAsText(file);
-    if(event.target) event.target.value = '';
   };
 
 
