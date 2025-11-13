@@ -39,6 +39,14 @@ export default function ForgotPasswordPage() {
   })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Authentication service is not available. Please try again later.",
+        });
+        return;
+    }
     setIsLoading(true);
     try {
         await sendPasswordResetEmail(auth, values.email);
@@ -47,10 +55,11 @@ export default function ForgotPasswordPage() {
             description: "Check your inbox for a link to reset your password.",
         });
     } catch (error: any) {
+        console.error("Password reset error:", error);
         toast({
             variant: "destructive",
             title: "Error",
-            description: error.message,
+            description: "Could not send password reset email. Please check the email address and try again.",
         });
     } finally {
         setIsLoading(false);
