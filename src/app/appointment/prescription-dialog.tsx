@@ -151,33 +151,72 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{isViewMode ? 'View' : 'Add/Edit'} Recommendation</DialogTitle>
-            <DialogDescription>
-              {isViewMode ? 'Viewing' : 'Add a'} recommendation or prescription for
-              <br />
-              <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4 space-y-2">
-            <Label htmlFor="recommendation">Recommendation</Label>
-            <Textarea
-              id="recommendation"
-              value={recommendation}
-              onChange={(e) => setRecommendation(e.target.value)}
-              placeholder="Enter recommendation, prescription, or notes here..."
-              className="h-40"
-              readOnly={isViewMode}
-            />
-          </div>
-          <DialogFooter>
-            <div className='flex-grow' />
-            <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
-              Cancel
-            </Button>
-            {!isViewMode && <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>}
-          </DialogFooter>
+        <DialogContent className="sm:max-w-2xl">
+          {isViewMode ? (
+             <div className="p-6 font-serif">
+                <div className="text-center border-b-2 border-black pb-4 mb-8">
+                    <div className="flex items-center justify-center gap-2">
+                         <HeartPulse className="h-8 w-8 text-primary" />
+                         <h1 className="text-2xl font-bold">MediPredict</h1>
+                    </div>
+                    <p className="text-sm text-gray-600">Proactive School Health</p>
+                </div>
+
+                <div className="flex justify-between text-sm mb-8 pb-4 border-b">
+                    <div><strong>Patient:</strong> {appointment.clientName}</div>
+                    <div><strong>Date:</strong> {new Date().toLocaleDateString()}</div>
+                </div>
+
+                <div className="flex">
+                    <div className="text-5xl font-bold mr-4">Rx</div>
+                    <div className="border-l-2 pl-4 flex-grow">
+                        <p className="whitespace-pre-wrap leading-relaxed text-base min-h-[150px]">{recommendation || 'No recommendation provided.'}</p>
+                    </div>
+                </div>
+
+                <div className="flex justify-end mt-16">
+                    <div className="text-center w-2/3">
+                        <div className="border-t border-black pt-2">
+                             <p className="font-semibold">{userProfile?.name || 'Attending Doctor/Admin'}</p>
+                            {userProfile?.licenseNumber && <p className="text-xs">License No: {userProfile.licenseNumber}</p>}
+                            <p className="text-xs text-gray-500">Signature over Printed Name</p>
+                        </div>
+                    </div>
+                </div>
+                <DialogFooter className="mt-8 pt-4 border-t">
+                    <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+                    <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                </DialogFooter>
+            </div>
+          ) : (
+            <>
+                <DialogHeader>
+                    <DialogTitle>Add/Edit Recommendation</DialogTitle>
+                    <DialogDescription>
+                    Add a recommendation or prescription for
+                    <br />
+                    <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-2">
+                    <Label htmlFor="recommendation">Recommendation</Label>
+                    <Textarea
+                    id="recommendation"
+                    value={recommendation}
+                    onChange={(e) => setRecommendation(e.target.value)}
+                    placeholder="Enter recommendation, prescription, or notes here..."
+                    className="h-40"
+                    />
+                </div>
+                 <DialogFooter>
+                    <div className='flex-grow' />
+                    <Button variant="secondary" onClick={() => onOpenChange(false)} className="hover:bg-red-700 hover:text-white">
+                    Cancel
+                    </Button>
+                    <Button onClick={handleOpenCompleteConfirm}>Save &amp; Complete</Button>
+                </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
       <CompleteAppointmentDialog
