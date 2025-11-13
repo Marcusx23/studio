@@ -25,10 +25,14 @@ export function SymptomAnalyzer() {
             setPrediction(result);
         } catch (error: any) {
             console.error("Error analyzing symptoms:", error);
+            let description = 'An unexpected error occurred. Please try again in a few moments.';
+            if (error.message && error.message.includes('503 Service Unavailable')) {
+                description = 'The AI model is currently overloaded. Please wait a moment and try again.';
+            }
             toast({
                 variant: 'destructive',
                 title: 'Analysis Failed',
-                description: 'The AI model is currently unavailable. Please try again in a few moments.',
+                description: description,
             });
         }
         setLoading(false);
