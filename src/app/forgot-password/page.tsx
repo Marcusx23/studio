@@ -4,8 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import Link from "next/link"
-import { HeartPulse } from "lucide-react"
+import { HeartPulse, Loader2 } from "lucide-react"
 import { sendPasswordResetEmail } from "firebase/auth"
+import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -28,6 +29,7 @@ const formSchema = z.object({
 export default function ForgotPasswordPage() {
   const { toast } = useToast()
   const auth = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -36,20 +38,25 @@ export default function ForgotPasswordPage() {
     },
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    try {
-      await sendPasswordResetEmail(auth, values.email);
-      toast({
-        title: "Password Reset Email Sent",
-        description: "Check your inbox for a link to reset your password.",
-      });
-    } catch (error: any) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: error.message,
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    sendPasswordResetEmail(auth, values.email)
+        .then(() => {
+            toast({
+                title: "Password Reset Email Sent",
+                description: "Check your inbox for a link to reset your password.",
+            });
+        })
+        .catch((error: any) => {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: error.message,
+            });
+        })
+        .finally(() => {
+            setIsLoading(false);
         });
-    }
   }
 
   return (
@@ -78,8 +85,9 @@ export default function ForgotPasswordPage() {
                     </FormItem>
                     )}
                 />
-                <Button type="submit" className="w-full">
-                Send Reset Link
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading ? 'Sending...' : 'Send Reset Link'}
                 </Button>
             </form>
             </Form>
