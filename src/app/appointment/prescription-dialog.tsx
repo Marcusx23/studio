@@ -201,15 +201,14 @@ export function PrescriptionDialog({ open, onOpenChange, appointment, onComplete
                 <DialogHeader>
                     <DialogTitle>Add/Edit Recommendation</DialogTitle>
                     <DialogDescription>
-                    Add a recommendation or prescription for
-                    <br />
-                    <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>
-                     {clientData && (
-                        <div className="text-xs text-muted-foreground mt-1">
+                        Add a recommendation or prescription for{' '}
+                        <span className="font-semibold text-primary text-lg">{appointment.clientName}</span>.
+                    </DialogDescription>
+                    {clientData && (
+                        <div className="text-xs text-muted-foreground pt-1">
                             Age: {clientData.age} | LRN/ID: {clientData.studentNo || 'N/A'} | Contact: {clientData.contactNumber || 'N/A'}
                         </div>
                     )}
-                    </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-2">
                     <Label htmlFor="recommendation">Recommendation</Label>
