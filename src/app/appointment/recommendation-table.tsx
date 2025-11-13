@@ -50,7 +50,7 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
       <CardHeader>
         <CardTitle>Recommendation</CardTitle>
         <CardDescription>
-          Appointments awaiting recommendation or with completed recommendations.
+          Appointments awaiting recommendation.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -91,13 +91,9 @@ export function RecommendationTable({ appointments, onOpenPrescription, onDelete
                               <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => onOpenPrescription(item, 'view')}>
-                                    <Eye className="mr-2 h-4 w-4" />
-                                    View
-                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => onOpenPrescription(item, 'edit')}>
                                     <Pencil className="mr-2 h-4 w-4" />
-                                    Edit
+                                    Add/Edit
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem className="text-destructive" onClick={() => onDeleteAppointment(item)}>

@@ -56,6 +56,7 @@ import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { DeleteClientDialog } from '../client-management/delete-client-dialog';
+import { RecommendationHistoryTable } from './recommendation-history-table';
 
 
 function DashboardHeader() {
@@ -135,17 +136,27 @@ export default function AppointmentPage() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<any | null>(null);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
-  // Fetch appointments that should be in the recommendation table
+  // Fetch appointments for the recommendation table (status is 'for_recommendation')
   const recommendationQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
         collection(firestore, 'appointments'),
-        where('status', 'in', ['completed', 'for_recommendation'])
+        where('status', '==', 'for_recommendation')
     );
   }, [firestore, user]);
 
-  const { data: allAppointmentsForRecommendation, isLoading: isLoadingRecommendations } = useCollection(recommendationQuery);
+  const { data: appointmentsForRecommendation, isLoading: isLoadingRecommendations } = useCollection(recommendationQuery);
 
+  // Fetch appointments for the recommendation history table (status is 'completed')
+  const recommendationHistoryQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+        collection(firestore, 'appointments'),
+        where('status', '==', 'completed')
+    );
+  }, [firestore, user]);
+
+  const { data: appointmentsForHistory, isLoading: isLoadingHistory } = useCollection(recommendationHistoryQuery);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -351,12 +362,16 @@ export default function AppointmentPage() {
                 onNewAppointment={handleOpenDialog} 
                 onReschedule={handleOpenDialog} 
                 onAddToRecommendation={handleAddToRecommendation}
-                appointmentsForRecommendation={allAppointmentsForRecommendation ?? []}
+                appointmentsForRecommendation={appointmentsForRecommendation ?? []}
              />
              <RecommendationTable 
-                appointments={allAppointmentsForRecommendation ?? []}
+                appointments={appointmentsForRecommendation ?? []}
                 onOpenPrescription={handleOpenPrescription}
                 onDeleteAppointment={handleDeleteAppointment}
+             />
+              <RecommendationHistoryTable
+                appointments={appointmentsForHistory ?? []}
+                onOpenPrescription={handleOpenPrescription}
              />
           </main>
         </SidebarInset>
