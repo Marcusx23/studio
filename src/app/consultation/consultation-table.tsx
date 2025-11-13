@@ -182,6 +182,9 @@ export default function ConsultationTable({ onNewConsultation }) {
                     case 'createdBy':
                         consultation.createdBy = value;
                         break;
+                    case 'status': // Explicitly handle the status field
+                        consultation.status = value;
+                        break;
                     default:
                         // Allows for flexible field mapping based on header name
                         if(header.includes('.')) {
