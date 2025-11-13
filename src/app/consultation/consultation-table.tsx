@@ -24,6 +24,7 @@ import {
   Pencil,
   PlusCircle,
   Eye,
+  Search,
 } from 'lucide-react';
 import {
   Card,
@@ -40,6 +41,7 @@ import { ViewConsultationDialog } from './view-consultation-dialog';
 import { NewConsultationDialog } from './new-consultation-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 
 export default function ConsultationTable({ onNewConsultation }) {
     const firestore = useFirestore();
@@ -53,6 +55,7 @@ export default function ConsultationTable({ onNewConsultation }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [editingConsultation, setEditingConsultation] = useState(null);
     const [isEditOpen, setEditOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
 
 
     const consultationsQuery = useMemoFirebase(() => {
@@ -73,6 +76,15 @@ export default function ConsultationTable({ onNewConsultation }) {
         return Array.from(unique.values());
     }, [consultationData]);
     
+    const filteredConsultations = useMemo(() => {
+        if (!uniqueConsultations) return [];
+        if (!searchTerm) return uniqueConsultations;
+        
+        return uniqueConsultations.filter(consultation =>
+            consultation.clientName?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [uniqueConsultations, searchTerm]);
+    
     const consultationCounts = useMemo(() => {
         if (!consultationData) return {};
         const counts: { [key: string]: number } = {};
@@ -85,15 +97,15 @@ export default function ConsultationTable({ onNewConsultation }) {
     }, [consultationData]);
 
     const paginatedData = useMemo(() => {
-        if (!uniqueConsultations) return [];
+        if (!filteredConsultations) return [];
         const startIndex = (currentPage - 1) * itemsPerPage;
-        return uniqueConsultations.slice(startIndex, startIndex + itemsPerPage);
-    }, [uniqueConsultations, currentPage, itemsPerPage]);
+        return filteredConsultations.slice(startIndex, startIndex + itemsPerPage);
+    }, [filteredConsultations, currentPage, itemsPerPage]);
 
     const totalPages = useMemo(() => {
-        if (!uniqueConsultations) return 1;
-        return Math.ceil(uniqueConsultations.length / itemsPerPage);
-    }, [uniqueConsultations, itemsPerPage]);
+        if (!filteredConsultations) return 1;
+        return Math.ceil(filteredConsultations.length / itemsPerPage);
+    }, [filteredConsultations, itemsPerPage]);
 
     const handleNextPage = () => {
         if (currentPage < totalPages) {
@@ -283,7 +295,7 @@ export default function ConsultationTable({ onNewConsultation }) {
     <>
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-start">
             <div>
                 <CardTitle>Consultation Reports</CardTitle>
                 <CardDescription>
@@ -317,6 +329,19 @@ export default function ConsultationTable({ onNewConsultation }) {
                     </span>
                 </Button>
             </div>
+        </div>
+         <div className="relative mt-4">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by client name..."
+                className="w-full pl-8 sm:w-[300px]"
+                value={searchTerm}
+                onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1); // Reset to first page on search
+                }}
+            />
         </div>
       </CardHeader>
       <CardContent>
@@ -388,8 +413,8 @@ export default function ConsultationTable({ onNewConsultation }) {
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, uniqueConsultations?.length || 0)}</strong> of{' '}
-          <strong>{uniqueConsultations?.length || 0}</strong> unique clients
+          Showing <strong>{paginatedData.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, filteredConsultations?.length || 0)}</strong> of{' '}
+          <strong>{filteredConsultations?.length || 0}</strong> unique clients
         </div>
         <div className="ml-auto">
           <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
@@ -417,10 +442,3 @@ export default function ConsultationTable({ onNewConsultation }) {
     </>
   );
 }
-
-    
-
-    
-
-
-
