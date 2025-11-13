@@ -4,6 +4,7 @@ import {
   collection,
   serverTimestamp,
   doc,
+  writeBatch
 } from 'firebase/firestore';
 import {
   Table,
@@ -298,11 +299,16 @@ export default function ClientTable() {
     const reader = new FileReader();
     reader.onload = async (e) => {
       const text = e.target?.result;
-      if (typeof text !== 'string') return;
+      if (typeof text !== 'string' || !firestore) return;
       
       const lines = text.split(/\r\n|\n/).filter(line => line);
+      if (lines.length <= 1) {
+        toast({ variant: 'destructive', title: 'Import Failed', description: 'CSV file is empty or invalid.' });
+        return;
+      }
+      
       const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-      const recordsByClientId = {};
+      const recordsByClientId: { [key: string]: { client: any, appointments: any[], consultations: any[] } } = {};
 
       for (let i = 1; i < lines.length; i++) {
         const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
@@ -313,75 +319,66 @@ export default function ClientTable() {
           }
         });
 
-        if (record.clientId) {
-          if (!recordsByClientId[record.clientId]) {
-            recordsByClientId[record.clientId] = { client: null, appointments: [], consultations: [] };
-          }
-          
-          if (!recordsByClientId[record.clientId].client && record.lastName) {
-             const clientData = {
-                lastName: record.lastName,
-                firstName: record.firstName,
-                middleName: record.middleName,
-                category: record.category,
-                studentNo: record.studentNo,
-                birthday: record.birthday,
-                age: record.age ? Number(record.age) : null,
-                height: record.height ? Number(record.height) : null,
-                weight: record.weight ? Number(record.weight) : null,
-                contactNumber: record.contactNumber,
-                lastVisit: record.lastVisit,
-                academics: {
-                  schoolLevel: record.schoolLevel,
-                  gradeLevel: record.gradeLevel,
-                  strand: record.strand,
-                  course: record.course,
-                  section: record.section,
-                },
-                parents: {
-                  fatherName: record.fatherName,
-                  fatherContact: record.fatherContact,
-                  motherName: record.motherName,
-                  motherContact: record.motherContact,
-                  guardianName: record.guardianName,
-                  guardianContact: record.guardianContact,
-                },
-                status: 'active',
-                createdAt: record.createdAt ? new Date(record.createdAt) : serverTimestamp(),
-                updatedAt: serverTimestamp(),
-            };
-            recordsByClientId[record.clientId].client = clientData;
-          }
+        const clientId = record.clientId || `new-${i}`;
 
-          if (record.appointmentDate) {
-            recordsByClientId[record.clientId].appointments.push({
-              appointmentDate: new Date(record.appointmentDate),
-              reason: record.appointmentReason,
-              status: record.appointmentStatus,
-            });
-          }
+        if (!recordsByClientId[clientId]) {
+          recordsByClientId[clientId] = { client: null, appointments: [], consultations: [] };
+        }
+        
+        if (!recordsByClientId[clientId].client && record.lastName) {
+           const clientData = {
+              lastName: record.lastName || null,
+              firstName: record.firstName || null,
+              middleName: record.middleName || null,
+              category: record.category || null,
+              studentNo: record.studentNo || null,
+              birthday: record.birthday || null,
+              age: record.age ? Number(record.age) : null,
+              height: record.height ? Number(record.height) : null,
+              weight: record.weight ? Number(record.weight) : null,
+              contactNumber: record.contactNumber || null,
+              lastVisit: record.lastVisit || null,
+              academics: {
+                schoolLevel: record.schoolLevel || null,
+                gradeLevel: record.gradeLevel || null,
+                strand: record.strand || null,
+                course: record.course || null,
+                section: record.section || null,
+              },
+              parents: {
+                fatherName: record.fatherName || null,
+                fatherContact: record.fatherContact || null,
+                motherName: record.motherName || null,
+                motherContact: record.motherContact || null,
+                guardianName: record.guardianName || null,
+                guardianContact: record.guardianContact || null,
+              },
+              status: 'active',
+              createdAt: record.createdAt ? new Date(record.createdAt) : serverTimestamp(),
+              updatedAt: serverTimestamp(),
+          };
+          recordsByClientId[clientId].client = clientData;
+        }
 
-          if (record.consultationDate) {
-            recordsByClientId[record.clientId].consultations.push({
-              dateTime: new Date(record.consultationDate),
-              diagnosis: record.consultationDiagnosis,
-              symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
-              medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
-              remarks: record.consultationRemarks,
-            });
-          }
+        if (record.appointmentDate) {
+          recordsByClientId[clientId].appointments.push({
+            appointmentDate: new Date(record.appointmentDate),
+            reason: record.appointmentReason || null,
+            status: record.appointmentStatus || 'completed',
+          });
+        }
+
+        if (record.consultationDate) {
+          recordsByClientId[clientId].consultations.push({
+            dateTime: new Date(record.consultationDate),
+            diagnosis: record.consultationDiagnosis || null,
+            symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
+            medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
+            remarks: record.consultationRemarks || null,
+          });
         }
       }
-
-      if (!firestore) {
-        toast({
-            variant: "destructive",
-            title: "Import Failed",
-            description: "Firestore is not available.",
-        });
-        return;
-      }
-
+      
       const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
       let successCount = 0;
       let errorCount = 0;
@@ -391,32 +388,48 @@ export default function ClientTable() {
           description: `Processing records.`,
       });
       
+      const batch = writeBatch(firestore);
+
       for(const clientId in recordsByClientId) {
         const { client, appointments, consultations } = recordsByClientId[clientId];
 
-        if (client && client.studentNo && !existingStudentNos.has(client.studentNo)) {
+        if (client && (!client.studentNo || !existingStudentNos.has(client.studentNo))) {
           try {
-            const newClientRef = await addDocumentNonBlocking(collection(firestore, 'clients'), client);
-            existingStudentNos.add(client.studentNo);
+            const newClientRef = doc(collection(firestore, 'clients'));
+            batch.set(newClientRef, client);
+
+            if(client.studentNo) existingStudentNos.add(client.studentNo);
             
             for(const app of appointments) {
-                addDocumentNonBlocking(collection(firestore, 'appointments'), { ...app, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+                const newAppRef = doc(collection(firestore, 'appointments'));
+                batch.set(newAppRef, { ...app, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
             }
             for(const cons of consultations) {
-                addDocumentNonBlocking(collection(firestore, 'consultations'), { ...cons, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
+                const newConsRef = doc(collection(firestore, 'consultations'));
+                batch.set(newConsRef, { ...cons, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
             }
             successCount++;
           } catch (e) {
-             console.error("Failed to import client record:", e);
+             console.error("Failed to batch client record:", e);
              errorCount++;
           }
         }
       }
 
-      toast({
-          title: "Import Complete",
-          description: `${successCount} new clients and their records imported. ${errorCount} failed.`,
-      });
+      try {
+        await batch.commit();
+        toast({
+            title: "Import Complete",
+            description: `${successCount} new clients and their records imported. ${errorCount} failed.`,
+        });
+      } catch (e) {
+         toast({
+            variant: "destructive",
+            title: "Import Failed",
+            description: "An error occurred during the bulk import process.",
+        });
+      }
+
 
     };
     reader.readAsText(file);
@@ -630,3 +643,6 @@ export default function ClientTable() {
 
     
 
+
+
+    
