@@ -17,23 +17,36 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useEffect } from 'react';
 
 export function ConsultationHistoryTable() {
   const firestore = useFirestore();
   const { user } = useUser();
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const [consultationData, setConsultationData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const consultationsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
+  useEffect(() => {
+    if (!firestore || !user) return;
+    
+    setIsLoading(true);
+    const consultationsQuery = query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
+    
+    getDocs(consultationsQuery).then(snapshot => {
+        setConsultationData(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        setIsLoading(false);
+    }).catch(error => {
+        console.error("Error fetching consultation history:", error);
+        setIsLoading(false);
+    });
+
   }, [firestore, user]);
 
-  const { data: consultationData, isLoading } = useCollection(consultationsQuery);
 
   const paginatedData = useMemo(() => {
     if (!consultationData) return [];
@@ -61,7 +74,7 @@ export function ConsultationHistoryTable() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Consultation History</CardTitle>
+        <CardTitle>Recent Consultation History</CardTitle>
         <CardDescription>A complete log of all past consultations.</CardDescription>
       </CardHeader>
       <CardContent>
