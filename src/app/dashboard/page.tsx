@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import {
   Bell,
   Home,
@@ -153,11 +154,6 @@ export default function DashboardPage() {
   const [counts, setCounts] = React.useState({ clients: 0, consultations: 0, medicines: 0 });
   const [isLoadingCounts, setIsLoadingCounts] = React.useState(true);
 
-  const clientsQuery = useMemoFirebase(() => 
-    firestore && user ? collection(firestore, 'clients') : null
-  , [firestore, user]);
-  const { data: clientsData, isLoading: clientsLoading } = useCollection(clientsQuery);
-  
   useEffect(() => {
     if (!firestore || !user) return;
 
@@ -194,20 +190,6 @@ export default function DashboardPage() {
     firestore && user ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
   , [firestore, user]);
   const { data: recentConsultations, isLoading: recentConsultationsLoading } = useCollection(recentConsultationsQuery);
-
-  const studentStats = useMemo(() => {
-    if (!clientsData) return { STEM: 0, HUMSS_ASSH: 0, ABM_BE: 0, ICT: 0 };
-    return clientsData.reduce((acc, client) => {
-        const strand = client.academics?.strand;
-        if(strand) {
-            if (strand.includes('STEM')) acc.STEM++;
-            else if (strand.includes('HUMSS') || strand.includes('ASSH')) acc.HUMSS_ASSH++;
-            else if (strand.includes('ABM') || strand.includes('BE')) acc.ABM_BE++;
-            else if (strand.includes('ICT') || strand.includes('TVL') || strand.includes('TechPro')) acc.ICT++;
-        }
-        return acc;
-    }, { STEM: 0, HUMSS_ASSH: 0, ABM_BE: 0, ICT: 0 });
-  }, [clientsData]);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -351,15 +333,6 @@ export default function DashboardPage() {
             <StatCard title="Medicines" value={counts.medicines} isLoading={isLoadingCounts} description="Items in stock" icon={Pill} />
           </div>
 
-          {userProfile?.role !== 'Doctor' && userProfile?.role !== 'Nurse' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-                <StatCard title="Total STEM Students" value={studentStats.STEM} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total HUMSS/ASSH Students" value={studentStats.HUMSS_ASSH} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total ABM/BE Students" value={studentStats.ABM_BE} isLoading={clientsLoading} description="Senior High" icon={Users} />
-                <StatCard title="Total TVL/TechPro" value={studentStats.ICT} isLoading={clientsLoading} description="Senior High" icon={Users} />
-            </div>
-          )}
-          
           <div className="grid grid-cols-1 gap-6 mt-6">
             <DraftConsultationsCard />
           </div>
