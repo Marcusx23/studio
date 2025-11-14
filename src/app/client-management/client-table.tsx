@@ -55,6 +55,7 @@ import { DeleteClientDialog } from './delete-client-dialog';
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function ClientTable() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
@@ -72,6 +73,7 @@ export default function ClientTable() {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [yearFilter, setYearFilter] = useState('');
+  const [selectedClients, setSelectedClients] = useState<string[]>([]);
 
   const clientsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -162,6 +164,32 @@ export default function ClientTable() {
       description: `${client.firstName} ${client.lastName} has been ${newStatus === 'archived' ? 'archived' : 'restored'}.`,
     });
   }
+
+  const handleArchiveSelected = async () => {
+    if (!firestore || selectedClients.length === 0) return;
+
+    const batch = writeBatch(firestore);
+    selectedClients.forEach(clientId => {
+        const clientDocRef = doc(firestore, 'clients', clientId);
+        batch.update(clientDocRef, { status: 'archived' });
+    });
+
+    try {
+        await batch.commit();
+        toast({
+            title: `${selectedClients.length} Client(s) Archived`,
+            description: 'The selected clients have been moved to the archive.',
+        });
+        setSelectedClients([]);
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error Archiving Clients',
+            description: 'There was a problem archiving the selected clients.',
+        });
+    }
+  };
+
 
   const confirmDelete = () => {
     if (!firestore || !clientToDelete) return;
@@ -401,7 +429,10 @@ export default function ClientTable() {
 
   return (
     <>
-      <Tabs defaultValue="all" onValueChange={setActiveTab}>
+      <Tabs defaultValue="all" onValueChange={(value) => {
+        setActiveTab(value);
+        setSelectedClients([]);
+      }}>
         <div className="flex items-center">
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
@@ -411,6 +442,14 @@ export default function ClientTable() {
             </TabsTrigger>
           </TabsList>
           <div className="ml-auto flex items-center gap-2">
+            {selectedClients.length > 0 && activeTab !== 'archived' && (
+              <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleArchiveSelected}>
+                <Archive className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Archive Selected ({selectedClients.length})
+                </span>
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1">
@@ -499,6 +538,22 @@ export default function ClientTable() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12">
+                       <Checkbox
+                        checked={
+                          paginatedClients.length > 0 &&
+                          selectedClients.length === paginatedClients.length
+                        }
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedClients(paginatedClients.map(c => c.id));
+                          } else {
+                            setSelectedClients([]);
+                          }
+                        }}
+                        aria-label="Select all"
+                      />
+                    </TableHead>
                     <TableHead>Last Name</TableHead>
                     <TableHead>First Name</TableHead>
                     <TableHead>Category</TableHead>
@@ -512,14 +567,27 @@ export default function ClientTable() {
                   {isLoading && (
                      Array.from({ length: itemsPerPage }).map((_, index) => (
                         <TableRow key={index}>
-                            <TableCell colSpan={5}>
+                            <TableCell colSpan={6}>
                                 <Skeleton className="h-8" />
                             </TableCell>
                         </TableRow>
                      ))
                   )}
                   {!isLoading && paginatedClients.map((client) => (
-                    <TableRow key={client.id}>
+                    <TableRow key={client.id} data-state={selectedClients.includes(client.id) && "selected"}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selectedClients.includes(client.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedClients([...selectedClients, client.id]);
+                            } else {
+                              setSelectedClients(selectedClients.filter(id => id !== client.id));
+                            }
+                          }}
+                          aria-label={`Select ${client.firstName} ${client.lastName}`}
+                        />
+                      </TableCell>
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>
                       <TableCell>{client.category}</TableCell>
