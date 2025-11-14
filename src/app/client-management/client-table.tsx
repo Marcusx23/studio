@@ -285,97 +285,115 @@ export default function ClientTable() {
         }
         
         const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+        const recordsToProcess = lines.slice(1);
         
         const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
         let successCount = 0;
         let skippedCount = 0;
+        let errorCount = 0;
 
-        toast({
+        const { id: toastId } = toast({
             title: "Importing...",
-            description: `Processing records.`,
+            description: `Processing ${recordsToProcess.length} records. This may take a while.`,
         });
         
-        const batch = writeBatch(firestore);
+        const BATCH_SIZE = 400; // Firestore batch limit is 500, use a safe number
+        for (let i = 0; i < recordsToProcess.length; i += BATCH_SIZE) {
+          const batchLines = recordsToProcess.slice(i, i + BATCH_SIZE);
+          const batch = writeBatch(firestore);
 
-        for (let i = 1; i < lines.length; i++) {
-            const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
-            const record: any = {};
-            headers.forEach((header, index) => {
-                if (data[index]) record[header] = data[index];
-            });
+          for (const line of batchLines) {
+              const data = line.split(',').map(d => d.trim().replace(/"/g, ''));
+              const record: any = {};
+              headers.forEach((header, index) => {
+                  if (data[index]) record[header] = data[index];
+              });
 
-            if (record.studentNo && existingStudentNos.has(record.studentNo)) {
-                skippedCount++;
-                continue; // Skip existing client based on student number
-            }
+              if (record.studentNo && existingStudentNos.has(record.studentNo)) {
+                  skippedCount++;
+                  continue; 
+              }
 
-            const createdAtDate = record.createdAt ? new Date(record.createdAt) : null;
-            const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
-            
-            const clientData = {
-                lastName: record.lastName || null,
-                firstName: record.firstName || null,
-                middleName: record.middleName || null,
-                category: record.category || null,
-                subCategory: record.subCategory || null,
-                studentNo: record.studentNo || null,
-                birthday: record.birthday || null,
-                age: record.age ? Number(record.age) : null,
-                height: record.height ? Number(record.height) : null,
-                weight: record.weight ? Number(record.weight) : null,
-                contactNumber: record.contactNumber || null,
-                lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
-                academics: {
-                    schoolLevel: record.schoolLevel || null,
-                    gradeLevel: record.gradeLevel || null,
-                    strand: record.strand || null,
-                    course: record.course || null,
-                    section: record.section || null,
-                },
-                parents: {
-                    fatherName: record.fatherName || null,
-                    fatherContact: record.fatherContact || null,
-                    motherName: record.motherName || null,
-                    motherContact: record.motherContact || null,
-                    guardianName: record.guardianName || null,
-                    guardianContact: record.guardianContact || null,
-                },
-                 emergencyContacts: {
-                    contact1: {
-                        name: record.contactPerson1Name || null,
-                        number: record.contactPerson1Number || null,
-                    },
-                    contact2: {
-                        name: record.contactPerson2Name || null,
-                        number: record.contactPerson2Number || null,
-                    }
-                },
-                status: record.status || 'active',
-                createdAt: createdAtDate && !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
-                updatedAt: serverTimestamp(),
-            };
+              const createdAtDate = record.createdAt ? new Date(record.createdAt) : null;
+              const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
+              
+              const clientData = {
+                  lastName: record.lastName || null,
+                  firstName: record.firstName || null,
+                  middleName: record.middleName || null,
+                  category: record.category || null,
+                  subCategory: record.subCategory || null,
+                  studentNo: record.studentNo || null,
+                  birthday: record.birthday || null,
+                  age: record.age ? Number(record.age) : null,
+                  height: record.height ? Number(record.height) : null,
+                  weight: record.weight ? Number(record.weight) : null,
+                  contactNumber: record.contactNumber || null,
+                  lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
+                  academics: {
+                      schoolLevel: record.schoolLevel || null,
+                      gradeLevel: record.gradeLevel || null,
+                      strand: record.strand || null,
+                      course: record.course || null,
+                      section: record.section || null,
+                  },
+                  parents: {
+                      fatherName: record.fatherName || null,
+                      fatherContact: record.fatherContact || null,
+                      motherName: record.motherName || null,
+                      motherContact: record.motherContact || null,
+                      guardianName: record.guardianName || null,
+                      guardianContact: record.guardianContact || null,
+                  },
+                  emergencyContacts: {
+                      contact1: {
+                          name: record.contactPerson1Name || null,
+                          number: record.contactPerson1Number || null,
+                      },
+                      contact2: {
+                          name: record.contactPerson2Name || null,
+                          number: record.contactPerson2Number || null,
+                      }
+                  },
+                  status: record.status || 'active',
+                  createdAt: createdAtDate && !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
+                  updatedAt: serverTimestamp(),
+              };
 
-            const newClientRef = doc(collection(firestore, 'clients'));
-            batch.set(newClientRef, clientData);
-            if (clientData.studentNo) existingStudentNos.add(clientData.studentNo);
-            successCount++;
-        }
-
-        try {
+              const newClientRef = doc(collection(firestore, 'clients'));
+              batch.set(newClientRef, clientData);
+              if (clientData.studentNo) existingStudentNos.add(clientData.studentNo);
+              successCount++;
+          }
+          
+          try {
             await batch.commit();
             toast({
-                title: "Import Complete",
-                description: `${successCount} new clients imported. ${skippedCount} duplicates skipped.`,
+              id: toastId,
+              title: "Importing...",
+              description: `Processed ${Math.min(i + BATCH_SIZE, recordsToProcess.length)} of ${recordsToProcess.length} records.`,
             });
-        } catch (e) {
+          } catch (e: any) {
+            errorCount += batchLines.length;
+            console.error("Firestore batch commit failed:", e);
             toast({
-                variant: "destructive",
-                title: "Import Failed",
-                description: "An error occurred during the bulk import process.",
+              id: toastId,
+              variant: "destructive",
+              title: "Import Failed",
+              description: `An error occurred during batch ${i / BATCH_SIZE + 1}. Details: ${e.message}`,
             });
-        } finally {
             if(event.target) event.target.value = '';
+            return;
+          }
         }
+
+        toast({
+            id: toastId,
+            title: "Import Complete",
+            description: `${successCount} new clients imported. ${skippedCount} duplicates skipped. ${errorCount > 0 ? `${errorCount} failed.` : ''}`,
+        });
+        
+        if(event.target) event.target.value = '';
     };
     reader.readAsText(file);
   };
