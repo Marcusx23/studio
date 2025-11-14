@@ -321,11 +321,10 @@ export default function DashboardPage() {
       <SidebarInset>
         <DashboardHeader />
         <main className="flex-1 p-4 sm:p-6 bg-muted/40">
-           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
             <StatCard title="Consultations" value={monthlyConsultations?.length ?? 0} isLoading={consultationsLoading} description="This month" icon={Stethoscope} />
             <StatCard title="Medicines" value={inventoryData?.length ?? 0} isLoading={inventoryLoading} description="Items in stock" icon={Pill} />
-             <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
           </div>
 
           {userProfile?.role !== 'Doctor' && userProfile?.role !== 'Nurse' && (
@@ -382,7 +381,3 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
-
-    
-
-    
