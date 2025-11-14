@@ -35,7 +35,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, useUserProfile, useUser } from '@/firebase';
-import { collection, query, orderBy, where, serverTimestamp } from 'firebase/firestore';
+import { collection, query, orderBy, where, serverTimestamp, getDocs } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ViewConsultationDialog } from './view-consultation-dialog';
 import { NewConsultationDialog } from './new-consultation-dialog';
@@ -56,25 +56,36 @@ export default function ConsultationTable({ onNewConsultation }) {
     const [editingConsultation, setEditingConsultation] = useState(null);
     const [isEditOpen, setEditOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [allConsultations, setAllConsultations] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
 
-    const consultationsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
-    }, [firestore, user]);
+    useEffect(() => {
+        if(!firestore) return;
+        setIsLoading(true);
+        const q = query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
 
-    const { data: consultationData, isLoading } = useCollection(consultationsQuery);
+        getDocs(q).then(snapshot => {
+            const consultations = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            setAllConsultations(consultations);
+            setIsLoading(false);
+        }).catch(err => {
+            console.error("Error fetching consultations:", err);
+            setIsLoading(false);
+        });
+
+    }, [firestore]);
 
     const uniqueConsultations = useMemo(() => {
-        if (!consultationData) return [];
+        if (!allConsultations) return [];
         const unique = new Map();
-        consultationData.forEach(consultation => {
+        allConsultations.forEach(consultation => {
             if (!unique.has(consultation.clientId)) {
                 unique.set(consultation.clientId, consultation);
             }
         });
         return Array.from(unique.values());
-    }, [consultationData]);
+    }, [allConsultations]);
     
     const filteredConsultations = useMemo(() => {
         if (!uniqueConsultations) return [];
@@ -86,15 +97,15 @@ export default function ConsultationTable({ onNewConsultation }) {
     }, [uniqueConsultations, searchTerm]);
     
     const consultationCounts = useMemo(() => {
-        if (!consultationData) return {};
+        if (!allConsultations) return {};
         const counts: { [key: string]: number } = {};
-        consultationData.forEach(consultation => {
+        allConsultations.forEach(consultation => {
             if (consultation.clientId) {
                 counts[consultation.clientId] = (counts[consultation.clientId] || 0) + 1;
             }
         });
         return counts;
-    }, [consultationData]);
+    }, [allConsultations]);
 
     const paginatedData = useMemo(() => {
         if (!filteredConsultations) return [];
@@ -245,7 +256,7 @@ export default function ConsultationTable({ onNewConsultation }) {
     };
 
     const handleExportClick = () => {
-      if (!consultationData || consultationData.length === 0) {
+      if (!allConsultations || allConsultations.length === 0) {
         toast({
           variant: "destructive",
           title: "Export Failed",
@@ -262,7 +273,7 @@ export default function ConsultationTable({ onNewConsultation }) {
       
       const csvRows = [headers.join(',')];
   
-      consultationData.forEach(consultation => {
+      allConsultations.forEach(consultation => {
         const row = [
           `"${consultation.clientName || ''}"`,
           `"${consultation.dateTime ? new Date(consultation.dateTime.seconds * 1000).toLocaleString() : ''}"`,
@@ -290,7 +301,7 @@ export default function ConsultationTable({ onNewConsultation }) {
   
       toast({
         title: "Export Successful",
-        description: `${consultationData.length} records have been exported.`,
+        description: `${allConsultations.length} records have been exported.`,
       });
     };
 
@@ -431,7 +442,7 @@ export default function ConsultationTable({ onNewConsultation }) {
             onOpenChange={setViewOpen} 
             consultation={selectedConsultation}
             totalConsultations={consultationCounts[selectedConsultation.clientId] || 0}
-            allConsultations={consultationData || []}
+            allConsultations={allConsultations || []}
             currentUserProfile={userProfile}
         />
     )}

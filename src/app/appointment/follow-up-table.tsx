@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, where, getDocs } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, PlusCircle } from 'lucide-react';
@@ -28,25 +28,35 @@ export function FollowUpTable({ onNewAppointment }) {
     const { user, isUserLoading: isUserLoadingAuth } = useUser();
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
+    const [consultationData, setConsultationData] = useState<any[]>([]);
+    const [appointmentData, setAppointmentData] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const consultationsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return query(
-            collection(firestore, 'consultations'),
-            orderBy('dateTime', 'desc')
-        );
+    useEffect(() => {
+        if (!firestore || !user) return;
+
+        const fetchData = async () => {
+            setIsLoading(true);
+            try {
+                const consultationsQuery = query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'));
+                const appointmentsQuery = query(collection(firestore, 'appointments'));
+
+                const [consultationsSnapshot, appointmentsSnapshot] = await Promise.all([
+                    getDocs(consultationsQuery),
+                    getDocs(appointmentsQuery)
+                ]);
+
+                setConsultationData(consultationsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setAppointmentData(appointmentsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+            } catch (error) {
+                console.error("Error fetching follow-up data:", error);
+            }
+            setIsLoading(false);
+        };
+
+        fetchData();
     }, [firestore, user]);
 
-    const { data: consultationData, isLoading: isLoadingConsultations } = useCollection(consultationsQuery);
-    
-    const appointmentsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return query(collection(firestore, 'appointments'));
-    }, [firestore, user]);
-
-    const { data: appointmentData, isLoading: isLoadingAppointments } = useCollection(appointmentsQuery);
-
-    const isLoading = isUserLoadingAuth || isLoadingConsultations || isLoadingAppointments;
 
     const followUpList = useMemo(() => {
         if (!consultationData || !appointmentData) return [];

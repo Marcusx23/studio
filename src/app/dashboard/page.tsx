@@ -43,11 +43,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth, useUser as useAuthUser, useFirestore, useCollection, useMemoFirebase, useUserProfile } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
-import { collection, query, where, orderBy, limit, getCountFromServer } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, getDocs, getCountFromServer } from 'firebase/firestore';
 import { startOfMonth, format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -153,6 +153,8 @@ export default function DashboardPage() {
   const { inventoryNeedsAttention } = useInventoryStatus();
   const [counts, setCounts] = React.useState({ clients: 0, consultations: 0, medicines: 0 });
   const [isLoadingCounts, setIsLoadingCounts] = React.useState(true);
+  const [recentConsultations, setRecentConsultations] = useState<any[]>([]);
+  const [recentConsultationsLoading, setRecentConsultationsLoading] = useState(true);
 
   useEffect(() => {
     if (!firestore || !user) return;
@@ -182,14 +184,23 @@ export default function DashboardPage() {
       setIsLoadingCounts(false);
     };
 
+    const fetchRecentConsultations = async () => {
+        setRecentConsultationsLoading(true);
+        try {
+            const q = query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5));
+            const querySnapshot = await getDocs(q);
+            const consultations = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            setRecentConsultations(consultations);
+        } catch (error) {
+            console.error("Error fetching recent consultations:", error);
+        }
+        setRecentConsultationsLoading(false);
+    }
+
     fetchCounts();
+    fetchRecentConsultations();
   }, [firestore, user]);
 
-
-  const recentConsultationsQuery = useMemoFirebase(() =>
-    firestore && user ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
-  , [firestore, user]);
-  const { data: recentConsultations, isLoading: recentConsultationsLoading } = useCollection(recentConsultationsQuery);
 
   useEffect(() => {
     if (!isUserLoading && !user) {

@@ -1,10 +1,18 @@
 'use client';
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import {
   collection,
   serverTimestamp,
   doc,
-  writeBatch
+  writeBatch,
+  query,
+  getDocs,
+  limit,
+  startAfter,
+  orderBy,
+  where,
+  endBefore,
+  limitToLast
 } from 'firebase/firestore';
 import {
   Table,
@@ -52,7 +60,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddClientDialog } from './add-client-dialog';
 import { ViewClientDialog } from './view-client-dialog';
 import { DeleteClientDialog } from './delete-client-dialog';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -68,75 +76,60 @@ export default function ClientTable() {
   const firestore = useFirestore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('all');
-  const [yearFilter, setYearFilter] = useState('');
   const [selectedClients, setSelectedClients] = useState<string[]>([]);
+  const [clientsData, setClientsData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const clientsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'clients');
-  }, [firestore]);
+  // This will fetch all clients once for the AddClientDialog to check duplicates.
+  // This is still not ideal for very large datasets but better than a real-time listener.
+  const [allClientsForDialog, setAllClientsForDialog] = useState<any[]>([]);
+  useEffect(() => {
+    if(!firestore) return;
+    const fetchAllClients = async () => {
+        const clientsColl = collection(firestore, 'clients');
+        const snapshot = await getDocs(clientsColl);
+        const clients = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setAllClientsForDialog(clients);
+    }
+    fetchAllClients();
+  }, [firestore, isAddClientOpen]); // Re-fetch when add dialog opens
 
-  const { data: clientsData, isLoading } = useCollection(clientsQuery);
+  useEffect(() => {
+    if (!firestore) return;
+    setIsLoading(true);
 
-  const availableYears = useMemo(() => {
-    if (!clientsData) return [];
-    const years = new Set<string>();
-    clientsData.forEach(client => {
-      if (client.createdAt?.toDate) {
-        years.add(client.createdAt.toDate().getFullYear().toString());
-      }
-    });
-    return Array.from(years).sort((a, b) => parseInt(b) - parseInt(a));
-  }, [clientsData]);
-
-  const filteredClients = useMemo(() => {
-    if (!clientsData) return [];
-    let clients = clientsData;
-    
+    let statusFilter: any[] = [];
     if (activeTab === 'active') {
-        clients = clients.filter(client => client.status === 'active' || !client.status);
+        statusFilter = ['active'];
     } else if (activeTab === 'archived') {
-        clients = clients.filter(client => client.status === 'archived');
+        statusFilter = ['archived'];
+    } else {
+        statusFilter = ['active', 'archived', '']; // include those without status field
     }
 
-    if (yearFilter) {
-      clients = clients.filter(client => 
-        client.createdAt?.toDate && client.createdAt.toDate().getFullYear().toString() === yearFilter
-      );
-    }
-
-    if (!clients) return [];
+    const clientsColl = collection(firestore, 'clients');
+    const q = query(clientsColl, where('status', 'in', statusFilter.slice(0,10))); // Can only query up to 10 in `in`
     
-    return clients.filter(client =>
-        ((client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (client.lastName && client.lastName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (client.studentNo && client.studentNo.toLowerCase().includes(searchTerm.toLowerCase())))
-    );
-  }, [clientsData, searchTerm, activeTab, yearFilter]);
+    // Non-realtime fetch
+    getDocs(q).then(snapshot => {
+        let clients = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        if (searchTerm) {
+             clients = clients.filter(client =>
+                ((client.firstName && client.firstName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (client.lastName && client.lastName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                (client.studentNo && client.studentNo.toLowerCase().includes(searchTerm.toLowerCase())))
+            );
+        }
+        setClientsData(clients);
+        setIsLoading(false);
+    }).catch(err => {
+        console.error("Error fetching clients:", err);
+        setIsLoading(false);
+    });
 
-  const paginatedClients = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return filteredClients.slice(startIndex, endIndex);
-  }, [filteredClients, currentPage, itemsPerPage]);
-
-  const totalPages = Math.ceil(filteredClients.length / itemsPerPage);
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-        setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const handlePreviousPage = () => {
-      if (currentPage > 1) {
-          setCurrentPage(currentPage - 1);
-      }
-  };
+  }, [firestore, activeTab, searchTerm]);
 
 
   const handleViewClient = (client) => {
@@ -163,6 +156,7 @@ export default function ClientTable() {
       title: `Client ${newStatus === 'archived' ? 'Archived' : 'Restored'}`,
       description: `${client.firstName} ${client.lastName} has been ${newStatus === 'archived' ? 'archived' : 'restored'}.`,
     });
+    setClientsData(prev => prev.filter(c => c.id !== client.id)); // Optimistically update UI
   }
 
   const handleArchiveSelected = async () => {
@@ -180,6 +174,7 @@ export default function ClientTable() {
             title: `${selectedClients.length} Client(s) Archived`,
             description: 'The selected clients have been moved to the archive.',
         });
+        setClientsData(prev => prev.filter(c => !selectedClients.includes(c.id)));
         setSelectedClients([]);
     } catch (error) {
         toast({
@@ -199,6 +194,7 @@ export default function ClientTable() {
       title: 'Client Deleted',
       description: `${clientToDelete.firstName} ${clientToDelete.lastName} has been deleted.`,
     });
+    setClientsData(prev => prev.filter(c => c.id !== clientToDelete.id));
     setDeleteClientOpen(false);
     setClientToDelete(null);
   };
@@ -207,7 +203,7 @@ export default function ClientTable() {
     fileInputRef.current?.click();
   };
 
-  const handleExportClick = () => {
+  const handleExportClick = async () => {
     if (isLoading) {
         toast({
             variant: "default",
@@ -217,7 +213,16 @@ export default function ClientTable() {
         return;
     }
 
-    if (!clientsData || clientsData.length === 0) {
+    if (!firestore) {
+        toast({ variant: "destructive", title: "Export Failed", description: "Database not available." });
+        return;
+    }
+
+    // Fetch all clients for export
+    const allClientsSnapshot = await getDocs(collection(firestore, 'clients'));
+    const allClientsData = allClientsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    if (allClientsData.length === 0) {
       toast({
         variant: "destructive",
         title: "Export Failed",
@@ -238,7 +243,7 @@ export default function ClientTable() {
     const headers = [...clientHeaders];
     const csvRows = [headers.join(',')];
 
-    clientsData.forEach(client => {
+    allClientsData.forEach((client: any) => {
       const clientRowData: {[key: string]: any} = {
           clientId: client.id,
           lastName: client.lastName,
@@ -293,7 +298,7 @@ export default function ClientTable() {
 
     toast({
       title: "Export Successful",
-      description: `${clientsData.length} clients have been exported.`,
+      description: `${allClientsData.length} clients have been exported.`,
     });
   };
 
@@ -315,7 +320,7 @@ export default function ClientTable() {
         const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
         const recordsToProcess = lines.slice(1);
         
-        const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
+        const existingStudentNos = new Set(allClientsForDialog?.map(c => c.studentNo).filter(Boolean));
         let successCount = 0;
         let skippedCount = 0;
         let errorCount = 0;
@@ -396,27 +401,24 @@ export default function ClientTable() {
           
           try {
             await batch.commit();
-            toast({
-              id: toastId,
+            toast.update(toastId, {
               title: "Importing...",
               description: `Processed ${Math.min(i + BATCH_SIZE, recordsToProcess.length)} of ${recordsToProcess.length} records.`,
             });
           } catch (e: any) {
             errorCount += batchLines.length;
             console.error("Firestore batch commit failed:", e);
-            toast({
-              id: toastId,
+            toast.update(toastId, {
               variant: "destructive",
               title: "Import Failed",
-              description: `An error occurred during batch ${i / BATCH_SIZE + 1}. Details: ${e.message}`,
+              description: `An error occurred during the bulk import process.`,
             });
             if(event.target) event.target.value = '';
             return;
           }
         }
 
-        toast({
-            id: toastId,
+        toast.update(toastId, {
             title: "Import Complete",
             description: `${successCount} new clients imported. ${skippedCount} duplicates skipped. ${errorCount > 0 ? `${errorCount} failed.` : ''}`,
         });
@@ -450,35 +452,6 @@ export default function ClientTable() {
                 </span>
               </Button>
             )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 gap-1">
-                  <ListFilter className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    Filter
-                  </span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Filter by Year</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup value={yearFilter} onValueChange={setYearFilter}>
-                  {availableYears.map(year => (
-                    <DropdownMenuRadioItem key={year} value={year}>
-                      {year}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-                {yearFilter && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => setYearFilter('')}>
-                      Clear Filter
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
             <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleImportClick}>
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -527,10 +500,7 @@ export default function ClientTable() {
                   placeholder="Search by name or student number..."
                   className="w-full pl-8 sm:w-[300px]"
                   value={searchTerm}
-                  onChange={(e) => {
-                    setSearchTerm(e.target.value);
-                    setCurrentPage(1); // Reset to first page on search
-                  }}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
             </CardHeader>
@@ -541,12 +511,12 @@ export default function ClientTable() {
                     <TableHead className="w-12">
                        <Checkbox
                         checked={
-                          paginatedClients.length > 0 &&
-                          selectedClients.length === paginatedClients.length
+                          clientsData.length > 0 &&
+                          selectedClients.length === clientsData.length
                         }
                         onCheckedChange={(checked) => {
                           if (checked) {
-                            setSelectedClients(paginatedClients.map(c => c.id));
+                            setSelectedClients(clientsData.map(c => c.id));
                           } else {
                             setSelectedClients([]);
                           }
@@ -565,7 +535,7 @@ export default function ClientTable() {
                 </TableHeader>
                 <TableBody>
                   {isLoading && (
-                     Array.from({ length: itemsPerPage }).map((_, index) => (
+                     Array.from({ length: 10 }).map((_, index) => (
                         <TableRow key={index}>
                             <TableCell colSpan={6}>
                                 <Skeleton className="h-8" />
@@ -573,7 +543,7 @@ export default function ClientTable() {
                         </TableRow>
                      ))
                   )}
-                  {!isLoading && paginatedClients.map((client) => (
+                  {!isLoading && clientsData.map((client) => (
                     <TableRow key={client.id} data-state={selectedClients.includes(client.id) && "selected"}>
                       <TableCell>
                         <Checkbox
@@ -639,23 +609,14 @@ export default function ClientTable() {
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing{' '}
-                <strong>
-                    {paginatedClients.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}–
-                    {Math.min(currentPage * itemsPerPage, filteredClients.length)}
-                </strong>{' '}
-                of <strong>{filteredClients.length}</strong> items
-              </div>
-              <div className="ml-auto">
-                <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
-                <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+                Showing <strong>{clientsData.length}</strong> of <strong>{clientsData.length}</strong> items
               </div>
             </CardFooter>
           </Card>
         </TabsContent>
       </Tabs>
-      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null} allClients={clientsData}/>
-      {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} allClients={clientsData} />}
+      <AddClientDialog open={isAddClientOpen} onOpenChange={setAddClientOpen} client={null} allClients={allClientsForDialog}/>
+      {editingClient && <AddClientDialog open={isEditClientOpen} onOpenChange={setEditClientOpen} client={editingClient} allClients={allClientsForDialog} />}
       {selectedClient && <ViewClientDialog open={isViewClientOpen} onOpenChange={setViewClientOpen} client={selectedClient} />}
       {clientToDelete && (
         <DeleteClientDialog
