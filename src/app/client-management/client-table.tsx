@@ -79,12 +79,6 @@ export default function ClientTable() {
   }, [firestore]);
 
   const { data: clientsData, isLoading } = useCollection(clientsQuery);
-  
-  const appointmentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'appointments') : null, [firestore]);
-  const { data: appointmentsData, isLoading: appointmentsLoading } = useCollection(appointmentsQuery);
-  
-  const consultationsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'consultations') : null, [firestore]);
-  const { data: consultationsData, isLoading: consultationsLoading } = useCollection(consultationsQuery);
 
   const availableYears = useMemo(() => {
     if (!clientsData) return [];
@@ -186,7 +180,7 @@ export default function ClientTable() {
   };
 
   const handleExportClick = () => {
-    if (isLoading || appointmentsLoading || consultationsLoading) {
+    if (isLoading) {
         toast({
             variant: "default",
             title: "Exporting...",
@@ -213,19 +207,10 @@ export default function ClientTable() {
       "lastVisit", "createdAt", "status"
     ];
 
-    const appointmentHeaders = ["appointmentDate", "appointmentReason", "appointmentStatus"];
-    const consultationHeaders = ["consultationDate", "consultationDiagnosis", "consultationSymptoms", "consultationMedicine", "consultationMedicineQty", "consultationRemarks"];
-
-    const headers = [...clientHeaders, ...appointmentHeaders, ...consultationHeaders];
+    const headers = [...clientHeaders];
     const csvRows = [headers.join(',')];
 
-    const clientsWithRelatedData = clientsData.map(client => {
-      const relatedAppointments = appointmentsData?.filter(a => a.clientId === client.id) || [];
-      const relatedConsultations = consultationsData?.filter(c => c.clientId === client.id) || [];
-      return { ...client, relatedAppointments, relatedConsultations };
-    });
-
-    clientsWithRelatedData.forEach(client => {
+    clientsData.forEach(client => {
       const clientRowData: {[key: string]: any} = {
           clientId: client.id,
           lastName: client.lastName,
@@ -259,36 +244,12 @@ export default function ClientTable() {
           status: client.status
       };
 
-      const maxRows = Math.max(client.relatedAppointments.length, client.relatedConsultations.length, 1);
-
-      for (let i = 0; i < maxRows; i++) {
-        const appointment = client.relatedAppointments[i];
-        const consultation = client.relatedConsultations[i];
-
-        const row = headers.map(header => {
-            let value;
-            if (i === 0 && clientHeaders.includes(header)) {
-                 value = clientRowData[header];
-            } else if (appointment && appointmentHeaders.includes(header)) {
-                 const key = header.replace('appointment', '').toLowerCase();
-                 if (key === 'date' && appointment.appointmentDate?.toDate) value = appointment.appointmentDate.toDate().toISOString();
-                 else if (key === 'reason') value = appointment.reason;
-                 else if (key === 'status') value = appointment.status;
-            } else if (consultation && consultationHeaders.includes(header)) {
-                const key = header.replace('consultation', '').toLowerCase();
-                if (key === 'date' && consultation.dateTime?.toDate) value = consultation.dateTime.toDate().toISOString();
-                else if (key === 'diagnosis') value = consultation.diagnosis;
-                else if (key === 'symptoms') value = consultation.symptoms?.join('; ');
-                else if (key === 'medicine') value = consultation.medicineGiven?.name;
-                else if (key === 'medicineqty') value = consultation.medicineGiven?.quantity;
-                else if (key === 'remarks') value = consultation.remarks;
-            }
-
-            const stringValue = value === null || value === undefined ? '' : String(value);
-            return `"${stringValue.replace(/"/g, '""')}"`;
-        });
-        csvRows.push(row.join(','));
-      }
+      const row = headers.map(header => {
+          let value = clientRowData[header];
+          const stringValue = value === null || value === undefined ? '' : String(value);
+          return `"${stringValue.replace(/"/g, '""')}"`;
+      });
+      csvRows.push(row.join(','));
     });
 
     const csvString = csvRows.join('\n');
@@ -304,7 +265,7 @@ export default function ClientTable() {
 
     toast({
       title: "Export Successful",
-      description: `${clientsData.length} clients with their complete history have been exported.`,
+      description: `${clientsData.length} clients have been exported.`,
     });
   };
 
@@ -324,98 +285,9 @@ export default function ClientTable() {
         }
         
         const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-        const recordsByClientId: { [key: string]: { client: any, appointments: any[], consultations: any[] } } = {};
-
-        for (let i = 1; i < lines.length; i++) {
-            const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
-            const record: any = {};
-            headers.forEach((header, index) => {
-                if (data[index]) record[header] = data[index];
-            });
-
-            const clientId = record.clientId || `new-${i}`;
-
-            if (!recordsByClientId[clientId]) {
-                recordsByClientId[clientId] = { client: null, appointments: [], consultations: [] };
-            }
-            
-            if (!recordsByClientId[clientId].client && record.lastName) {
-                const createdAtDate = record.createdAt ? new Date(record.createdAt) : null;
-                const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
-                
-                const clientData = {
-                    lastName: record.lastName || null,
-                    firstName: record.firstName || null,
-                    middleName: record.middleName || null,
-                    category: record.category || null,
-                    subCategory: record.subCategory || null,
-                    studentNo: record.studentNo || null,
-                    birthday: record.birthday || null,
-                    age: record.age ? Number(record.age) : null,
-                    height: record.height ? Number(record.height) : null,
-                    weight: record.weight ? Number(record.weight) : null,
-                    contactNumber: record.contactNumber || null,
-                    lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
-                    academics: {
-                        schoolLevel: record.schoolLevel || null,
-                        gradeLevel: record.gradeLevel || null,
-                        strand: record.strand || null,
-                        course: record.course || null,
-                        section: record.section || null,
-                    },
-                    parents: {
-                        fatherName: record.fatherName || null,
-                        fatherContact: record.fatherContact || null,
-                        motherName: record.motherName || null,
-                        motherContact: record.motherContact || null,
-                        guardianName: record.guardianName || null,
-                        guardianContact: record.guardianContact || null,
-                    },
-                     emergencyContacts: {
-                        contact1: {
-                            name: record.contactPerson1Name || null,
-                            number: record.contactPerson1Number || null,
-                        },
-                        contact2: {
-                            name: record.contactPerson2Name || null,
-                            number: record.contactPerson2Number || null,
-                        }
-                    },
-                    status: record.status || 'active',
-                    createdAt: createdAtDate && !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
-                    updatedAt: serverTimestamp(),
-                };
-                recordsByClientId[clientId].client = clientData;
-            }
-
-            if (record.appointmentDate) {
-                const appointmentDate = new Date(record.appointmentDate);
-                if (!isNaN(appointmentDate.getTime())) {
-                    recordsByClientId[clientId].appointments.push({
-                        appointmentDate: appointmentDate,
-                        reason: record.appointmentReason || null,
-                        status: record.appointmentStatus || 'completed',
-                    });
-                }
-            }
-
-            if (record.consultationDate) {
-                const consultationDate = new Date(record.consultationDate);
-                if (!isNaN(consultationDate.getTime())) {
-                    recordsByClientId[clientId].consultations.push({
-                        dateTime: consultationDate,
-                        diagnosis: record.consultationDiagnosis || null,
-                        symptoms: record.consultationSymptoms?.split(';').map(s => s.trim()) || [],
-                        medicineGiven: record.consultationMedicine ? { name: record.consultationMedicine, quantity: Number(record.consultationMedicineQty) || 0 } : null,
-                        remarks: record.consultationRemarks || null,
-                    });
-                }
-            }
-        }
         
         const existingStudentNos = new Set(clientsData?.map(c => c.studentNo).filter(Boolean));
         let successCount = 0;
-        let errorCount = 0;
         let skippedCount = 0;
 
         toast({
@@ -425,42 +297,75 @@ export default function ClientTable() {
         
         const batch = writeBatch(firestore);
 
-        for(const clientId in recordsByClientId) {
-            const { client, appointments, consultations } = recordsByClientId[clientId];
+        for (let i = 1; i < lines.length; i++) {
+            const data = lines[i].split(',').map(d => d.trim().replace(/"/g, ''));
+            const record: any = {};
+            headers.forEach((header, index) => {
+                if (data[index]) record[header] = data[index];
+            });
 
-            if (client) {
-                if (client.studentNo && existingStudentNos.has(client.studentNo)) {
-                    skippedCount++;
-                    continue; // Skip existing client based on student number
-                }
-                
-                try {
-                    const newClientRef = doc(collection(firestore, 'clients'));
-                    batch.set(newClientRef, client);
-
-                    if(client.studentNo) existingStudentNos.add(client.studentNo);
-                    
-                    for(const app of appointments) {
-                        const newAppRef = doc(collection(firestore, 'appointments'));
-                        batch.set(newAppRef, { ...app, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
-                    }
-                    for(const cons of consultations) {
-                        const newConsRef = doc(collection(firestore, 'consultations'));
-                        batch.set(newConsRef, { ...cons, clientId: newClientRef.id, clientName: `${client.firstName} ${client.lastName}` });
-                    }
-                    successCount++;
-                } catch (e) {
-                    console.error("Failed to batch client record:", e);
-                    errorCount++;
-                }
+            if (record.studentNo && existingStudentNos.has(record.studentNo)) {
+                skippedCount++;
+                continue; // Skip existing client based on student number
             }
+
+            const createdAtDate = record.createdAt ? new Date(record.createdAt) : null;
+            const lastVisitDate = record.lastVisit ? new Date(record.lastVisit) : null;
+            
+            const clientData = {
+                lastName: record.lastName || null,
+                firstName: record.firstName || null,
+                middleName: record.middleName || null,
+                category: record.category || null,
+                subCategory: record.subCategory || null,
+                studentNo: record.studentNo || null,
+                birthday: record.birthday || null,
+                age: record.age ? Number(record.age) : null,
+                height: record.height ? Number(record.height) : null,
+                weight: record.weight ? Number(record.weight) : null,
+                contactNumber: record.contactNumber || null,
+                lastVisit: lastVisitDate && !isNaN(lastVisitDate.getTime()) ? lastVisitDate.toISOString() : null,
+                academics: {
+                    schoolLevel: record.schoolLevel || null,
+                    gradeLevel: record.gradeLevel || null,
+                    strand: record.strand || null,
+                    course: record.course || null,
+                    section: record.section || null,
+                },
+                parents: {
+                    fatherName: record.fatherName || null,
+                    fatherContact: record.fatherContact || null,
+                    motherName: record.motherName || null,
+                    motherContact: record.motherContact || null,
+                    guardianName: record.guardianName || null,
+                    guardianContact: record.guardianContact || null,
+                },
+                 emergencyContacts: {
+                    contact1: {
+                        name: record.contactPerson1Name || null,
+                        number: record.contactPerson1Number || null,
+                    },
+                    contact2: {
+                        name: record.contactPerson2Name || null,
+                        number: record.contactPerson2Number || null,
+                    }
+                },
+                status: record.status || 'active',
+                createdAt: createdAtDate && !isNaN(createdAtDate.getTime()) ? createdAtDate : serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            };
+
+            const newClientRef = doc(collection(firestore, 'clients'));
+            batch.set(newClientRef, clientData);
+            if (clientData.studentNo) existingStudentNos.add(clientData.studentNo);
+            successCount++;
         }
 
         try {
             await batch.commit();
             toast({
                 title: "Import Complete",
-                description: `${successCount} new clients imported. ${skippedCount} duplicates skipped. ${errorCount} failed.`,
+                description: `${successCount} new clients imported. ${skippedCount} duplicates skipped.`,
             });
         } catch (e) {
             toast({
@@ -586,7 +491,7 @@ export default function ClientTable() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {(isLoading || appointmentsLoading || consultationsLoading) && (
+                  {isLoading && (
                      Array.from({ length: itemsPerPage }).map((_, index) => (
                         <TableRow key={index}>
                             <TableCell colSpan={5}>
@@ -595,7 +500,7 @@ export default function ClientTable() {
                         </TableRow>
                      ))
                   )}
-                  {!isLoading && !appointmentsLoading && !consultationsLoading && paginatedClients.map((client) => (
+                  {!isLoading && paginatedClients.map((client) => (
                     <TableRow key={client.id}>
                       <TableCell>{client.lastName}</TableCell>
                       <TableCell>{client.firstName}</TableCell>

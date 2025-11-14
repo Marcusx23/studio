@@ -46,7 +46,7 @@ import { useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
-import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, getCountFromServer } from 'firebase/firestore';
 import { startOfMonth, format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -150,21 +150,45 @@ export default function DashboardPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { inventoryNeedsAttention } = useInventoryStatus();
+  const [counts, setCounts] = React.useState({ clients: 0, consultations: 0, medicines: 0 });
+  const [isLoadingCounts, setIsLoadingCounts] = React.useState(true);
 
   const clientsQuery = useMemoFirebase(() => 
     firestore && user ? collection(firestore, 'clients') : null
   , [firestore, user]);
   const { data: clientsData, isLoading: clientsLoading } = useCollection(clientsQuery);
+  
+  useEffect(() => {
+    if (!firestore || !user) return;
 
-  const consultationsQuery = useMemoFirebase(() => 
-    firestore && user ? query(collection(firestore, 'consultations'), where('dateTime', '>=', startOfMonth(new Date()))) : null
-  , [firestore, user]);
-  const { data: monthlyConsultations, isLoading: consultationsLoading } = useCollection(consultationsQuery);
+    const fetchCounts = async () => {
+      setIsLoadingCounts(true);
+      try {
+        const clientsColl = collection(firestore, 'clients');
+        const consultationsColl = query(collection(firestore, 'consultations'), where('dateTime', '>=', startOfMonth(new Date())));
+        const inventoryColl = collection(firestore, 'inventory');
 
-  const inventoryQuery = useMemoFirebase(() => 
-    firestore && user ? collection(firestore, 'inventory') : null
-  , [firestore, user]);
-  const { data: inventoryData, isLoading: inventoryLoading } = useCollection(inventoryQuery);
+        const [clientsSnapshot, consultationsSnapshot, inventorySnapshot] = await Promise.all([
+          getCountFromServer(clientsColl),
+          getCountFromServer(consultationsColl),
+          getCountFromServer(inventoryColl),
+        ]);
+
+        setCounts({
+          clients: clientsSnapshot.data().count,
+          consultations: consultationsSnapshot.data().count,
+          medicines: inventorySnapshot.data().count,
+        });
+
+      } catch (error) {
+        console.error("Error fetching counts:", error);
+      }
+      setIsLoadingCounts(false);
+    };
+
+    fetchCounts();
+  }, [firestore, user]);
+
 
   const recentConsultationsQuery = useMemoFirebase(() =>
     firestore && user ? query(collection(firestore, 'consultations'), orderBy('dateTime', 'desc'), limit(5)) : null
@@ -322,9 +346,9 @@ export default function DashboardPage() {
         <DashboardHeader />
         <main className="flex-1 p-4 sm:p-6 bg-muted/40">
            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
-            <StatCard title="Consultations" value={monthlyConsultations?.length ?? 0} isLoading={consultationsLoading} description="This month" icon={Stethoscope} />
-            <StatCard title="Medicines" value={inventoryData?.length ?? 0} isLoading={inventoryLoading} description="Items in stock" icon={Pill} />
+            <StatCard title="Total Clients" value={counts.clients} isLoading={isLoadingCounts} description="All registered individuals" icon={Users} />
+            <StatCard title="Consultations" value={counts.consultations} isLoading={isLoadingCounts} description="This month" icon={Stethoscope} />
+            <StatCard title="Medicines" value={counts.medicines} isLoading={isLoadingCounts} description="Items in stock" icon={Pill} />
           </div>
 
           {userProfile?.role !== 'Doctor' && userProfile?.role !== 'Nurse' && (
