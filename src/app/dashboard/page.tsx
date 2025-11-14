@@ -325,7 +325,7 @@ export default function DashboardPage() {
             <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
             <StatCard title="Consultations" value={monthlyConsultations?.length ?? 0} isLoading={consultationsLoading} description="This month" icon={Stethoscope} />
             <StatCard title="Medicines" value={inventoryData?.length ?? 0} isLoading={inventoryLoading} description="Items in stock" icon={Pill} />
-             <StatCard title="Active Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="Number of active clients" icon={Users} />
+             <StatCard title="Total Clients" value={clientsData?.length ?? 0} isLoading={clientsLoading} description="All registered individuals" icon={Users} />
           </div>
 
           {userProfile?.role !== 'Doctor' && userProfile?.role !== 'Nurse' && (
