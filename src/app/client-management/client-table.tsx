@@ -81,6 +81,8 @@ export default function ClientTable() {
   const [selectedClients, setSelectedClients] = useState<string[]>([]);
   const [clientsData, setClientsData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // This will fetch all clients once for the AddClientDialog to check duplicates.
   // This is still not ideal for very large datasets but better than a real-time listener.
@@ -106,13 +108,17 @@ export default function ClientTable() {
     } else if (activeTab === 'archived') {
         statusFilter = ['archived'];
     } else {
-        statusFilter = ['active', 'archived', '']; // include those without status field
+        statusFilter = ['active', 'archived', '', null]; // include those without status field
     }
 
     const clientsColl = collection(firestore, 'clients');
-    const q = query(clientsColl, where('status', 'in', statusFilter.slice(0,10))); // Can only query up to 10 in `in`
+    // Firestore 'in' queries are limited to 10 items. We can query for 'active' and 'archived' separately and merge.
+    // Or, for 'all', we might just not apply a filter if we want truly all.
+    // Let's assume we want to filter by status on the client for 'all' to avoid complex queries.
+    const q = activeTab === 'all' 
+        ? query(clientsColl) 
+        : query(clientsColl, where('status', '==', activeTab));
     
-    // Non-realtime fetch
     getDocs(q).then(snapshot => {
         let clients = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         if (searchTerm) {
@@ -124,12 +130,28 @@ export default function ClientTable() {
         }
         setClientsData(clients);
         setIsLoading(false);
+        setCurrentPage(1); // Reset to first page
     }).catch(err => {
         console.error("Error fetching clients:", err);
         setIsLoading(false);
     });
 
   }, [firestore, activeTab, searchTerm]);
+  
+  const totalPages = Math.ceil(clientsData.length / itemsPerPage);
+
+  const paginatedClients = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return clientsData.slice(startIndex, startIndex + itemsPerPage);
+  }, [clientsData, currentPage, itemsPerPage]);
+
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(prev - 1, 1));
+  };
+  
+  const handleNextPage = () => {
+    setCurrentPage(prev => Math.min(prev + 1, totalPages));
+  };
 
 
   const handleViewClient = (client) => {
@@ -511,12 +533,12 @@ export default function ClientTable() {
                     <TableHead className="w-12">
                        <Checkbox
                         checked={
-                          clientsData.length > 0 &&
-                          selectedClients.length === clientsData.length
+                          paginatedClients.length > 0 &&
+                          selectedClients.length === paginatedClients.length
                         }
                         onCheckedChange={(checked) => {
                           if (checked) {
-                            setSelectedClients(clientsData.map(c => c.id));
+                            setSelectedClients(paginatedClients.map(c => c.id));
                           } else {
                             setSelectedClients([]);
                           }
@@ -535,7 +557,7 @@ export default function ClientTable() {
                 </TableHeader>
                 <TableBody>
                   {isLoading && (
-                     Array.from({ length: 10 }).map((_, index) => (
+                     Array.from({ length: itemsPerPage }).map((_, index) => (
                         <TableRow key={index}>
                             <TableCell colSpan={6}>
                                 <Skeleton className="h-8" />
@@ -543,7 +565,7 @@ export default function ClientTable() {
                         </TableRow>
                      ))
                   )}
-                  {!isLoading && clientsData.map((client) => (
+                  {!isLoading && paginatedClients.map((client) => (
                     <TableRow key={client.id} data-state={selectedClients.includes(client.id) && "selected"}>
                       <TableCell>
                         <Checkbox
@@ -609,8 +631,14 @@ export default function ClientTable() {
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing <strong>{clientsData.length}</strong> of <strong>{clientsData.length}</strong> items
+                Showing <strong>{paginatedClients.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</strong> to <strong>{Math.min(currentPage * itemsPerPage, clientsData.length)}</strong> of <strong>{clientsData.length}</strong> items
               </div>
+              {totalPages > 1 && (
+                  <div className="ml-auto">
+                    <Button variant="outline" size="sm" onClick={handlePreviousPage} disabled={currentPage === 1}>Previous</Button>
+                    <Button variant="outline" size="sm" className="ml-2" onClick={handleNextPage} disabled={currentPage === totalPages}>Next</Button>
+                  </div>
+              )}
             </CardFooter>
           </Card>
         </TabsContent>
